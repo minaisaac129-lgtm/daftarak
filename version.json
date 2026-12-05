@@ -1,10 +1,10 @@
 {
- "version": "1.3.0",
+ "version": "1.3.1",
  "notes": [
-  "تقفيل الوردية: رصيد الدرج، المصروفات، العجز والزيادة، وطباعة تقرير",
-  "أكتر من مستخدم (مديرين وكاشيرية) — كل فاتورة متسجل مين عملها",
-  "التقارير بقت جزء من البرنامج الأساسي",
-  "دفترك لايف: تابع محلك من موبايلك (قريبًا)"
+  "رقم السجل التجاري والبطاقة الضريبية على الفاتورة",
+  "إصلاح: كتابة الباسورد والوزن من الكيبورد",
+  "البيع بمبلغ (عايز بـ 50 جنيه) بقى بالمظبوط",
+  "فيديوهات شرح جديدة: الوردية، المستخدمين، التحديثات"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -16,7 +16,11 @@
   "purchases": "https://minaisaac129-lgtm.github.io/daftarak/6-purchases.mp4",
   "returns": "https://minaisaac129-lgtm.github.io/daftarak/7-returns.mp4",
   "backup": "https://minaisaac129-lgtm.github.io/daftarak/8-backup.mp4",
-  "activate": "https://minaisaac129-lgtm.github.io/daftarak/9-activate.mp4"
+  "activate": "https://minaisaac129-lgtm.github.io/daftarak/9-activate.mp4",
+  "invoiceinfo": "https://minaisaac129-lgtm.github.io/daftarak/10-invoiceinfo.mp4",
+  "shifts": "https://minaisaac129-lgtm.github.io/daftarak/11-shifts.mp4",
+  "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
+  "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.3.0.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.3.1.json"
 }

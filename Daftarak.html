@@ -237,7 +237,7 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.3.0";
+const VERSION = "1.3.1";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
 const SUPPORT_PHONE = "201557854717";      // رقم واتساب الدعم بالصيغة الدولية بدون +
@@ -250,7 +250,7 @@ const ADDONS = [
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100;
-const LIVE_PRICE = 79, LIVE_YEAR = 790;   // دفترك لايف (اشتراك)
+const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
 const SECRET = "932f3d4ba8d5d523ed89ea1f143f4fbf";
 
 /* ---------- helpers ---------- */
@@ -333,7 +333,7 @@ const DB = {
 };
 
 const blank = () => ({
-  settings: { shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
+  settings: { crNo: "", taxNo: "", shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
   products: [], purchases: [], invoices: [], customers: [], payments: [], users: [], shifts: [], nextInvoice: 1001, nextShift: 1,
   meta: { deviceId: "", firstRun: "", key: "", lastBackup: "", lastAutoBackup: "", onboarded: false },
 });
@@ -592,12 +592,12 @@ function weightModal(p) {
   q.oninput = () => { mo.value = q.value ? r2(num(q.value) * p.sell) : ""; show(); };
   mo.oninput = () => { q.value = p.sell ? Math.round(num(mo.value) / p.sell * 1000) / 1000 : ""; show(); };
   $$("[data-w]", m).forEach(b => b.onclick = () => { q.value = b.dataset.w; q.oninput(); });
-  const ok = () => { const k = num(q.value); if (k <= 0) return toast("اكتب الكمية", "e"); m.close(); addToCart(p, k); };
-  $("#wok", m).onclick = ok; q.onkeydown = mo.onkeydown = e => e.key === "Enter" && ok(); q.focus();
+  const ok = () => { const byMoney = document.activeElement === mo || (mo.value && Math.abs(num(mo.value) - num(q.value) * p.sell) > 0.004); const k = byMoney && p.sell ? num(mo.value) / p.sell : num(q.value); if (k <= 0) return toast("اكتب الكمية", "e"); m.close(); addToCart(p, k); };
+  $("#wok", m).onclick = ok; q.onkeydown = mo.onkeydown = e => { if (e.key === "Enter") ok(); }; q.focus();
 }
 function addToCart(p, qty) {
   if (qty === undefined && WEIGHT_UNITS.includes((p.unit || "").trim())) return weightModal(p);
-  if (qty !== undefined) { cart.push({ pid: p.id, name: p.name, qty: r2(qty * 1000) / 1000, price: num(p.sell), cost: num(p.buy), unit: p.unit }); if (p.stock - qty < 0) toast(`تنبيه: رصيد «${esc(p.name)}» مش كفاية`, "e"); return drawCart(); }
+  if (qty !== undefined) { cart.push({ pid: p.id, name: p.name, qty: Math.round(qty * 1e6) / 1e6, price: num(p.sell), cost: num(p.buy), unit: p.unit }); if (p.stock - qty < 0) toast(`تنبيه: رصيد «${esc(p.name)}» مش كفاية`, "e"); return drawCart(); }
   const x = cart.find(c => c.pid === p.id);
   if (x) x.qty++; else cart.push({ pid: p.id, name: p.name, qty: 1, price: num(p.sell), cost: num(p.buy) });
   if (p.stock - (x ? x.qty : 1) < 0) toast(`تنبيه: رصيد «${esc(p.name)}» مش كفاية`, "e");
@@ -672,6 +672,7 @@ function receiptHTML(inv) {
     ${st.showLogo && st.logo && has("logo") ? `<img class="lg" src="${st.logo}">` : ""}
     <h2>${esc(st.storeName || "اسم المحل")}</h2>
     ${st.address ? `<div class="s">${esc(st.address)}</div>` : ""}${st.phone ? `<div class="s">ت: ${esc(st.phone)}</div>` : ""}
+    ${st.crNo || st.taxNo ? `<div class="s">${st.crNo ? `س.ت: ${esc(st.crNo)}` : ""}${st.crNo && st.taxNo ? " &nbsp;•&nbsp; " : ""}${st.taxNo ? `ب.ض: ${esc(st.taxNo)}` : ""}</div>` : ""}
     <hr><div class="tot"><b>فاتورة رقم: ${inv.no}</b><span>${dshow(inv.date)} ${tshow(inv.date)}</span></div>
     ${inv.customer ? `<div class="tot"><span>العميل: ${esc(inv.customer)}</span></div>` : ""}
     ${inv.user && (S.users || []).length ? `<div class="tot"><span>الكاشير: ${esc(inv.user)}</span></div>` : ""}
@@ -1165,6 +1166,8 @@ function pSettings(el) {
       <div class="full"><label class="f">العنوان</label><input class="inp" data-s="address" value="${esc(st.address)}"></div>
       <div><label class="f">التليفون</label><input class="inp" data-s="phone" value="${esc(st.phone)}"></div>
       <div><label class="f">العملة</label><input class="inp" data-s="currency" value="${esc(st.currency)}"></div>
+      <div><label class="f">رقم السجل التجاري</label><input class="inp" data-s="crNo" value="${esc(st.crNo)}" placeholder="اختياري"></div>
+      <div><label class="f">رقم البطاقة الضريبية</label><input class="inp" data-s="taxNo" value="${esc(st.taxNo)}" placeholder="اختياري"></div>
       <div class="full"><label class="f">رسالة آخر الفاتورة</label><input class="inp" data-s="footer" value="${esc(st.footer)}"></div>
       <div><label class="f">لوجو المحل على الفاتورة${lockTag("logo")}</label><div class="imgdrop" id="logo" style="height:90px;background-size:contain;background-repeat:no-repeat;${st.logo ? `background-image:url(${st.logo})` : ""}">${st.logo ? "" : (has("logo") ? "اختار لوجو" : "🔒 إضافة مدفوعة")}</div><input type="file" id="logof" accept="image/*" class="hide"></div>
       <div><label class="f">مقاس ورق الفاتورة</label><select class="inp" data-s="paper">${[["80", "طابعة فواتير 80 مم"], ["58", "طابعة فواتير 58 مم"], ["A4", "ورق A4 عادي"]].map(([v, l]) => `<option value="${v}" ${st.paper === v ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -1204,6 +1207,7 @@ function pSettings(el) {
       <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#0F2744,#17375E);color:#fff"><h3 style="color:#FACC15">📱 دفترك لايف — تابع محلك من موبايلك <span class="badge" style="background:#FACC15;color:#0F2744;font-size:11px">قريبًا</span></h3>
         <p style="line-height:1.9;color:#CBD5E1;margin-bottom:12px">شوف مبيعات النهارده والربح والنواقص والديون من موبايلك وإنت في أي مكان في الدنيا — لحظة بلحظة.</p>
         <div class="row" style="gap:18px;margin-bottom:14px"><div><b style="font-size:24px;color:#FACC15">${LIVE_PRICE} ج</b><span style="color:#CBD5E1"> / شهر</span></div><div style="color:#CBD5E1">أو <b style="color:#fff">${LIVE_YEAR} ج</b> في السنة (شهرين ببلاش)</div></div>
+        <div style="color:#FACC15;font-weight:700;margin:-6px 0 12px;font-size:13px">🎁 أول شهر ببلاش لعملاء دفترك</div>
         <a class="btn y" style="text-decoration:none" target="_blank" href="${buyLink("عايز أشترك في دفترك لايف (متابعة المحل من الموبايل) أول ما ينزل")}">${I("wa")} احجز مكانك</a></div>
 
       <div class="card"><h3 style="color:var(--red)">${I("trash")} منطقة الخطر</h3>
@@ -1386,6 +1390,8 @@ const VIDEOS = [
   ["start", "أول تشغيل: جهّز محلك في دقيقة", "1:00"], ["products", "إضافة الأصناف والصور والباركود", "1:10"], ["pos", "البيع بالاسكنر وطباعة الفاتورة", "1:00"],
   ["weight", "البيع بالوزن (كيلو ونص وربع)", "0:40"], ["debts", "الآجل ودفتر الديون والتحصيل", "1:00"], ["purchases", "تسجيل البضاعة الداخلة", "0:45"],
   ["returns", "المرتجع وإعادة طباعة فاتورة", "0:40"], ["backup", "النسخ الاحتياطي التلقائي (مهم جدًا)", "0:50"], ["activate", "تفعيل البرنامج وشراء الإضافات", "0:40"],
+  ["invoiceinfo", "بيانات المحل والسجل التجاري والبطاقة الضريبية على الفاتورة", "0:40"], ["shifts", "تقفيل الوردية وعدّ الدرج", "0:50"],
+  ["users", "إضافة مستخدمين (مدير وكاشير)", "0:45"], ["updates", "تحديث البرنامج بدوسة واحدة", "0:30"],
 ];
 function pHelp(el) {
   const wa = `https://wa.me/${SUPPORT_PHONE}?text=${encodeURIComponent(`مرحبًا، محتاج مساعدة في برنامج دفترك\nرقم الجهاز: ${S.meta.deviceId}\nالنسخة: ${VERSION}\nالمشكلة: `)}`;
@@ -1491,7 +1497,7 @@ function loginScreen() {
       if (ok) { currentUser = { id: sel.id, name: sel.name, role: sel.role }; role = sel.role; d.remove(); res(); }
       else { toast("الباسورد غلط", "e"); $("#lp").select(); }
     };
-    $("#lb").onclick = tryIn; $("#lp").onkeydown = e => e.key === "Enter" && tryIn(); $("#lp").focus();
+    $("#lb").onclick = tryIn; $("#lp").onkeydown = e => { if (e.key === "Enter") tryIn(); }; $("#lp").focus();
   });
 }
 
@@ -1533,7 +1539,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.3.0";
+  const EMBEDDED = "1.3.1";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
