@@ -237,7 +237,7 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.3.1";
+const VERSION = "1.3.2";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
 const SUPPORT_PHONE = "201557854717";      // رقم واتساب الدعم بالصيغة الدولية بدون +
@@ -249,7 +249,7 @@ const ADDONS = [
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
-const BASE_PRICE = 699, BUNDLE_PRICE = 1100;
+const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
 const SECRET = "932f3d4ba8d5d523ed89ea1f143f4fbf";
 
@@ -369,6 +369,17 @@ function maskOfKey(k) {
   return keyFor(S.meta.deviceId, mask) === k ? mask : 0;
 }
 const licMask = () => maskOfKey(S.meta.key);
+// كود الترشيح = رقم الجهاز + حرفين تحقق (عشان نعرف مين رشّح، ومحدش يألّف كود)
+function refCodeFor(dev) {
+  const d = String(dev).replace(/^DF-/, "").toUpperCase(), h = h53(d + "|ref|" + SECRET, 21);
+  return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) % 32];
+}
+function refValid(code) {
+  const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (!/^R[A-Z0-9]{10}$/.test(c)) return "";
+  const dev = "DF-" + c.slice(1, 9);
+  return refCodeFor(dev).replace("-", "") === c && dev !== S.meta.deviceId ? dev : "";
+}
 const activated = () => (licMask() & 1) === 1;
 const has = id => { const a = ADDONS.find(x => x.id === id); return !!a && (licMask() >> a.bit & 1) === 1; };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
@@ -1186,6 +1197,13 @@ function pSettings(el) {
         الحالة: ${activated() ? '<span class="badge b-ok">مفعّل ✓</span>' : `<span class="badge b-low">تجريبي</span>`}</div>
         <button class="btn ${activated() ? "o" : "y"}" style="margin-top:10px" data-act>${activated() ? "إدخال كود جديد (بعد شراء إضافة)" : "تفعيل البرنامج"}</button></div>
 
+      ${activated() ? `<div class="card" style="margin-bottom:16px;border:2px dashed var(--yellow)"><h3>🎁 رشّح دفترك لصاحبك.. وكسبوا انتو الاتنين</h3>
+        <p style="color:var(--muted);line-height:1.9;margin-bottom:10px">صاحبك ياخد <b>خصم ${REF_DISCOUNT}%</b> على البرنامج بالكود بتاعك، وإنت تاخد <b>خصم ${REF_DISCOUNT}%</b> على أي إضافة أو اشتراك لايف.</p>
+        <div class="row"><div class="inp" style="background:var(--soft);font-family:monospace;font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">${refCodeFor(S.meta.deviceId)}</div><button class="btn o" id="cpRef">نسخ</button></div>
+        <a class="btn y" style="text-decoration:none;margin-top:10px" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`جرّب برنامج دفترك للكاشير وإدارة المحل 👌 أنا بستخدمه في محلي.
+حمّله من هنا: https://minaisaac129-lgtm.github.io/daftarak/
+ولما تفعّله اكتب كود الترشيح ده وخد خصم ${REF_DISCOUNT}%: ${refCodeFor(S.meta.deviceId)}`)}">${I("wa")} ابعته لصاحبك على واتساب</a></div>` : ""}
+
       <div class="card" style="margin-bottom:16px"><h3>${I("refresh")} التحديثات</h3>
         <p style="color:var(--muted);line-height:1.9">النسخة الحالية: <b>${VERSION}</b> ${updateInfo ? `<br><b style="color:var(--orange)">في نسخة جديدة ${esc(updateInfo.version)} متاحة!</b>` : ""}</p>
         <button class="btn ${updateInfo ? "y" : "o"}" id="chkU" style="margin-top:8px">${updateInfo ? "تفاصيل التحديث" : "دوّر على تحديث"}</button></div>
@@ -1220,6 +1238,7 @@ function pSettings(el) {
   $$("[data-buy]", el).forEach(b => b.onclick = () => upsell(b.dataset.buy));
   $("#chType").onclick = () => shopTypeModal();
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
+  const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
   $("#autoB").onclick = pickBackupDir;
   $("#manB").onclick = manualBackup;
   $("#resB").onclick = restoreBackup;
@@ -1364,6 +1383,9 @@ function activationModal() {
       <div style="display:flex;justify-content:space-around;text-align:center;margin-bottom:14px;background:var(--soft);border-radius:12px;padding:12px">
         <div><div style="font-size:22px;font-weight:800;color:var(--navy)">${BASE_PRICE} ج.م</div><div style="font-size:12px;color:var(--muted)">البرنامج الأساسي</div></div>
         <div><div style="font-size:22px;font-weight:800;color:var(--teal)">${BUNDLE_PRICE} ج.م</div><div style="font-size:12px;color:var(--muted)">البرنامج + كل الإضافات ⭐</div></div></div>`}
+      ${on ? "" : `<label class="f">🎁 حد رشّحلك البرنامج؟ اكتب كود الترشيح وخد خصم ${REF_DISCOUNT}%</label>
+      <input class="inp" id="refIn" placeholder="مثلاً R9YHL-59VFK7" style="text-align:center;font-family:monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">
+      <div id="refRes" style="font-weight:700;min-height:22px;margin-bottom:10px"></div>`}
       <p style="line-height:2;margin-bottom:6px"><b>1.</b> ابعتلنا رقم الجهاز ده على واتساب${on ? "" : " بعد الدفع"}:</p>
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><div style="flex:1;background:var(--soft);border:1.5px dashed var(--navy);border-radius:12px;padding:12px;text-align:center;font-family:monospace;font-size:22px;font-weight:800;letter-spacing:2px">${S.meta.deviceId}</div>
       <button class="btn o" id="cp">نسخ</button></div>
@@ -1372,6 +1394,15 @@ function activationModal() {
       <input class="inp" id="key" placeholder="XXXX-XXXX-XXXX-XX" style="text-align:center;font-family:monospace;font-size:20px;letter-spacing:2px;text-transform:uppercase">`,
     foot: `<button class="btn g" id="doAct">${I("shield")} تفعيل</button>` });
   $("#cp", m).onclick = () => { navigator.clipboard?.writeText(S.meta.deviceId); toast("اتنسخ ✓"); };
+  const refIn = $("#refIn", m);
+  if (refIn) refIn.oninput = () => {
+    const v = refIn.value.trim(), ok = refValid(v), r = $("#refRes", m), wa = $(".support-btn", m);
+    const after = p => Math.round(p * (100 - REF_DISCOUNT) / 100);
+    if (!v) { r.textContent = ""; wa.href = buyLink("عايز أفعّل برنامج دفترك"); return; }
+    r.style.color = ok ? "var(--green)" : "var(--red)";
+    r.textContent = ok ? `✓ كود صحيح — البرنامج بـ ${after(BASE_PRICE)} بدل ${BASE_PRICE}، والباقة الكاملة بـ ${after(BUNDLE_PRICE)} بدل ${BUNDLE_PRICE}` : "الكود ده مش صحيح";
+    wa.href = buyLink(ok ? `عايز أفعّل برنامج دفترك\nكود الترشيح: ${v.toUpperCase()}` : "عايز أفعّل برنامج دفترك");
+  };
   $("#key", m).focus();
   $("#doAct", m).onclick = () => {
     const raw = $("#key", m).value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -1539,7 +1570,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.3.1";
+  const EMBEDDED = "1.3.2";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
