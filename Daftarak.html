@@ -214,6 +214,21 @@ table.t{width:100%;border-collapse:collapse}
 .shop-types button.on{border-color:var(--teal);background:#E6F7F4;color:var(--teal)}
 
 @media (max-height:800px){.shop-types button{padding:6px 4px}.shop-types button span{font-size:20px}.modal-b{padding:14px 22px}}
+.bell{position:relative;width:40px;height:40px;border-radius:12px;background:var(--soft);border:1px solid var(--line);display:grid;place-items:center;color:var(--navy)}
+.bell:hover{background:#EEF2FF}
+.bell .bdg{position:absolute;top:-6px;left:-6px;background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;border-radius:99px;display:grid;place-items:center;padding:0 5px;border:2px solid #fff;animation:pop .3s}
+.npanel{position:fixed;top:60px;left:24px;width:380px;max-height:74vh;overflow:auto;background:#fff;border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.25);z-index:60;animation:pop .15s}
+.nph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff}
+.nph b{font-size:16px;color:var(--navy)}
+.nitem{display:flex;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line);align-items:flex-start}
+.nitem.read{opacity:.55}
+.nitem p{color:var(--muted);font-size:12.5px;line-height:1.7;margin:2px 0 8px}
+.nic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;flex-shrink:0}.nic svg{width:18px;height:18px}
+.ntoast{background:#fff;color:var(--text);border-radius:14px;box-shadow:0 12px 34px rgba(15,23,42,.22);padding:12px 14px;display:flex;gap:10px;align-items:center;width:390px;border-right:5px solid var(--navy);animation:pop .25s}
+.ntoast b{font-size:14.5px;color:var(--navy)}.ntoast p{font-size:12.5px;color:var(--muted);margin-top:2px;line-height:1.6}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden}
+.confetti i{position:absolute;top:-40px;font-size:26px;font-style:normal;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(540deg);opacity:.8}}
 </style>
 </head>
 <body>
@@ -237,7 +252,7 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -249,6 +264,7 @@ const ADDONS = [
   { id: "debts", bit: 2, name: "الآجل ودفتر الديون", price: 200, ic: "users", desc: "بيع على الحساب، صفحة لكل زبون فيها عليه كام ودفع إمتى، وتذكير على واتساب." },
   { id: "labels", bit: 4, name: "طباعة ملصقات الباركود", price: 100, ic: "barcode", desc: "اطبع باركود باسم الصنف وسعره وألزقه على البضاعة اللي مالهاش باركود." },
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
+  { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
@@ -304,6 +320,7 @@ const P = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
   dl: '<path d="M12 4v12M7 11l5 5 5-5M4 20h16"/>',
   users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/>',
+  bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   scale: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/>',
   play: '<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor"/>',
@@ -335,9 +352,9 @@ const DB = {
 };
 
 const blank = () => ({
-  settings: { stats: true, optPhone: "", crNo: "", taxNo: "", shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
-  products: [], purchases: [], invoices: [], customers: [], payments: [], users: [], shifts: [], nextInvoice: 1001, nextShift: 1,
-  meta: { deviceId: "", firstRun: "", key: "", lastBackup: "", lastAutoBackup: "", onboarded: false },
+  settings: { sound: true, greet: true, stats: true, optPhone: "", crNo: "", taxNo: "", shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
+  products: [], purchases: [], transfers: [], invoices: [], customers: [], payments: [], users: [], shifts: [], nextInvoice: 1001, nextShift: 1,
+  meta: { dismissed: {}, lastGreet: "", deviceId: "", firstRun: "", key: "", lastBackup: "", lastAutoBackup: "", onboarded: false },
 });
 let S = blank();
 let saveTimer = null;
@@ -434,9 +451,9 @@ const thumbHTML = (p, cls = "thumb") => p.image ? `<img class="${cls}" src="${p.
 /* ---------- navigation ---------- */
 const PAGES = [
   ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["purchases", "البضاعة الداخلة", "in"],
-  ["invoices", "الفواتير", "receipt"], ["debts", "الآجل والديون", "users"], ["reports", "التقارير", "chart"], ["settings", "الإعدادات", "gear"], ["help", "المساعدة", "help"],
+  ["invoices", "الفواتير", "receipt"], ["warehouse", "المخزن", "folder"], ["debts", "الآجل والديون", "users"], ["reports", "التقارير", "chart"], ["settings", "الإعدادات", "gear"], ["help", "المساعدة", "help"],
 ];
-const CASHIER_HIDDEN = ["purchases", "reports", "settings"];
+const CASHIER_HIDDEN = ["purchases", "reports", "settings", "warehouse"];
 let current = "home";
 function go(p) {
   if (isCashier() && CASHIER_HIDDEN.includes(p)) p = "pos";
@@ -444,13 +461,13 @@ function go(p) {
   $$(".nav button").forEach(b => b.classList.toggle("hide", isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   $("#title").textContent = PAGES.find(x => x[0] === p)[1];
-  const fn = { home: pHome, pos: pPos, products: pProducts, purchases: pPurchases, invoices: pInvoices, debts: pDebts, reports: pReports, settings: pSettings, help: pHelp }[p];
+  const fn = { home: pHome, pos: pPos, products: pProducts, purchases: pPurchases, invoices: pInvoices, warehouse: pWarehouse, debts: pDebts, reports: pReports, settings: pSettings, help: pHelp }[p];
   $("#page").innerHTML = ""; $("#page").style.padding = p === "pos" ? "16px" : "";
   fn($("#page"));
   topChips();
 }
 function topChips() {
-  const el = $("#chips"); let h = "";
+  const el = $("#chips"); let h = bellHTML();
   if (activated()) h += `<span class="chip ok">${I("shield")} نسخة مفعّلة</span>`;
   else { const t = trialInfo(); h += t.expired ? `<span class="chip warn" data-act>${I("lock")} التجربة خلصت — فعّل دلوقتي</span>` : `<span class="chip trial" data-act>نسخة تجريبية: ${t.daysLeft} أيام / ${t.invLeft} فاتورة</span>`; }
   if (S.settings.password || multiUsers()) h += `<span class="chip">👤 ${esc(currentUser.name)}${isCashier() ? " (كاشير)" : ""}</span>`;
@@ -461,6 +478,7 @@ function topChips() {
   const a = $("[data-act]", el); if (a) a.onclick = activationModal;
   const u = $("[data-upd]", el); if (u) u.onclick = updateModal;
   const sc = $("#shiftChip", el); if (sc) sc.onclick = closeShiftModal;
+  const bl = $("#bell", el); if (bl) bl.onclick = bellPanel;
 }
 
 /* ---------- add-ons upsell ---------- */
@@ -659,7 +677,7 @@ function checkout(print) {
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id };
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) p.stock = r2(p.stock - x.qty); });
-  S.invoices.push(inv); save(); statsSoon();
+  S.invoices.push(inv); save(); statsSoon(); setTimeout(() => afterSale(inv), 300);
   cart = []; cartDisc = 0;
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -729,13 +747,14 @@ function pProducts(el) {
   const draw = () => {
     const q = prodQuery;
     const list = S.products.filter(p => !q || p.name.includes(q) || String(p.barcode).includes(q));
-    $("#ptable").innerHTML = list.length ? `<table class="t"><tr><th></th><th>الصنف</th><th>باركود</th><th>القسم</th>${C ? "" : "<th>سعر الشراء</th>"}<th>سعر البيع</th>${C ? "" : "<th>الربح</th>"}<th>الرصيد</th><th>الحالة</th>${C ? "" : "<th></th>"}</tr>
+    $("#ptable").innerHTML = list.length ? `<table class="t"><tr><th></th><th>الصنف</th><th>باركود</th><th>القسم</th>${C ? "" : "<th>سعر الشراء</th>"}<th>سعر البيع</th>${C ? "" : "<th>الربح</th>"}<th>${has("warehouse") ? "رصيد المحل" : "الرصيد"}</th>${has("warehouse") ? "<th>المخزن</th>" : ""}<th>الحالة</th>${C ? "" : "<th></th>"}</tr>
       ${list.map(p => { const st = status(p); return `<tr><td style="width:56px">${thumbHTML(p)}</td><td><b>${esc(p.name)}</b></td><td style="font-family:monospace">${esc(p.barcode || "—")}</td><td>${esc(p.category || "—")}</td>
-      ${C ? "" : `<td class="money">${fmt(p.buy)}</td>`}<td class="money"><b>${fmt(p.sell)}</b></td>${C ? "" : `<td class="money" style="color:var(--green)">${fmt(p.sell - p.buy)}</td>`}<td class="money"><b>${fmt(p.stock)}</b> ${esc(p.unit || "")}</td>
-      <td><span class="badge ${st[1]}">${st[0]}</span></td>${C ? "" : `<td style="white-space:nowrap"><button class="icon-btn" data-l="${p.id}" title="طباعة باركود">${I("barcode")}</button><button class="icon-btn" data-e="${p.id}">${I("edit")}</button><button class="icon-btn" data-d="${p.id}">${I("trash")}</button></td>`}</tr>`; }).join("")}</table>`
+      ${C ? "" : `<td class="money">${fmt(p.buy)}</td>`}<td class="money"><b>${fmt(p.sell)}</b></td>${C ? "" : `<td class="money" style="color:var(--green)">${fmt(p.sell - p.buy)}</td>`}<td class="money"><b>${fmt(p.stock)}</b> ${esc(p.unit || "")}</td>${has("warehouse") ? `<td class="money" style="color:var(--blue)"><b>${fmt(p.wh || 0)}</b></td>` : ""}
+      <td><span class="badge ${st[1]}">${st[0]}</span></td>${C ? "" : `<td style="white-space:nowrap">${has("warehouse") ? `<button class="icon-btn" data-tr="${p.id}" title="تحويل بين المحل والمخزن">${I("refresh")}</button>` : ""}<button class="icon-btn" data-l="${p.id}" title="طباعة باركود">${I("barcode")}</button><button class="icon-btn" data-e="${p.id}">${I("edit")}</button><button class="icon-btn" data-d="${p.id}">${I("trash")}</button></td>`}</tr>`; }).join("")}</table>`
       : `<div class="empty">${I("box")}<div>${q ? "مفيش نتائج" : "لسه مفيش أصناف — دوس «صنف جديد»"}</div></div>`;
     $$("[data-e]", el).forEach(b => b.onclick = () => productModal(prodById(b.dataset.e), "", () => draw()));
     $$("[data-l]", el).forEach(b => b.onclick = () => labelsModal([prodById(b.dataset.l)]));
+    $$("[data-tr]", el).forEach(b => b.onclick = () => transferModal(prodById(b.dataset.tr), "toShop", () => draw()));
     $$("[data-d]", el).forEach(b => b.onclick = async () => {
       const p = prodById(b.dataset.d);
       if (await ask(`متأكد إنك عايز تمسح الصنف «${esc(p.name)}»؟ الفواتير القديمة مش هتتأثر.`, "امسح")) { S.products = S.products.filter(x => x !== p); save(); draw(); toast("اتمسح"); }
@@ -794,6 +813,7 @@ function productModal(p, code = "", after) {
         <div><label class="f">${isNew ? "الكمية الموجودة دلوقتي" : "الرصيد الحالي"}</label><input class="inp" id="f_stock" type="number" value="${p.stock}"></div>
         <div><label class="f">الوحدة</label><input class="inp" id="f_unit" value="${esc(p.unit)}"></div>
         <div><label class="f">نبّهني لما الكمية توصل</label><input class="inp" id="f_min" type="number" value="${p.min}"></div>
+        ${has("warehouse") ? `<div><label class="f">رصيد المخزن</label><input class="inp" id="f_wh" type="number" value="${p.wh || ""}"></div>` : ""}
       </div></div>`,
     foot: `<button class="btn p" id="saveP">${I("save")} حفظ</button><button class="btn o" data-cancel>إلغاء</button>` });
   $("[data-cancel]", m).onclick = () => m.close();
@@ -811,6 +831,7 @@ function productModal(p, code = "", after) {
     if (bc && S.products.some(x => x.id !== p.id && String(x.barcode).trim() === bc)) return toast("الباركود ده متسجل لصنف تاني", "e");
     if (S.products.some(x => x.id !== p.id && x.name === v("#f_name"))) return toast("في صنف بنفس الاسم", "e");
     Object.assign(p, { name: v("#f_name"), barcode: bc, category: v("#f_cat"), unit: v("#f_unit"), buy: num(v("#f_buy")), sell: num(v("#f_sell")), stock: num(v("#f_stock")), min: num(v("#f_min")) });
+    if ($("#f_wh", m)) p.wh = num(v("#f_wh"));
     const i = S.products.findIndex(x => x.id === p.id);
     if (i >= 0) S.products[i] = p; else S.products.push(p);
     save(); m.close(); toast(isNew ? "الصنف اتضاف ✓" : "اتحفظ ✓", "s"); after && after(p);
@@ -869,11 +890,12 @@ function importProducts() {
 /* ================= PURCHASES ================= */
 function pPurchases(el) {
   el.innerHTML = `<div class="card" style="margin-bottom:16px"><h3>${I("in")} تسجيل بضاعة داخلة</h3>
-    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr auto;gap:12px;align-items:end">
+    <div style="display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr ${has("warehouse") ? "1fr " : ""}auto;gap:12px;align-items:end">
       <div><label class="f">الصنف (سكان أو اكتب الاسم)</label><input class="inp" id="pu_p" list="pul" placeholder="باركود أو اسم الصنف"><datalist id="pul">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></div>
       <div><label class="f">الكمية</label><input class="inp" id="pu_q" type="number"></div>
       <div><label class="f">سعر الشراء للوحدة</label><input class="inp" id="pu_c" type="number"></div>
       <div><label class="f">المورد</label><input class="inp" id="pu_s" placeholder="اختياري"></div>
+      ${has("warehouse") ? `<div><label class="f">استلام في</label><select class="inp" id="pu_to"><option value="wh">📦 المخزن</option><option value="shop">🏪 المحل</option></select></div>` : ""}
       <button class="btn p" id="pu_add" style="height:44px">${I("plus")} إضافة</button></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--muted);font-weight:700"><input type="checkbox" id="pu_upd" checked> حدّث سعر الشراء في الصنف</label></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="putable"></div></div>`;
@@ -884,9 +906,11 @@ function pPurchases(el) {
     const p = pick(), q = num($("#pu_q").value), c = num($("#pu_c").value);
     if (!p) return toast("اختار صنف موجود (أو سجّله الأول في الأصناف)", "e");
     if (q <= 0) return toast("اكتب الكمية", "e");
-    S.purchases.push({ id: uid(), date: new Date().toISOString(), pid: p.id, name: p.name, qty: q, cost: c, supplier: $("#pu_s").value.trim() });
-    p.stock = r2(p.stock + q); if ($("#pu_upd").checked && c) p.buy = c;
-    save(); toast(`رصيد «${esc(p.name)}» بقى ${fmt(p.stock)} ✓`, "s");
+    const toWh = $("#pu_to") && $("#pu_to").value === "wh";
+    S.purchases.push({ id: uid(), date: new Date().toISOString(), pid: p.id, name: p.name, qty: q, cost: c, supplier: $("#pu_s").value.trim(), to: toWh ? "wh" : "shop" });
+    if (toWh) p.wh = r2((p.wh || 0) + q); else p.stock = r2(p.stock + q);
+    if ($("#pu_upd").checked && c) p.buy = c;
+    save(); toast(toWh ? `رصيد المخزن من «${esc(p.name)}» بقى ${fmt(p.wh)} ✓` : `رصيد «${esc(p.name)}» بقى ${fmt(p.stock)} ✓`, "s");
     $("#pu_p").value = ""; $("#pu_q").value = ""; $("#pu_c").value = ""; $("#pu_p").focus(); draw();
   };
   const draw = () => {
@@ -897,7 +921,7 @@ function pPurchases(el) {
     $$("[data-d]").forEach(b => b.onclick = async () => {
       const x = S.purchases.find(y => y.id === b.dataset.d);
       if (await ask(`مسح الحركة دي هينقص رصيد «${esc(x.name)}» بـ ${fmt(x.qty)}. متأكد؟`, "امسح")) {
-        const p = prodById(x.pid); if (p) p.stock = r2(p.stock - x.qty);
+        const p = prodById(x.pid); if (p) { if (x.to === "wh") p.wh = r2((p.wh || 0) - x.qty); else p.stock = r2(p.stock - x.qty); }
         S.purchases = S.purchases.filter(y => y !== x); save(); draw();
       }
     });
@@ -934,6 +958,58 @@ function pInvoices(el) {
   draw();
 }
 
+
+
+/* ================= WAREHOUSE (المخزن) ================= */
+function transferModal(p, dir = "toShop", after) {
+  if (!has("warehouse")) return upsell("warehouse");
+  const m = modal({ title: `تحويل: ${esc(p.name)}`,
+    body: `<div class="grid g2" style="margin-bottom:14px;text-align:center">
+      <div class="card" style="box-shadow:none;background:var(--soft)"><div style="color:var(--muted);font-weight:700">🏪 المحل</div><div style="font-size:26px;font-weight:800">${fmt(p.stock)}</div></div>
+      <div class="card" style="box-shadow:none;background:#DBEAFE"><div style="color:#1E40AF;font-weight:700">📦 المخزن</div><div style="font-size:26px;font-weight:800;color:#1E40AF">${fmt(p.wh || 0)}</div></div></div>
+      <div class="row" style="gap:8px;margin-bottom:12px"><button class="btn ${dir === "toShop" ? "p" : "o"}" style="flex:1" data-dir="toShop">من المخزن ← للمحل</button><button class="btn ${dir === "toWh" ? "p" : "o"}" style="flex:1" data-dir="toWh">من المحل ← للمخزن</button></div>
+      <label class="f">الكمية</label><input class="inp" id="trq" type="number" style="font-size:22px;text-align:center" value="${dir === "toShop" ? Math.max(0, Math.min(num(p.wh), Math.max(num(p.min) * 2 - p.stock, 0))) || "" : ""}">`,
+    foot: `<button class="btn g" id="trok">${I("refresh")} تحويل</button>` });
+  $$("[data-dir]", m).forEach(b => b.onclick = () => { dir = b.dataset.dir; $$("[data-dir]", m).forEach(x => x.className = "btn " + (x === b ? "p" : "o")); $("#trq", m).focus(); });
+  $("#trq", m).focus();
+  const ok = () => {
+    const q = num($("#trq", m).value); if (q <= 0) return toast("اكتب الكمية", "e");
+    const from = dir === "toShop" ? num(p.wh) : p.stock;
+    if (q > from) return toast(`الكمية أكبر من رصيد ${dir === "toShop" ? "المخزن" : "المحل"} (${fmt(from)})`, "e");
+    if (dir === "toShop") { p.wh = r2(num(p.wh) - q); p.stock = r2(p.stock + q); } else { p.stock = r2(p.stock - q); p.wh = r2(num(p.wh) + q); }
+    S.transfers.push({ id: uid(), date: new Date().toISOString(), pid: p.id, name: p.name, qty: q, dir, user: currentUser.name });
+    save(); m.close(); toast(`اتحوّل ${fmt(q)} ${esc(p.unit || "")} ✓`, "s"); after && after();
+  };
+  $("#trok", m).onclick = ok; $("#trq", m).onkeydown = e => { if (e.key === "Enter") ok(); };
+}
+let whQuery = "";
+function pWarehouse(el) {
+  if (!has("warehouse")) {
+    el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px">
+      <div style="width:72px;height:72px;border-radius:20px;background:#DBEAFE;color:#1E40AF;display:grid;place-items:center;margin:0 auto 14px">${I("folder")}</div>
+      <h2 style="color:var(--navy);margin-bottom:8px">📦 المخزن</h2>
+      <p style="color:var(--muted);line-height:2;margin-bottom:16px">عندك مخزن جنب المحل؟ اعرف رصيد كل صنف في المحل وفي المخزن، وحوّل بضاعة بينهم بدوسة، واستلم البضاعة الجديدة في المخزن على طول.<br>والبرنامج هيقولك لما صنف يقرب يخلص في المحل وهو موجود في المخزن.</p>
+      <button class="btn y lg" id="buyW">افتح الإضافة دي — ${ADDONS.find(a => a.id === "warehouse").price} ج.م</button></div>`;
+    $("#buyW").onclick = () => upsell("warehouse"); return;
+  }
+  const need = S.products.filter(p => p.stock <= num(p.min) && num(p.wh) > 0);
+  const whVal = S.products.reduce((a, p) => a + Math.max(0, num(p.wh)) * num(p.buy), 0);
+  const list = S.products.filter(p => !whQuery || p.name.includes(whQuery) || String(p.barcode).includes(whQuery));
+  el.innerHTML = `<div class="grid g3" style="margin-bottom:16px">
+      ${kpi("قيمة بضاعة المخزن", money(whVal), "folder", "#DBEAFE", "var(--blue)")}
+      ${kpi("أصناف في المخزن", S.products.filter(p => num(p.wh) > 0).length, "box", "#E6F7F4", "var(--teal)")}
+      ${kpi("محتاجة تتحوّل للمحل", need.length, "alert", "#FEF3C7", "var(--orange)")}</div>
+    ${need.length ? `<div class="card" style="margin-bottom:16px;border:2px solid #FDE68A"><h3>💡 أصناف قربت تخلص في المحل وموجودة في المخزن</h3>
+      <table class="t">${need.map(p => `<tr><td><b>${esc(p.name)}</b></td><td>المحل: <span class="badge ${status(p)[1]}">${fmt(p.stock)}</span></td><td>المخزن: <b style="color:var(--blue)">${fmt(p.wh)}</b></td><td><button class="btn p sm" data-tr="${p.id}">حوّل للمحل</button></td></tr>`).join("")}</table></div>` : ""}
+    <div class="tools"><div class="search">${I("search")}<input class="inp" id="whq" placeholder="ابحث عن صنف..." value="${esc(whQuery)}"></div></div>
+    <div class="grid" style="grid-template-columns:1.6fr 1fr;align-items:start">
+      <div class="card" style="padding:0;overflow:hidden"><table class="t"><tr><th>الصنف</th><th>🏪 المحل</th><th>📦 المخزن</th><th>الإجمالي</th><th></th></tr>
+        ${list.map(p => `<tr><td><b>${esc(p.name)}</b></td><td><span class="badge ${status(p)[1]}">${fmt(p.stock)}</span></td><td class="money" style="color:var(--blue)"><b>${fmt(p.wh || 0)}</b></td><td class="money">${fmt(p.stock + num(p.wh))} ${esc(p.unit || "")}</td>
+        <td><button class="btn o sm" data-tr="${p.id}">${I("refresh")} تحويل</button></td></tr>`).join("") || `<tr><td colspan="5" class="empty">مفيش أصناف</td></tr>`}</table></div>
+      <div class="card"><h3>${I("refresh")} آخر التحويلات</h3>${S.transfers.length ? `<table class="t">${[...S.transfers].reverse().slice(0, 15).map(t => `<tr><td style="font-size:12px;color:var(--muted)">${dshow(t.date)}</td><td><b>${esc(t.name)}</b></td><td>${t.dir === "toShop" ? "📦 ← 🏪" : "🏪 ← 📦"}</td><td><b>${fmt(t.qty)}</b></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش تحويلات</div>`}</div></div>`;
+  $("#whq").oninput = e => { whQuery = e.target.value.trim(); const pos = e.target.selectionStart; pWarehouse(el); $("#whq").focus(); $("#whq").setSelectionRange(pos, pos); };
+  $$("[data-tr]", el).forEach(b => b.onclick = () => transferModal(prodById(b.dataset.tr), "toShop", () => pWarehouse(el)));
+}
 
 /* ================= DEBTS (الآجل) ================= */
 function custBalance(cid) {
@@ -1020,6 +1096,97 @@ function statementModal(cid, after) {
   $$("[data-delp]", m).forEach(b => b.onclick = async () => { if (await ask("تمسح التحصيل ده؟", "امسح")) { S.payments = S.payments.filter(x => x.id !== b.dataset.delp); save(); m.close(); statementModal(cid, after); after && after(); } });
 }
 
+
+
+/* ================= NOTIFICATIONS (الإشعارات) ================= */
+function notifs() {
+  const L = [], now = Date.now(), names = a => a.slice(0, 3).map(p => "«" + p.name + "»").join("، ") + (a.length > 3 ? ` و${a.length - 3} كمان` : "");
+  if (updateInfo) L.push({ id: "upd-" + updateInfo.version, ic: "refresh", c: "var(--teal)", t: `🎉 نسخة جديدة ${updateInfo.version}`, b: "فيها مميزات جديدة — التحديث بدوسة وبياناتك مش هتتأثر.", act: ["حدّث دلوقتي", updateModal], p: 2 });
+  if (!activated()) {
+    const ti = trialInfo();
+    if (ti.expired) L.push({ id: "trial-exp", ic: "lock", c: "var(--red)", t: "⛔ الفترة التجريبية خلصت", b: "بياناتك كلها محفوظة. فعّل البرنامج وكمّل بيع على طول.", act: ["فعّل دلوقتي", activationModal], p: 3 });
+    else if (ti.daysLeft <= 2 || ti.invLeft <= 5) L.push({ id: `trial-${ti.daysLeft}-${Math.ceil(ti.invLeft / 5)}`, ic: "alert", c: "var(--orange)", t: "⏳ التجربة قربت تخلص", b: `فاضل ${ti.daysLeft} يوم أو ${ti.invLeft} فاتورة. فعّل دلوقتي عشان شغلك مايقفش.`, act: ["فعّل", activationModal], p: 2 });
+  }
+  const out = S.products.filter(p => p.stock <= 0), low = S.products.filter(p => p.stock > 0 && p.stock <= num(p.min));
+  if (out.length) L.push({ id: "out-" + out.map(p => p.id).sort().join("").slice(0, 60), ic: "alert", c: "var(--red)", t: `❌ ${out.length} صنف خلص من المحل`, b: names(out), act: ["شوف الأصناف", () => go("products")], p: 2 });
+  if (low.length) L.push({ id: "low-" + low.map(p => p.id + Math.round(p.stock)).sort().join("").slice(0, 60), ic: "box", c: "var(--orange)", t: `⚠️ ${low.length} صنف قرب يخلص`, b: names(low), act: ["شوف الأصناف", () => go("products")], p: 1 });
+  if (has("warehouse")) { const need = S.products.filter(p => p.stock <= num(p.min) && num(p.wh) > 0); if (need.length) L.push({ id: "wh-" + need.map(p => p.id).join("").slice(0, 60), ic: "folder", c: "var(--blue)", t: `📦 ${need.length} صنف موجود في المخزن`, b: `${names(need)} — قربوا يخلصوا في المحل، حوّلهم من المخزن.`, act: ["افتح المخزن", () => go("warehouse")], p: 1 }); }
+  const bdays = S.meta.lastBackup ? (now - new Date(S.meta.lastBackup)) / 864e5 : 999;
+  if (S.invoices.length >= 5 && bdays > 7) L.push({ id: "bk-" + dkey(new Date()), ic: "save", c: "var(--purple)", t: "💾 اعمل نسخة احتياطية", b: S.meta.lastBackup ? `آخر نسخة من ${Math.floor(bdays)} يوم.` : "لسه معملتش ولا نسخة — لو حصل حاجة للجهاز بياناتك ممكن تضيع.", act: ["فعّل النسخ التلقائي", pickBackupDir], p: 1 });
+  if (has("debts")) { const old = S.customers.filter(c => custBalance(c.id) > 0 && (now - new Date(lastMove(c.id) || 0)) > 30 * 864e5); if (old.length) L.push({ id: "debt-" + dkey(new Date()).slice(0, 7) + old.length, ic: "users", c: "var(--red)", t: `📒 ${old.length} زبون عليهم فلوس من أكتر من شهر`, b: old.slice(0, 3).map(c => `${c.name} (${fmt(custBalance(c.id))})`).join("، "), act: ["افتح الآجل", () => go("debts")], p: 1 }); }
+  const sh = openShift(); if (sh && now - new Date(sh.openedAt) > 14 * 3600e3) L.push({ id: "shift-" + sh.id, ic: "lock", c: "var(--navy)", t: `🔐 الوردية مفتوحة من ${Math.floor((now - new Date(sh.openedAt)) / 3600e3)} ساعة`, b: "قفّلها وعدّ الدرج عشان حساباتك تفضل مظبوطة.", act: ["قفّل الوردية", closeShiftModal], p: 1 });
+  return L;
+}
+const unread = () => notifs().filter(n => !S.meta.dismissed[n.id]);
+function bellHTML() { const n = unread().length; return `<button class="bell" id="bell" title="الإشعارات">${I("bell")}${n ? `<span class="bdg">${n > 9 ? "9+" : n}</span>` : ""}</button>`; }
+function bellPanel() {
+  const old = $("#npanel"); if (old) { old.remove(); return; }
+  const all = notifs(), d = document.createElement("div"); d.id = "npanel"; d.className = "npanel";
+  d.innerHTML = `<div class="nph"><b>الإشعارات</b>${all.some(n => !S.meta.dismissed[n.id]) ? `<button class="btn o sm" id="nall">تعليم الكل كمقروء</button>` : ""}</div>
+    ${all.length ? all.map((n, i) => `<div class="nitem ${S.meta.dismissed[n.id] ? "read" : ""}"><div class="nic" style="background:${n.c}">${I(n.ic)}</div><div style="flex:1"><b>${esc(n.t)}</b><p>${esc(n.b)}</p>${n.act ? `<button class="btn y sm" data-na="${i}">${n.act[0]}</button>` : ""}</div><button class="icon-btn" data-nx="${i}" title="اقفل">${I("x")}</button></div>`).join("")
+      : `<div class="empty" style="padding:30px">${I("shield")}<div>كله تمام 👌 مفيش إشعارات</div></div>`}`;
+  document.body.append(d);
+  const done = () => { save(); topChips(); };
+  $$("[data-na]", d).forEach(b => b.onclick = () => { const n = all[b.dataset.na]; S.meta.dismissed[n.id] = 1; d.remove(); done(); n.act[1](); });
+  $$("[data-nx]", d).forEach(b => b.onclick = () => { S.meta.dismissed[all[b.dataset.nx].id] = 1; d.remove(); done(); bellPanel(); });
+  const na = $("#nall", d); if (na) na.onclick = () => { all.forEach(n => S.meta.dismissed[n.id] = 1); d.remove(); done(); };
+  setTimeout(() => document.addEventListener("mousedown", function h(e) { if (!d.contains(e.target) && e.target.id !== "bell" && !e.target.closest("#bell")) { d.remove(); document.removeEventListener("mousedown", h); } }), 0);
+}
+function ntoast(t, b, act, color = "var(--navy)") {
+  const el = document.createElement("div"); el.className = "ntoast"; el.style.borderRightColor = color;
+  el.innerHTML = `<div style="flex:1"><b>${esc(t)}</b>${b ? `<p>${esc(b)}</p>` : ""}</div>${act ? `<button class="btn y sm">${act[0]}</button>` : ""}<button class="icon-btn">${I("x")}</button>`;
+  $("#toasts").append(el);
+  const close = () => el.remove();
+  if (act) el.querySelector(".btn").onclick = () => { close(); act[1](); };
+  el.querySelector(".icon-btn").onclick = close; setTimeout(close, 9000);
+}
+let audioCtx = null;
+function ding(kind = "warn") {
+  if (!S.settings.sound) return;
+  try {
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = kind === "yay" ? [523, 659, 784, 1047] : [660, 440];
+    notes.forEach((f, i) => { const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.frequency.value = f; o.type = "sine"; o.connect(g); g.connect(audioCtx.destination);
+      const t = audioCtx.currentTime + i * 0.12; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25); o.start(t); o.stop(t + 0.3); });
+  } catch { }
+}
+function confetti() {
+  const box = document.createElement("div"); box.className = "confetti";
+  box.innerHTML = Array.from({ length: 46 }, () => `<i style="left:${Math.random() * 100}%;animation-delay:${Math.random() * .6}s;animation-duration:${1.8 + Math.random() * 1.4}s">${["🎉", "🎊", "✨", "⭐", "💛"][Math.floor(Math.random() * 5)]}</i>`).join("");
+  document.body.append(box); setTimeout(() => box.remove(), 3600);
+}
+const MILESTONES = [1, 10, 50, 100, 250, 500, 1000, 2000, 5000, 10000];
+function afterSale(inv) {
+  // صنف قرب يخلص بعد البيعة دي
+  const hit = inv.items.map(x => prodById(x.pid)).filter(p => p && p.stock <= num(p.min));
+  if (hit.length) { ding("warn"); hit.slice(0, 2).forEach(p => ntoast(p.stock <= 0 ? `❌ «${p.name}» خلص` : `⚠️ «${p.name}» قرب يخلص`, `فاضل ${fmt(Math.max(0, p.stock))} ${p.unit || ""}${has("warehouse") && num(p.wh) > 0 ? ` — وفي المخزن ${fmt(p.wh)}` : ""}`, has("warehouse") && num(p.wh) > 0 ? ["حوّل من المخزن", () => transferModal(p, "toShop", () => go(current))] : null, "var(--orange)")); }
+  // إنجازات
+  const n = S.invoices.length;
+  if (MILESTONES.includes(n)) { confetti(); ding("yay"); ntoast(n === 1 ? "🎉 أول فاتورة! مبروك البداية" : `🎉 الفاتورة رقم ${n.toLocaleString("en")}! برافو عليك`, n === 1 ? "إن شاء الله تكون فاتحة خير 🙏" : "شغلك ماشي عال العال 💪", null, "var(--yellow)"); return; }
+  // رقم قياسي لليوم
+  const byDay = {}; validInv().forEach(i => { const k = dkey(i.date); byDay[k] = (byDay[k] || 0) + i.total; });
+  const today = dkey(new Date()), prev = Object.entries(byDay).filter(([k]) => k !== today);
+  if (prev.length >= 3) {
+    const best = Math.max(...prev.map(x => x[1]));
+    if (byDay[today] > best && S.meta.recordDay !== today) { S.meta.recordDay = today; save(); confetti(); ding("yay"); ntoast("🏆 رقم قياسي جديد!", `النهارده أعلى يوم مبيعات لحد دلوقتي: ${fmt(byDay[today])} ${cur()}`, null, "var(--yellow)"); }
+  }
+}
+function morningGreeting() {
+  const today = dkey(new Date());
+  if (!S.settings.greet || S.meta.lastGreet === today || !S.meta.onboarded) return;
+  S.meta.lastGreet = today; save();
+  const h = new Date().getHours(), hi = h < 12 ? "☀️ صباح الفل" : h < 17 ? "🌤️ مساء الخير" : "🌙 مساء النور";
+  const y0 = startOfDay(new Date(Date.now() - 864e5)), y1 = startOfDay(new Date());
+  const yi = invRange(y0, y1), ys = yi.reduce((a, i) => a + i.total, 0);
+  const n = unread().length;
+  const body = yi.length ? `امبارح: ${yi.length} فاتورة بـ ${fmt(ys)} ${cur()}${isCashier() ? "" : ` وربح ${fmt(yi.reduce((a, i) => a + invProfit(i), 0))}`} 👌` : "يوم جديد ورزق جديد إن شاء الله 🙏";
+  setTimeout(() => ntoast(`${hi}${S.settings.storeName ? " يا " + S.settings.storeName : ""}!`, body + (n ? ` • عندك ${n} إشعار` : ""), n ? ["شوف الإشعارات", bellPanel] : null, "var(--teal)"), 1200);
+}
+function bootNotifs() {
+  morningGreeting();
+  const imp = unread().filter(n => n.p >= 2);
+  imp.slice(0, 2).forEach((n, i) => setTimeout(() => ntoast(n.t, n.b, n.act, n.c), 2600 + i * 600));
+}
 
 /* ================= SHIFTS (الورديات) ================= */
 function openShift() { return (S.shifts || []).find(x => !x.closedAt); }
@@ -1136,7 +1303,7 @@ function pReports(el) {
   if (span <= 31) { for (let d = new Date(from); d < to; d = new Date(d.getTime() + 864e5)) buckets.push([`${d.getDate()}/${d.getMonth() + 1}`, invRange(d, new Date(d.getTime() + 864e5)).reduce((a, i) => a + i.total, 0)]); }
   else { for (let d = new Date(from.getFullYear(), from.getMonth(), 1); d < to; d = new Date(d.getFullYear(), d.getMonth() + 1, 1)) buckets.push([`${d.getMonth() + 1}/${String(d.getFullYear()).slice(2)}`, invRange(d, new Date(d.getFullYear(), d.getMonth() + 1, 1)).reduce((a, i) => a + i.total, 0)]); }
   const mx = Math.max(1, ...buckets.map(b => b[1]));
-  const stockVal = S.products.reduce((a, p) => a + Math.max(0, p.stock) * num(p.buy), 0);
+  const stockVal = S.products.reduce((a, p) => a + (Math.max(0, p.stock) + Math.max(0, num(p.wh))) * num(p.buy), 0);
   const R = [["today", "النهارده"], ["week", "آخر 7 أيام"], ["month", "الشهر ده"], ["last", "الشهر اللي فات"], ["year", "السنة دي"], ["custom", "فترة مخصصة"]];
   el.innerHTML = `<div class="tools">${R.map(([k, l]) => `<button class="btn ${repRange === k ? "p" : "o"} sm" data-r="${k}">${l}</button>`).join("")}
     ${repRange === "custom" ? `<input type="date" class="inp" style="width:160px" id="rf" value="${repFrom}"><span>إلى</span><input type="date" class="inp" style="width:160px" id="rt" value="${repTo}">` : ""}
@@ -1230,6 +1397,10 @@ function pSettings(el) {
         <div style="color:#FACC15;font-weight:700;margin:-6px 0 12px;font-size:13px">🎁 أول شهر ببلاش لعملاء دفترك</div>
         <a class="btn y" style="text-decoration:none" target="_blank" href="${buyLink("عايز أشترك في دفترك لايف (متابعة المحل من الموبايل) أول ما ينزل")}">${I("wa")} احجز مكانك</a></div>
 
+      <div class="card" style="margin-bottom:16px"><h3>${I("bell")} الإشعارات</h3>
+        <label style="display:flex;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="nSound" ${st.sound ? "checked" : ""}> صوت تنبيه لما صنف يقرب يخلص (ومع الإنجازات 🎉)</label>
+        <label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="nGreet" ${st.greet ? "checked" : ""}> رسالة الصبح بملخص مبيعات امبارح</label></div>
+
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} الخصوصية</h3>
         <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:10px"><input type="checkbox" id="stOpt" ${st.stats ? "checked" : ""}> ابعت إحصائيات الاستخدام المجهولة (بتساعدنا نحسّن البرنامج)</label>
@@ -1245,6 +1416,8 @@ function pSettings(el) {
   $("#logof").onchange = e => { const f = e.target.files[0]; if (f) resizeImg(f, 400).then(d => { st.logo = d; save(); pSettings(el); }); };
   $$("[data-buy]", el).forEach(b => b.onclick = () => upsell(b.dataset.buy));
   $("#chType").onclick = () => shopTypeModal();
+  $("#nSound").onchange = e => { st.sound = e.target.checked; save(); if (st.sound) ding("yay"); };
+  $("#nGreet").onchange = e => { st.greet = e.target.checked; save(); };
   $("#stOpt").onchange = e => { st.stats = e.target.checked; save(); toast(st.stats ? "الإحصائيات اتفعّلت ✓" : "الإحصائيات اتقفلت", "s"); };
   $("#saveOpt").onclick = () => { st.optPhone = $("#optPh").value.replace(/\D/g, "").slice(0, 15); save(); statsSoon(1000); toast("اتحفظ ✓", "s"); };
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
@@ -1602,6 +1775,7 @@ async function boot() {
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
   checkUpdate(); setInterval(checkUpdate, 6 * 3600e3);
   statsSoon(5000); setInterval(sendStats, 6 * 3600e3);
+  bootNotifs(); setInterval(topChips, 120000);
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
     if (e.key === "F9" && current === "pos") { e.preventDefault(); checkout(true); }
@@ -1614,7 +1788,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.4.0";
+  const EMBEDDED = "1.5.0";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
