@@ -1,0 +1,21 @@
+{
+ "version": "1.1.0",
+ "notes": [
+  "أنواع المحلات",
+  "البيع بالوزن",
+  "الآجل ودفتر الديون",
+  "الإضافات المدفوعة"
+ ],
+ "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
+ "videos": {
+  "start": "https://minaisaac129-lgtm.github.io/daftarak/1-start.mp4",
+  "products": "https://minaisaac129-lgtm.github.io/daftarak/2-products.mp4",
+  "pos": "https://minaisaac129-lgtm.github.io/daftarak/3-pos.mp4",
+  "weight": "https://minaisaac129-lgtm.github.io/daftarak/4-weight.mp4",
+  "debts": "https://minaisaac129-lgtm.github.io/daftarak/5-debts.mp4",
+  "purchases": "https://minaisaac129-lgtm.github.io/daftarak/6-purchases.mp4",
+  "returns": "https://minaisaac129-lgtm.github.io/daftarak/7-returns.mp4",
+  "backup": "https://minaisaac129-lgtm.github.io/daftarak/8-backup.mp4",
+  "activate": "https://minaisaac129-lgtm.github.io/daftarak/9-activate.mp4"
+ }
+}
