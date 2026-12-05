@@ -1,7 +1,9 @@
 {
- "version": "1.3.2",
+ "version": "1.4.0",
  "notes": [
-  "🎁 برنامج الترشيح: رشّح دفترك لصاحبك وخدوا خصم 20% انتو الاتنين"
+  "شروط الاستخدام وسياسة الخصوصية",
+  "خانة اختيارية لرقم الواتساب عشان نبعتلك التحديثات",
+  "إعدادات الخصوصية: تقدر تتحكم في الإحصائيات المجهولة"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -19,5 +21,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.3.2.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.4.0.json"
 }

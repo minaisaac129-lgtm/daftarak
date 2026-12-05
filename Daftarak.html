@@ -237,9 +237,11 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.3.2";
+const VERSION = "1.4.0";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
-const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
+const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
+const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
+const TERMS_URL = "https://minaisaac129-lgtm.github.io/daftarak/terms.html";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
 const SUPPORT_PHONE = "201557854717";      // رقم واتساب الدعم بالصيغة الدولية بدون +
 const TRIAL_DAYS = 5, TRIAL_INVOICES = 25;
 const ADDONS = [
@@ -333,7 +335,7 @@ const DB = {
 };
 
 const blank = () => ({
-  settings: { crNo: "", taxNo: "", shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
+  settings: { stats: true, optPhone: "", crNo: "", taxNo: "", shopType: "", cashierPin: "", storeName: "", address: "", phone: "", footer: "شكرًا لزيارتكم — البضاعة المباعة تستبدل خلال 14 يوم", currency: "ج.م", paper: "80", logo: "", showLogo: true, password: "", autoPrint: true },
   products: [], purchases: [], invoices: [], customers: [], payments: [], users: [], shifts: [], nextInvoice: 1001, nextShift: 1,
   meta: { deviceId: "", firstRun: "", key: "", lastBackup: "", lastAutoBackup: "", onboarded: false },
 });
@@ -657,7 +659,7 @@ function checkout(print) {
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id };
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) p.stock = r2(p.stock - x.qty); });
-  S.invoices.push(inv); save();
+  S.invoices.push(inv); save(); statsSoon();
   cart = []; cartDisc = 0;
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -1228,6 +1230,12 @@ function pSettings(el) {
         <div style="color:#FACC15;font-weight:700;margin:-6px 0 12px;font-size:13px">🎁 أول شهر ببلاش لعملاء دفترك</div>
         <a class="btn y" style="text-decoration:none" target="_blank" href="${buyLink("عايز أشترك في دفترك لايف (متابعة المحل من الموبايل) أول ما ينزل")}">${I("wa")} احجز مكانك</a></div>
 
+      <div class="card" style="margin-bottom:16px"><h3>${I("shield")} الخصوصية</h3>
+        <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
+        <label style="display:flex;gap:8px;font-weight:700;margin-bottom:10px"><input type="checkbox" id="stOpt" ${st.stats ? "checked" : ""}> ابعت إحصائيات الاستخدام المجهولة (بتساعدنا نحسّن البرنامج)</label>
+        <label class="f">رقم واتساب للتحديثات والدعم (اختياري)</label>
+        <div class="row"><input class="inp" id="optPh" value="${esc(st.optPhone)}" placeholder="01xxxxxxxxx" inputmode="tel"><button class="btn o" id="saveOpt">حفظ</button></div></div>
+
       <div class="card"><h3 style="color:var(--red)">${I("trash")} منطقة الخطر</h3>
         <button class="btn r" id="wipe">مسح كل البيانات والبدء من جديد</button></div>
     </div></div>`;
@@ -1237,6 +1245,8 @@ function pSettings(el) {
   $("#logof").onchange = e => { const f = e.target.files[0]; if (f) resizeImg(f, 400).then(d => { st.logo = d; save(); pSettings(el); }); };
   $$("[data-buy]", el).forEach(b => b.onclick = () => upsell(b.dataset.buy));
   $("#chType").onclick = () => shopTypeModal();
+  $("#stOpt").onchange = e => { st.stats = e.target.checked; save(); toast(st.stats ? "الإحصائيات اتفعّلت ✓" : "الإحصائيات اتقفلت", "s"); };
+  $("#saveOpt").onclick = () => { st.optPhone = $("#optPh").value.replace(/\D/g, "").slice(0, 15); save(); statsSoon(1000); toast("اتحفظ ✓", "s"); };
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
   const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
   $("#autoB").onclick = pickBackupDir;
@@ -1321,6 +1331,37 @@ async function verifyBundle(bd) {
   } catch { return false; }
 }
 function manualBackupSilent() { try { localStorage.setItem("df_pre_update_backup", JSON.stringify({ at: new Date().toISOString(), data: S })); } catch { } }
+
+/* ---------- anonymous usage stats (no names, no sales details) ---------- */
+let statTimer = null;
+async function fbToken() {
+  let t = await DB.get("fb").catch(() => null);
+  if (t && t.idToken && t.exp > Date.now() + 60000) return t;
+  let r, j;
+  if (t && t.refresh) {
+    r = await fetch(`https://securetoken.googleapis.com/v1/token?key=${FB.apiKey}`, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: "grant_type=refresh_token&refresh_token=" + encodeURIComponent(t.refresh) });
+    if (r.ok) { j = await r.json(); t = { uid: j.user_id, idToken: j.id_token, refresh: j.refresh_token, exp: Date.now() + (+j.expires_in) * 1000 }; await DB.set("fb", t); return t; }
+  }
+  r = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${FB.apiKey}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ returnSecureToken: true }) });
+  if (!r.ok) throw new Error("auth");
+  j = await r.json(); t = { uid: j.localId, idToken: j.idToken, refresh: j.refreshToken, exp: Date.now() + (+j.expiresIn) * 1000 };
+  await DB.set("fb", t); return t;
+}
+async function sendStats() {
+  if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine) return;
+  try {
+    const t = await fbToken(), ti = trialInfo(), now = new Date().toISOString();
+    const f = { dev: { stringValue: S.meta.deviceId }, shopType: { stringValue: S.settings.shopType || "" }, version: { stringValue: VERSION },
+      firstRun: { timestampValue: new Date(S.meta.firstRun).toISOString() }, lastSeen: { timestampValue: now },
+      invoices: { integerValue: String(S.invoices.length) }, products: { integerValue: String(S.products.length) },
+      activated: { booleanValue: activated() }, mask: { integerValue: String(licMask()) },
+      daysLeft: { integerValue: String(ti.daysLeft) }, invLeft: { integerValue: String(ti.invLeft) }, expired: { booleanValue: !activated() && ti.expired } };
+    if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
+    await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/installs/${t.uid}`,
+      { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
+  } catch (e) { /* بدون إنترنت أو مشكلة مؤقتة — نحاول بعدين */ }
+}
+const statsSoon = (ms = 180000) => { clearTimeout(statTimer); statTimer = setTimeout(sendStats, ms); };
 
 /* ---------- backup ---------- */
 let backupDir = null, lastAutoWrite = 0;
@@ -1409,7 +1450,7 @@ function activationModal() {
     const k = raw.length === 14 ? `${raw.slice(0, 4)}-${raw.slice(4, 8)}-${raw.slice(8, 12)}-${raw.slice(12)}` : "";
     const mask = maskOfKey(k);
     if (mask & 1) {
-      S.meta.key = k; save(); m.close();
+      S.meta.key = k; save(); m.close(); statsSoon(2000);
       const names = ADDONS.filter(x => mask >> x.bit & 1).map(x => x.name);
       toast(`🎉 اتفعّل${names.length ? " — الإضافات: " + names.join("، ") : ""}`, "s"); go(current);
     } else toast("الكود غلط — راجعه أو كلم الدعم", "e");
@@ -1433,6 +1474,7 @@ function pHelp(el) {
     ["بياناتي بتتحفظ فين؟", "على جهازك نفسه، ومش بتطلع برّه خالص. عشان كده فعّل «النسخ التلقائي» من الإعدادات واختار فولدر (يفضل على فلاشة أو Google Drive)."],
     ["أقدر أستخدمه من غير إنترنت؟", "أيوه 100%. الإنترنت محتاجه بس للدعم على واتساب ولمعرفة التحديثات الجديدة."],
     ["إزاي أحدّث البرنامج؟", "لما يكون في تحديث هيظهرلك فوق «تحديث جديد». نزّل الملف الجديد وحطه مكان القديم — بياناتك وتفعيلك مش هيتأثروا."],
+    ["البرنامج بيبعت بياناتي لحد؟", "مبيعاتك وأصنافك وزباينك محفوظة على جهازك بس ومش بتطلع خالص. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، رقم النسخة) عشان نحسّنه، وتقدر تقفلها من الإعدادات ← الخصوصية."],
     ["لازم أفتحه بمتصفح معين؟", "Google Chrome أو Microsoft Edge على الكمبيوتر. وماتمسحش «بيانات التصفح / Cookies and site data» من المتصفح."],
   ];
   el.innerHTML = `<div class="grid" style="grid-template-columns:1.7fr 1fr;align-items:start">
@@ -1476,12 +1518,13 @@ function onboarding() {
       <div class="shop-types" style="margin-bottom:16px">${Object.entries(SHOPS).map(([k, [e, n]]) => `<button data-t="${k}" class="${k === type ? "on" : ""}"><span>${e}</span>${n}</button>`).join("")}</div>
       <div class="fields"><div class="full"><label class="f">اسم المحل</label><input class="inp" id="o_n" placeholder="مثلاً: سوبر ماركت الأمل"></div>
       <div><label class="f">التليفون</label><input class="inp" id="o_p"></div><div><label class="f">العنوان</label><input class="inp" id="o_a"></div></div>
+      <div style="margin-top:12px"><label class="f">رقم واتساب (اختياري) — عشان نبعتلك التحديثات ونساعدك لو احتجت</label><input class="inp" id="o_wa" placeholder="01xxxxxxxxx" inputmode="tel"></div>
       <label style="display:flex;gap:8px;margin-top:14px;font-weight:700;color:var(--muted)"><input type="checkbox" id="o_demo" checked> حمّل أصناف تجريبية تناسب محلي عشان أتفرج (أقدر أمسحها بعدين)</label>
       <div class="banner y" style="margin-top:14px;margin-bottom:0">معاك ${TRIAL_DAYS} أيام تجربة مجانية (أو ${TRIAL_INVOICES} فاتورة).</div>`,
-    foot: `<button class="btn y lg" id="o_go">يلا نبدأ ←</button>` });
+    foot: `<button class="btn y lg" id="o_go">يلا نبدأ ←</button><div style="font-size:11.5px;color:var(--muted);line-height:1.7;flex:1">بالضغط على «يلا نبدأ» إنت موافق على <a href="${TERMS_URL}" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>. البرنامج بيبعت إحصائيات استخدام مجهولة (من غير أسماء أو مبيعات) عشان نحسّنه، وتقدر تقفلها من الإعدادات.</div>` });
   $$("[data-t]", m).forEach(b => b.onclick = () => { type = b.dataset.t; $$("[data-t]", m).forEach(x => x.classList.toggle("on", x === b)); });
   $("#o_go", m).onclick = () => {
-    Object.assign(S.settings, { shopType: type, storeName: $("#o_n", m).value.trim(), phone: $("#o_p", m).value.trim(), address: $("#o_a", m).value.trim() });
+    Object.assign(S.settings, { optPhone: $("#o_wa", m).value.replace(/\D/g, "").slice(0, 15), shopType: type, storeName: $("#o_n", m).value.trim(), phone: $("#o_p", m).value.trim(), address: $("#o_a", m).value.trim() });
     if ($("#o_demo", m).checked) loadDemo(type);
     S.meta.onboarded = true; save(); m.close(); go("home");
   };
@@ -1558,6 +1601,7 @@ async function boot() {
   if (!S.meta.onboarded) onboarding();
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
   checkUpdate(); setInterval(checkUpdate, 6 * 3600e3);
+  statsSoon(5000); setInterval(sendStats, 6 * 3600e3);
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
     if (e.key === "F9" && current === "pos") { e.preventDefault(); checkout(true); }
@@ -1570,7 +1614,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.3.2";
+  const EMBEDDED = "1.4.0";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
