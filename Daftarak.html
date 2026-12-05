@@ -252,7 +252,7 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.5.0";
+const VERSION = "1.5.1";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -400,7 +400,11 @@ function refValid(code) {
   return refCodeFor(dev).replace("-", "") === c && dev !== S.meta.deviceId ? dev : "";
 }
 const activated = () => (licMask() & 1) === 1;
-const has = id => { const a = ADDONS.find(x => x.id === id); return !!a && (licMask() >> a.bit & 1) === 1; };
+// الباقة الكاملة: bit 9 = «كل الإضافات الحالية والجاية». الأكواد القديمة اللي فيها كل إضافات وقتها (قبل المخزن) بتتحسب باقة كاملة برضه
+const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
+const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
+const fullBundle = () => isFullMask(licMask());
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); return isFullMask(m) || (m >> a.bit & 1) === 1; };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -1624,7 +1628,7 @@ function activationModal() {
     const mask = maskOfKey(k);
     if (mask & 1) {
       S.meta.key = k; save(); m.close(); statsSoon(2000);
-      const names = ADDONS.filter(x => mask >> x.bit & 1).map(x => x.name);
+      const names = isFullMask(mask) ? ["الباقة الكاملة (كل الإضافات)"] : ADDONS.filter(x => mask >> x.bit & 1).map(x => x.name);
       toast(`🎉 اتفعّل${names.length ? " — الإضافات: " + names.join("، ") : ""}`, "s"); go(current);
     } else toast("الكود غلط — راجعه أو كلم الدعم", "e");
   };
@@ -1788,7 +1792,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.5.0";
+  const EMBEDDED = "1.5.1";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

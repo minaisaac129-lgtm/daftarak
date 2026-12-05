@@ -1,96 +1,216 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>دفترك — داشبورد المتابعة</title><meta name="robots" content="noindex,nofollow">
+<title>دفترك — لوحة التحكم</title><meta name="robots" content="noindex,nofollow">
 <style>
 :root{--navy:#0F2744;--teal:#0F9D8A;--y:#FACC15;--red:#DC2626;--muted:#64748B;--line:#E5E7EB;--bg:#F3F5F9}
 *{box-sizing:border-box}body{margin:0;font-family:"Segoe UI",Tahoma,sans-serif;background:var(--bg);color:#0F172A}
-header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px}header b{font-size:20px}header .sp{flex:1}
+header{background:var(--navy);color:#fff;padding:14px 22px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}header b{font-size:20px}header .sp{flex:1}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.tabs button{background:rgba(255,255,255,.1);color:#fff}.tabs button.on{background:var(--y);color:var(--navy)}
 .wrap{max-width:1250px;margin:0 auto;padding:18px}
 .card{background:#fff;border-radius:14px;box-shadow:0 1px 2px rgba(15,39,68,.06),0 4px 16px rgba(15,39,68,.05);padding:16px}
-.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}
-.k{cursor:pointer;border:2px solid transparent}.k.on{border-color:var(--y)}.k b{display:block;font-size:28px;color:var(--navy)}.k span{color:var(--muted);font-weight:700;font-size:13px}
-.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:14px}.kpis.k4{grid-template-columns:repeat(4,1fr)}.kpis.k3{grid-template-columns:repeat(3,1fr)}
+.k{border:2px solid transparent}.k.click{cursor:pointer}.k.on{border-color:var(--y)}.k b{display:block;font-size:28px;color:var(--navy)}.k span{color:var(--muted);font-weight:700;font-size:13px}
+.grid2{display:grid;grid-template-columns:1.3fr 1fr;gap:14px;margin-bottom:14px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
 h3{margin:0 0 10px;color:var(--navy);font-size:16px}
 table{width:100%;border-collapse:collapse;font-size:13.5px}th{background:#F8FAFC;color:var(--muted);text-align:right;padding:9px;border-bottom:1px solid var(--line);position:sticky;top:0}td{padding:9px;border-bottom:1px solid #F1F5F9}
 .badge{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700}
 .ok{background:#DCFCE7;color:#166534}.tr{background:#DBEAFE;color:#1E40AF}.soon{background:#FEF3C7;color:#92400E}.ex{background:#FEE2E2;color:#991B1B}.gray{background:#F1F5F9;color:#475569}
 button,.btn{font-family:inherit;border:0;border-radius:10px;padding:9px 15px;font-weight:700;cursor:pointer;background:#F1F5F9;color:var(--navy);text-decoration:none;display:inline-block}
 .btn.y{background:var(--y)}.btn.p{background:var(--navy);color:#fff}.btn.g{background:#25D366;color:#fff}
-input{font-family:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px}
+input,select{font-family:inherit;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;font-size:14px;background:#fff}
 .bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.bar i{display:block;height:12px;border-radius:6px;background:var(--teal)}.bar em{font-style:normal;color:var(--muted);font-size:12px}
-.login{min-height:80vh;display:grid;place-items:center;text-align:center}
+.login{min-height:70vh;display:grid;place-items:center;text-align:center}
 .tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .mut{color:var(--muted);font-size:12.5px}
+.gen{max-width:620px;margin:0 auto;text-align:center}.gen input.big{width:100%;padding:13px;font-size:20px;text-align:center;font-family:monospace;letter-spacing:2px;text-transform:uppercase}
+.adds{text-align:right;margin:14px 0;display:grid;gap:6px}.adds label{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1.5px solid var(--line);border-radius:10px;cursor:pointer;font-weight:600}.adds label b{margin-inline-start:auto;color:var(--teal)}
+.f4{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:right}.f4 input,.f4 select{width:100%}
+.keybox{margin-top:12px;padding:14px;border:2px dashed var(--navy);border-radius:12px;font-family:monospace;font-size:24px;font-weight:800;letter-spacing:2px;color:var(--navy);min-height:30px}
+.msg{margin-top:12px;text-align:right;background:#F8FAFC;border-radius:12px;padding:12px;font-size:14px;white-space:pre-wrap}
+.note{background:#EFF6FF;border:1px solid #BFDBFE;color:#1E3A8A;border-radius:12px;padding:12px;font-size:13.5px;line-height:1.9}
+.warn{background:#FEE2E2;color:#991B1B;border-radius:10px;padding:10px;font-size:13px}
+.hide{display:none!important}
+@media(max-width:900px){.kpis,.kpis.k4,.kpis.k3{grid-template-columns:repeat(2,1fr)}.grid2,.g2{grid-template-columns:1fr}}
 </style></head><body>
 <header><svg width="34" height="34" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#FACC15"/><path d="M38 26h52a6 6 0 0 1 6 6v68l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6V32a6 6 0 0 1 6-6z" fill="#0F2744"/></svg>
-<b>داشبورد دفترك</b><div class="sp"></div><span id="who" class="mut" style="color:#CBD5E1"></span><button id="out" style="display:none">خروج</button></header>
-<div class="wrap" id="app"><div class="login card" id="login"><div><h2 style="color:var(--navy)">داشبورد المتابعة</h2><p class="mut">ادخل بحساب جوجل المسموحله</p><button class="btn p" id="in">تسجيل الدخول بجوجل</button><p id="err" style="color:var(--red)"></p></div></div></div>
+<b>لوحة تحكم دفترك</b>
+<div class="tabs hide" id="tabs"><button class="on" data-t="track">📊 المتابعة</button><button data-t="gen">🔑 توليد كود</button><button data-t="cust">👥 العملاء</button><button data-t="dl">⬇ التحميلات</button></div>
+<div class="sp"></div><span id="who" class="mut" style="color:#CBD5E1"></span><button id="out" class="hide">خروج</button></header>
+<div class="wrap">
+  <div class="login card" id="login"><div><h2 style="color:var(--navy)">لوحة تحكم دفترك</h2><p class="mut">ادخل بحساب جوجل المسموحله</p><button class="btn p" id="in">تسجيل الدخول بجوجل</button><p id="err" style="color:var(--red)"></p></div></div>
+  <div id="p-track" class="pane hide"></div>
+  <div id="p-gen" class="pane hide"></div>
+  <div id="p-cust" class="pane hide"></div>
+  <div id="p-dl" class="pane hide"></div>
+</div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, ADMIN = "mina.isaac129@gmail.com";
-const TYPES = { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", other: "محل تاني", "": "مش محدد" };
+const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, ADMIN = "mina.isaac129@gmail.com", GH_REPO = "minaisaac129-lgtm/daftarak";
+const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}], BASE = 699, BUNDLE = 1100, REF = 20, ALL_BIT = 9;
+const TYPES = { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", other: "محل تاني" };
+const typeName = t => TYPES[t] || t || "مش محدد";
+const isTest = r => /TEST/i.test(r.dev || "") || r.version === "test";
 const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
 const $ = s => document.querySelector(s), esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-let rows = [], customers = {}, filter = "all", q = "";
+const ts = v => v && v.toDate ? v.toDate() : (v ? new Date(v) : null);
+const ago = d => { if (!d) return "—"; const m = (Date.now() - d) / 6e4; return m < 60 ? `من ${Math.round(m)} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
+const waNum = p => { p = String(p || "").replace(/\D/g, ""); return p.startsWith("0") ? "2" + p : p; };
+const csv = (name, H, R) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + [H, ...R].map(x => x.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n")], { type: "text/csv" })); a.download = name; a.click(); };
+
+/* ---------- المفتاح السري: بيوصل مرة واحدة من الملف الخاص (#k=...) ويتحفظ في المتصفح ده بس ---------- */
+const LSK = "df_secret", LSPEND = "df_pending_customers";
+(() => { const h = new URLSearchParams(location.hash.slice(1)); const k = h.get("k"), c = h.get("c");
+  if (k && /^[0-9a-f]{16,64}$/i.test(k)) localStorage.setItem(LSK, k);
+  if (c) { try { const arr = JSON.parse(decodeURIComponent(escape(atob(c)))); if (Array.isArray(arr) && arr.length) localStorage.setItem(LSPEND, JSON.stringify(arr)); } catch {} }
+  if (k || c) history.replaceState(null, "", location.pathname); })();
+const SECRET = () => localStorage.getItem(LSK) || "";
+function h53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
+const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+function keyFor(dev, mask = 1) { const S = SECRET(); dev = dev.trim().toUpperCase(); mask = mask | 1; let n1 = h53(dev + "|" + mask + "|" + S, 7), n2 = h53(S + "|" + mask + "|" + dev, 13), s = "";
+  for (let i = 0; i < 6; i++) { s += ALPH[n1 % 32]; n1 = Math.floor(n1 / 32); } for (let i = 0; i < 6; i++) { s += ALPH[n2 % 32]; n2 = Math.floor(n2 / 32); }
+  return s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8, 12) + "-" + ALPH[mask >> 5 & 31] + ALPH[mask & 31]; }
+function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase(), h = h53(d + "|ref|" + SECRET(), 21); return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) % 32]; }
+function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
+
+/* ---------- الدخول ---------- */
+let rows = [], custList = [], customers = {}, filter = "all", q = "", tab = "track";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = "مقدرتش أدخل: " + e.code);
 $("#out").onclick = () => signOut(auth);
 onAuthStateChanged(auth, async u => {
-  if (!u) { $("#who").textContent = ""; $("#out").style.display = "none"; return; }
-  $("#who").textContent = u.email; $("#out").style.display = "";
-  if (u.email !== ADMIN) { $("#err").textContent = "الحساب ده مش مسموحله يشوف الداشبورد."; return; }
-  await load();
+  const okUser = u && u.email === ADMIN;
+  $("#who").textContent = u ? u.email : ""; $("#out").classList.toggle("hide", !u);
+  $("#login").classList.toggle("hide", okUser); $("#tabs").classList.toggle("hide", !okUser);
+  if (u && !okUser) $("#err").textContent = "الحساب ده مش مسموحله يشوف لوحة التحكم.";
+  if (!okUser) { document.querySelectorAll(".pane").forEach(p => p.classList.add("hide")); return; }
+  await importPending(); await load(); show(tab);
 });
-const ts = v => v && v.toDate ? v.toDate() : (v ? new Date(v) : null);
-const ago = d => { if (!d) return "—"; const m = (Date.now() - d) / 6e4; return m < 60 ? `من ${Math.round(m)} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
+document.querySelectorAll("[data-t]").forEach(b => b.onclick = () => show(b.dataset.t));
+function show(t) { tab = t; document.querySelectorAll("[data-t]").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("hide", p.id !== "p-" + t));
+  ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl })[t](); }
+
+async function load() {
+  const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
+  custList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+  custList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
+  rows.sort((a, b) => (b.last || 0) - (a.last || 0));
+}
+async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
+  for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
+async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
+  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", at: c.at || "", addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
+
+/* ---------- 📊 المتابعة ---------- */
 function status(r) {
   if (r.activated) return ["مفعّل ✓", "ok", "act"];
   if (r.expired) return ["خلصت التجربة", "ex", "exp"];
   if ((r.daysLeft ?? 9) <= 1 || (r.invLeft ?? 99) <= 5) return ["التجربة قربت تخلص", "soon", "soon"];
   return ["في التجربة", "tr", "trial"];
 }
-async function load() {
-  const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
-  customers = {}; cust.forEach(d => { const c = d.data(); customers[c.dev] = { ...(customers[c.dev] || {}), ...c }; });
-  rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
-  rows.sort((a, b) => (b.last || 0) - (a.last || 0));
-  render();
-}
-function render() {
-  const n = rows.length, act = rows.filter(r => r.activated).length, trial = rows.filter(r => r.st[2] === "trial").length, soon = rows.filter(r => r.st[2] === "soon").length, exp = rows.filter(r => r.st[2] === "exp").length;
-  const live = rows.filter(r => r.last && Date.now() - r.last < 3 * 864e5).length;
-  const K = [["all", n, "إجمالي التنزيلات"], ["trial", trial, "في التجربة"], ["soon", soon, "🔥 تجربتهم قربت تخلص"], ["exp", exp, "خلصت من غير شراء"], ["act", act, "اشتروا"], ["live", live, "نشطين آخر 3 أيام"]];
-  const byT = {}; rows.forEach(r => { const t = TYPES[r.shopType] || r.shopType; byT[t] = byT[t] || [0, 0]; byT[t][0]++; if (r.activated) byT[t][1]++; });
+function renderTrack() {
+  const real = rows.filter(r => !isTest(r));
+  const n = real.length, act = real.filter(r => r.activated).length, trial = real.filter(r => r.st[2] === "trial").length, soon = real.filter(r => r.st[2] === "soon").length, exp = real.filter(r => r.st[2] === "exp").length;
+  const live = real.filter(r => r.last && Date.now() - r.last < 3 * 864e5).length;
+  const K = [["all", n, "أجهزة اشتغل عليها البرنامج"], ["trial", trial, "في التجربة"], ["soon", soon, "🔥 تجربتهم قربت تخلص"], ["exp", exp, "خلصت من غير شراء"], ["act", act, "اشتروا"], ["live", live, "نشطين آخر 3 أيام"]];
+  const byT = {}; real.forEach(r => { const t = typeName(r.shopType); byT[t] = byT[t] || [0, 0]; byT[t][0]++; if (r.activated) byT[t][1]++; });
   const mx = Math.max(1, ...Object.values(byT).map(v => v[0]));
   let list = rows.filter(r => filter === "all" || (filter === "live" ? r.last && Date.now() - r.last < 3 * 864e5 : r.st[2] === filter));
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
-  const waNum = p => { p = String(p || "").replace(/\D/g, ""); return p.startsWith("0") ? "2" + p : p; };
-  $("#app").innerHTML = `
-    <div class="kpis">${K.map(([k, v, l]) => `<div class="card k ${filter === k ? "on" : ""}" data-f="${k}"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
-    <div class="grid2"><div class="card"><h3>حسب نوع النشاط (تنزيلات ← اشتروا)</h3>${Object.entries(byT).sort((a, b) => b[1][0] - a[1][0]).map(([t, [a, b]]) => `<div class="bar"><span style="width:150px">${esc(t)}</span><i style="width:${a / mx * 260}px"></i><b>${a}</b><em>→ ${b} اشتروا (${a ? Math.round(b / a * 100) : 0}%)</em></div>`).join("") || '<p class="mut">لسه مفيش بيانات</p>'}</div>
-      <div class="card"><h3>نسبة الشراء</h3><div style="font-size:46px;font-weight:800;color:var(--teal)">${n ? Math.round(act / n * 100) : 0}%</div><p class="mut">من كل اللي نزّلوا البرنامج اشتروا ${act} من ${n}.<br>💡 كلّم «تجربتهم قربت تخلص» اللي سايبين رقمهم، دول أكتر ناس قريبين يشتروا.</p>
-      <div class="tools" style="margin-top:12px"><button id="imp">⬆ استيراد دفتر العملاء (من لوحة التحكم)</button><button id="exp">⬇ تصدير Excel</button><button id="rel">🔄 تحديث</button></div></div></div>
+  $("#p-track").innerHTML = `
+    <div class="kpis">${K.map(([k, v, l]) => `<div class="card k click ${filter === k ? "on" : ""}" data-f="${k}"><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+    <div class="grid2"><div class="card"><h3>حسب نوع النشاط (أجهزة ← اشتروا)</h3>${Object.entries(byT).sort((a, b) => b[1][0] - a[1][0]).map(([t, [a, b]]) => `<div class="bar"><span style="width:150px">${esc(t)}</span><i style="width:${a / mx * 260}px"></i><b>${a}</b><em>→ ${b} اشتروا (${a ? Math.round(b / a * 100) : 0}%)</em></div>`).join("") || '<p class="mut">لسه مفيش بيانات</p>'}</div>
+      <div class="card"><h3>نسبة الشراء</h3><div style="font-size:46px;font-weight:800;color:var(--teal)">${n ? Math.round(act / n * 100) : 0}%</div><p class="mut">من الأجهزة اللي اشتغل عليها البرنامج فعلاً اشترى ${act} من ${n} (أجهزة التجربة بتاعتك مش محسوبة).<br>💡 كلّم «تجربتهم قربت تخلص» اللي سايبين رقمهم، دول أكتر ناس قريبين يشتروا.</p>
+      <div class="tools" style="margin-top:12px"><button id="expI">⬇ تصدير Excel</button><button id="rel">🔄 تحديث</button></div></div></div>
     <div class="card"><div class="tools"><input id="q" placeholder="ابحث برقم الجهاز أو الموبايل أو اسم المحل…" value="${esc(q)}" style="flex:1;min-width:240px"><span class="mut">${list.length} جهاز</span></div>
     <div style="overflow:auto;max-height:70vh"><table><tr><th>الحالة</th><th>رقم الجهاز</th><th>المحل (لو اشترى)</th><th>النشاط</th><th>نزّل</th><th>آخر استخدام</th><th>فواتير</th><th>أصناف</th><th>باقي التجربة</th><th>النسخة</th><th>تواصل</th><th></th></tr>
-    ${list.map(r => { const ph = r.phone || r.c.phone; return `<tr><td><span class="badge ${r.st[1]}">${r.st[0]}</span></td><td style="font-family:monospace">${esc(r.dev)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(TYPES[r.shopType] || r.shopType || "—")}</td>
+    ${list.map(r => { const ph = r.phone || r.c.phone; return `<tr style="${isTest(r) ? "opacity:.5" : ""}"><td><span class="badge ${isTest(r) ? "gray" : r.st[1]}">${isTest(r) ? "جهاز تجربة" : r.st[0]}</span></td><td style="font-family:monospace">${esc(r.dev)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : `${r.daysLeft ?? "?"} يوم / ${r.invLeft ?? "?"} فاتورة`}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g" style="padding:5px 10px" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">واتساب</a>` : '<span class="mut">—</span>'}</td>
       <td><button data-del="${r._id}" title="مسح" style="padding:4px 9px">✕</button></td></tr>`; }).join("") || '<tr><td colspan="12" class="mut" style="text-align:center;padding:20px">مفيش أجهزة في الفلتر ده</td></tr>'}</table></div>
-    <p class="mut">الإحصائيات مجهولة: من غير أسماء أو مبيعات. الاسم بيظهر بس للعملاء اللي اشتروا (من دفتر العملاء)، والرقم للي كتبه بنفسه.</p></div>`;
-  document.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; render(); });
-  $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; render(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
-  $("#rel").onclick = load;
-  $("#exp").onclick = () => {
-    const H = ["الحالة", "رقم الجهاز", "المحل", "الموبايل", "النشاط", "نزّل", "آخر استخدام", "فواتير", "أصناف", "باقي أيام", "باقي فواتير", "النسخة"];
-    const R = rows.map(r => [r.st[0], r.dev, r.c.name, r.phone || r.c.phone, TYPES[r.shopType] || r.shopType, r.first?.toISOString().slice(0, 10), r.last?.toISOString().slice(0, 16), r.invoices, r.products, r.daysLeft, r.invLeft, r.version]);
-    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["﻿" + [H, ...R].map(x => x.map(v => `"${String(v ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n")], { type: "text/csv" })); a.download = "daftarak-installs.csv"; a.click();
-  };
-  $("#imp").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => {
-    try { const list = JSON.parse(await i.files[0].text()); if (!Array.isArray(list)) throw 0; let n = 0;
-      for (const c of list) { if (!c.dev) continue; await setDoc(doc(db, "customers", (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_")), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: c.total || 0, ref: c.ref || "", at: c.at || "", addons: (c.addons || []).join(" + ") }); n++; }
-      alert(`اتضاف ${n} عميل ✓`); load(); } catch (e) { alert("الملف ده مش نسخة احتياطية من لوحة التحكم"); } }; i.click(); };
-  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (confirm("تمسح الجهاز ده من الإحصائيات؟")) { await deleteDoc(doc(db, "installs", b.dataset.del)); load(); } });
+    <p class="mut">الإحصائيات مجهولة: من غير أسماء أو مبيعات. الاسم بيظهر بس للعملاء اللي اشتروا، والرقم للي كتبه بنفسه.</p></div>`;
+  document.querySelectorAll("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
+  $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; renderTrack(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
+  $("#rel").onclick = async () => { await load(); renderTrack(); };
+  $("#expI").onclick = () => csv("daftarak-installs.csv", ["الحالة", "رقم الجهاز", "المحل", "الموبايل", "النشاط", "نزّل", "آخر استخدام", "فواتير", "أصناف", "باقي أيام", "باقي فواتير", "النسخة"],
+    rows.map(r => [r.st[0], r.dev, r.c.name, r.phone || r.c.phone, typeName(r.shopType), r.first?.toISOString().slice(0, 10), r.last?.toISOString().slice(0, 16), r.invoices, r.products, r.daysLeft, r.invLeft, r.version]));
+  document.querySelectorAll("[data-del]").forEach(b => b.onclick = async () => { if (confirm("تمسح الجهاز ده من الإحصائيات؟")) { await deleteDoc(doc(db, "installs", b.dataset.del)); await load(); renderTrack(); } });
+}
+
+/* ---------- 🔑 توليد كود ---------- */
+function renderGen() {
+  const el = $("#p-gen");
+  if (!SECRET()) { el.innerHTML = `<div class="card gen"><h3>🔑 توليد كود التفعيل</h3><div class="warn" style="text-align:right;line-height:1.9">المتصفح ده لسه ما اتربطش بالمفتاح السري.<br>افتح ملف <b>Daftarak-Admin-PRIVATE.html</b> اللي على جهازك ودوس «افتح لوحة التحكم» — مرة واحدة بس، وبعدها التوليد هيشتغل هنا على طول.</div></div>`; return; }
+  el.innerHTML = `<div class="card gen">
+    <p class="mut" style="font-size:14px">1) اكتب رقم الجهاز اللي العميل بعتهولك (بيبدأ بـ DF-) &nbsp; 2) اختار اللي دفع تمنه</p>
+    <input class="big" id="dev" placeholder="DF-XXXXXXXX" autofocus>
+    <input id="ref" placeholder="كود الترشيح (لو العميل جاي بترشيح)" style="width:100%;margin-top:10px;text-align:center">
+    <div id="refres" style="font-weight:700;margin-top:6px;min-height:20px"></div>
+    <div class="tools" style="justify-content:center;margin-top:8px"><button id="none">البرنامج بس</button><button class="btn y" id="all">⭐ الباقة الكاملة</button></div>
+    <div class="adds" id="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
+    <div class="f4"><input id="cname" placeholder="اسم المحل"><input id="cphone" placeholder="رقم واتساب العميل">
+      <select id="ctype"><option value="">نوع النشاط</option>${Object.values(TYPES).map(t => `<option>${t}</option>`).join("")}</select>
+      <select id="csrc"><option value="">جه منين؟</option><option>إعلان فيسبوك</option><option>انستجرام</option><option>تيك توك</option><option>ترشيح</option><option>جروب / بوست</option><option>معرفة شخصية</option><option>تاني</option></select></div>
+    <div class="keybox" id="key"></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy)"></div>
+    <button class="btn y" id="copy" style="margin-top:12px">نسخ رسالة التفعيل + حفظ العميل</button>
+    <div class="msg" id="msg"></div></div>`;
+  const calc = () => { const d = $("#dev").value.trim().toUpperCase(); let mask = 1, sum = BASE; const names = [];
+    document.querySelectorAll("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
+    const all = names.length === ADDONS.length; if (all) mask |= 1 << ALL_BIT;
+    const total = all ? BUNDLE : sum, rd = refDev($("#ref").value.trim()), disc = rd && rd !== d ? Math.round(total * REF / 100) : 0;
+    return { d, mask, names, all, total, rd: rd && rd !== d ? rd : "", disc, rawRef: $("#ref").value.trim(), selfRef: rd && rd === d }; };
+  const upd = () => { const c = calc();
+    $("#refres").textContent = c.rawRef ? (c.rd ? `✓ مرشّح من الجهاز ${c.rd} — خصم ${REF}%. وصاحب الكود ليه خصم ${REF}% على إضافة أو لايف` : c.selfRef ? "⚠ ده كود العميل نفسه" : "✗ كود ترشيح غلط") : "";
+    $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
+    $("#tot").textContent = `الإجمالي: ${c.total - c.disc} ج${c.all ? " (باقة كاملة — بتشمل أي إضافة جديدة بعد كده)" : ""}${c.disc ? ` بعد خصم الترشيح (بدل ${c.total})` : ""}`;
+    if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#key").textContent = ""; $("#msg").textContent = ""; return; }
+    const k = keyFor(c.d, c.mask); $("#key").textContent = k;
+    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏`; };
+  el.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); el.querySelectorAll("[data-bit]").forEach(c => c.onchange = upd);
+  $("#none").onclick = () => { document.querySelectorAll("[data-bit]").forEach(c => c.checked = false); upd(); };
+  $("#all").onclick = () => { document.querySelectorAll("[data-bit]").forEach(c => c.checked = true); upd(); };
+  $("#copy").onclick = async () => { if (!$("#msg").textContent) return; navigator.clipboard.writeText($("#msg").textContent).catch(() => {});
+    const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
+    $("#copy").textContent = "بيحفظ…";
+    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: c.all ? ["الباقة الكاملة"] : c.names, total: Math.max(0, c.total - c.disc - prev), ref: c.rd });
+    await load(); ["cname", "cphone", "ref"].forEach(i => $("#" + i).value = ""); $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = "";
+    $("#copy").textContent = "اتنسخت واتحفظت ✓"; setTimeout(() => $("#copy").textContent = "نسخ رسالة التفعيل + حفظ العميل", 1600); };
+  upd();
+}
+
+/* ---------- 👥 العملاء ---------- */
+const barsHtml = obj => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...e.map(x => x[1])); return e.length ? e.map(([k, v]) => `<div class="bar"><span style="width:140px">${esc(k)}</span><i style="width:${v / mx * 160}px"></i><b>${v}</b></div>`).join("") : '<span class="mut">لسه مفيش</span>'; };
+function renderCust() {
+  const C = Object.values(customers), rev = custList.reduce((a, x) => a + (+x.total || 0), 0);
+  const cnt = f => { const o = {}; C.forEach(x => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const rf = {}; C.forEach(x => { if (x.ref) { const r = customers[x.ref]; const k = r && r.name ? r.name + " (" + x.ref + ")" : x.ref; rf[k] = (rf[k] || 0) + 1; } });
+  const ad = {}; C.forEach(x => String(x.addons || "").split(" + ").filter(Boolean).forEach(a => ad[a] = (ad[a] || 0) + 1));
+  $("#p-cust").innerHTML = `
+    <div class="kpis k4"><div class="card k"><b>${C.length}</b><span>عميل اشترى</span></div><div class="card k"><b>${rev.toLocaleString("en")}</b><span>إجمالي المبيعات (ج)</span></div><div class="card k"><b>${C.length ? Math.round(rev / C.length) : 0}</b><span>متوسط العميل (ج)</span></div><div class="card k"><b>${C.filter(x => x.ref).length}</b><span>جم بترشيح</span></div></div>
+    <div class="g2"><div class="card"><h3>حسب نوع النشاط</h3>${barsHtml(cnt(x => x.type || "مش محدد"))}</div><div class="card"><h3>جم منين؟</h3>${barsHtml(cnt(x => x.src || "مش محدد"))}</div></div>
+    <div class="g2"><div class="card"><h3>🏆 أكتر ناس رشّحوا</h3>${barsHtml(rf)}</div><div class="card"><h3>الإضافات الأكتر مبيعًا</h3>${barsHtml(ad)}</div></div>
+    <div class="card"><div class="tools"><button id="expC">⬇ تصدير Excel</button><button id="imp">⬆ استيراد نسخة احتياطية قديمة</button></div>
+    <div style="overflow:auto"><table><tr><th>التاريخ</th><th>المحل</th><th>الموبايل</th><th>النشاط</th><th>المصدر</th><th>رقم الجهاز</th><th>الإضافات</th><th>المبلغ</th><th>مرشّح من</th><th></th></tr>
+    ${custList.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(x.type || "—")}</td><td>${esc(x.src || "—")}</td><td style="font-family:monospace">${esc(x.dev)}</td><td>${esc(x.addons || "أساسي")}</td><td><b>${+x.total || 0}</b></td><td style="font-family:monospace">${esc(x.ref || "")}</td><td><button data-dc="${x._id}" style="padding:4px 9px">✕</button></td></tr>`).join("") || '<tr><td colspan="10" class="mut" style="text-align:center;padding:20px">لسه مفيش عملاء — بيتسجلوا لوحدهم لما تنسخ رسالة التفعيل</td></tr>'}</table></div>
+    <p class="mut">العملاء محفوظين أونلاين في حسابك (مش في المتصفح بس) — يعني تقدر تفتح اللوحة من أي جهاز.</p></div>`;
+  $("#expC").onclick = () => csv("daftarak-customers.csv", ["التاريخ", "المحل", "الموبايل", "النشاط", "المصدر", "رقم الجهاز", "الإضافات", "المبلغ", "مرشح من"], custList.map(x => [String(x.at).slice(0, 10), x.name, x.phone, x.type, x.src, x.dev, x.addons, x.total, x.ref]));
+  $("#imp").onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const list = JSON.parse(await i.files[0].text()); if (!Array.isArray(list)) throw 0; for (const c of list) await saveCustomer(c); alert(`اتضاف ${list.length} سطر ✓`); await load(); renderCust(); } catch { alert("الملف ده مش نسخة احتياطية من لوحة التحكم"); } }; i.click(); };
+  document.querySelectorAll("[data-dc]").forEach(b => b.onclick = async () => { if (confirm("تمسح السطر ده؟")) { await deleteDoc(doc(db, "customers", b.dataset.dc)); await load(); renderCust(); } });
+}
+
+/* ---------- ⬇ التحميلات ---------- */
+async function renderDl() {
+  const real = rows.filter(r => !isTest(r)), act = real.filter(r => r.activated).length;
+  $("#p-dl").innerHTML = `<div class="kpis k4"><div class="card k"><b id="d1">…</b><span>مرات تحميل الملف (GitHub)</span></div><div class="card k"><b>${real.length}</b><span>أجهزة اشتغل عليها فعلاً</span></div><div class="card k"><b>${act}</b><span>اشتروا</span></div><div class="card k"><b>${real.length ? Math.round(act / real.length * 100) : 0}%</b><span>نسبة الشراء (من الأجهزة)</span></div></div>
+    <div class="note" style="margin-bottom:14px">ليه «مرات التحميل» أكبر من «الأجهزة»؟<br>• GitHub بيعدّ <b>كل دوسة تحميل</b> — حتى لو نفس الشخص نزّل الملف كذا مرة، أو انت نزّلته وانت بتجرب، أو برامج أوتوماتيك بتفحص اللينكات.<br>• «الأجهزة» = البرنامج اتفتح فعلاً واتصل بالنت مرة على الأقل — ده الرقم الحقيقي، وهو اللي نسبة الشراء محسوبة عليه.<br>• فيه ناس ممكن يكونوا نزّلوه ولسه مافتحوهوش، أو فاتحينه من غير نت (هيظهروا أول ما يتصلوا).</div>
+    <div class="card"><h3>تحميلات كل نسخة</h3><div id="dlt" class="mut">بيحمّل…</div></div>`;
+  try { const r = await fetch(`https://api.github.com/repos/${GH_REPO}/releases?per_page=100`, { cache: "no-store" }); const rel = await r.json(); let tot = 0;
+    const tr = rel.map(x => { const n = (x.assets || []).filter(a => /\.html$/i.test(a.name)).reduce((s, a) => s + a.download_count, 0); tot += n; return `<tr><td><b>${esc(x.tag_name)}</b></td><td>${(x.published_at || "").slice(0, 10)}</td><td><b>${n}</b></td></tr>`; });
+    $("#d1").textContent = tot; $("#dlt").innerHTML = tr.length ? `<table><tr><th>النسخة</th><th>تاريخ النشر</th><th>مرات التحميل</th></tr>${tr.join("")}</table>` : "لسه مفيش Releases";
+  } catch { $("#dlt").textContent = "مقدرتش أجيب أرقام GitHub — اتأكد من النت"; $("#d1").textContent = "—"; }
 }
 </script></body></html>
