@@ -1,10 +1,10 @@
 {
- "version": "1.1.0",
+ "version": "1.2.0",
  "notes": [
-  "أنواع المحلات",
-  "البيع بالوزن",
-  "الآجل ودفتر الديون",
-  "الإضافات المدفوعة"
+  "التحديثات بقت بدوسة واحدة جوه البرنامج — من غير تحميل ملفات",
+  "حماية التحديثات بتوقيع رقمي",
+  "اختيار نوع النشاط من الإعدادات",
+  "تحسينات في شاشة الترحيب على اللابتوبات الصغيرة"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -17,5 +17,6 @@
   "returns": "https://minaisaac129-lgtm.github.io/daftarak/7-returns.mp4",
   "backup": "https://minaisaac129-lgtm.github.io/daftarak/8-backup.mp4",
   "activate": "https://minaisaac129-lgtm.github.io/daftarak/9-activate.mp4"
- }
+ },
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.2.0.json"
 }
