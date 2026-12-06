@@ -323,7 +323,7 @@ table.t{width:100%;border-collapse:collapse}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.6.0";
+const VERSION = "1.6.1";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -1714,6 +1714,7 @@ function activationModal() {
 
 /* ================= HELP ================= */
 const VIDEOS = [
+  ["install_pc", "تشغيل دفترك على الكمبيوتر", "0:48"], ["install_mobile", "تنزيل دفترك على الموبايل", "0:52"], ["sync", "ربط الأجهزة والفروع ببعض (مجاني)", "0:53"],
   ["start", "أول تشغيل: جهّز محلك في دقيقة", "1:00"], ["products", "إضافة الأصناف والصور والباركود", "1:10"], ["pos", "البيع بالاسكنر وطباعة الفاتورة", "1:00"],
   ["weight", "البيع بالوزن (كيلو ونص وربع)", "0:40"], ["debts", "الآجل ودفتر الديون والتحصيل", "1:00"], ["purchases", "تسجيل البضاعة الداخلة", "0:45"],
   ["returns", "المرتجع وإعادة طباعة فاتورة", "0:40"], ["backup", "النسخ الاحتياطي التلقائي (مهم جدًا)", "0:50"], ["activate", "تفعيل البرنامج وشراء الإضافات", "0:40"],
@@ -1726,10 +1727,10 @@ function pHelp(el) {
   const faq = [
     ["الاسكنر مش بيكتب حاجة", "تأكد إن الاسكنر متوصل USB، وإن خانة السكان في شاشة الكاشير عليها المؤشر (دوس عليها مرة). جرّب تعمل سكان في Notepad — لو مكتبش، المشكلة في الاسكنر نفسه."],
     ["الفاتورة بتطلع صغيرة أو مقطوعة", "من «الإعدادات» اختار مقاس الورق الصح (80 أو 58 مم). وفي شاشة الطباعة: الهوامش = بلا (None) واختار طابعة الفواتير. جرّب «طباعة فاتورة تجربة»."],
-    ["بياناتي بتتحفظ فين؟", "على جهازك نفسه، ومش بتطلع برّه خالص. عشان كده فعّل «النسخ التلقائي» من الإعدادات واختار فولدر (يفضل على فلاشة أو Google Drive)."],
-    ["أقدر أستخدمه من غير إنترنت؟", "أيوه 100%. الإنترنت محتاجه بس للدعم على واتساب ولمعرفة التحديثات الجديدة."],
+    ["بياناتي بتتحفظ فين؟", "على جهازك نفسه. ولو فعّلت «ربط الأجهزة»، بيانات المحل بتتزامن كمان عن طريق سيرفر مؤمّن (Google Firebase) عشان توصل لأجهزتك المربوطة بس — ومحدش يقدر يشوفها من غير كود المحل. وبرضو فعّل «النسخ التلقائي» من الإعدادات واختار فولدر (يفضل على فلاشة أو Google Drive)."],
+    ["أقدر أستخدمه من غير إنترنت؟", "أيوه 100%. الإنترنت محتاجه بس للدعم على واتساب والتحديثات، ولو الأجهزة مربوطة بيزامن أول ما النت يرجع."],
     ["إزاي أحدّث البرنامج؟", "لما يكون في تحديث هيظهرلك فوق «تحديث جديد». نزّل الملف الجديد وحطه مكان القديم — بياناتك وتفعيلك مش هيتأثروا."],
-    ["البرنامج بيبعت بياناتي لحد؟", "مبيعاتك وأصنافك وزباينك محفوظة على جهازك بس ومش بتطلع خالص. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، رقم النسخة) عشان نحسّنه، وتقدر تقفلها من الإعدادات ← الخصوصية."],
+    ["البرنامج بيبعت بياناتي لحد؟", "مبيعاتك وأصنافك وزباينك محفوظة على جهازك، ومش بتطلع إلا لو إنت فعّلت «ربط الأجهزة» (ساعتها بتتزامن مع أجهزتك المربوطة بس). البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، رقم النسخة) عشان نحسّنه، وتقدر تقفلها من الإعدادات ← الخصوصية."],
     ["لازم أفتحه بمتصفح معين؟", "Google Chrome أو Microsoft Edge على الكمبيوتر. وماتمسحش «بيانات التصفح / Cookies and site data» من المتصفح."],
   ];
   el.innerHTML = `<div class="grid" style="grid-template-columns:1.7fr 1fr;align-items:start">
@@ -1996,7 +1997,7 @@ function syncCardHTML() {
     <div class="row"><button class="btn g" id="syNew">${I("plus")} أول جهاز؟ اعمل ربط جديد</button><button class="btn o" id="syJoin">عندي كود — اربط الجهاز ده</button></div></div>`;
   return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة <span class="badge b-ok">شغال</span></h3>
     <label class="f">كود المحل — اكتبه على أي جهاز تاني عشان يتربط</label>
-    <div class="row" style="margin-bottom:10px"><div class="inp" style="background:var(--soft);font-family:monospace;font-size:22px;font-weight:800;letter-spacing:3px;text-align:center;flex:1">${shopCode(SY.shopId)}</div><button class="btn o" id="syCopy">نسخ</button></div>
+    <div class="row" style="margin-bottom:10px"><div class="inp" style="background:var(--soft);font-family:monospace;font-size:clamp(17px,5vw,22px);font-weight:800;letter-spacing:2px;text-align:center;flex:1;white-space:nowrap;min-width:0">${shopCode(SY.shopId)}</div><button class="btn o" id="syCopy">نسخ</button></div>
     <a class="btn o sm" target="_blank" href="https://wa.me/?text=${encodeURIComponent("كود ربط دفترك: " + shopCode(SY.shopId) + "\nافتح دفترك ← الإعدادات ← ربط الأجهزة ← عندي كود")}">${I("wa")} ابعت الكود على واتساب</a>
     <div style="margin-top:12px"><label class="f">اسم الجهاز ده</label><div class="row"><input class="inp" id="syName" value="${esc(SY.devName || "")}" style="flex:1"><button class="btn o" id="sySaveName">حفظ</button></div></div>
     <div style="margin-top:12px"><label class="f">الأجهزة المربوطة</label><div id="syDevs" style="color:var(--muted)">بيحمّل...</div></div>
@@ -2119,7 +2120,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.6.0";
+  const EMBEDDED = "1.6.1";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
