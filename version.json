@@ -1,12 +1,16 @@
 {
- "version": "1.6.0",
+ "version": "1.6.1",
  "notes": [
   "📱 دفترك بقى بيشتغل على الموبايل كمان (أندرويد وآيفون)",
   "🔗 ربط الأجهزة ببعض مجانًا: نفس الأصناف والمخزون على كل الكمبيوترات والموبايلات والفروع، وتابع مبيعات كل جهاز وكل كاشير",
-  "🪚 نوع نشاط جديد: تجهيز محلات وديكور"
+  "🪚 نوع نشاط جديد: تجهيز محلات وديكور",
+  "🎬 فيديوهات جديدة في المساعدة: التشغيل والتنزيل وربط الأجهزة"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
+  "install_pc": "https://minaisaac129-lgtm.github.io/daftarak/14-install-pc.mp4",
+  "install_mobile": "https://minaisaac129-lgtm.github.io/daftarak/15-install-mobile.mp4",
+  "sync": "https://minaisaac129-lgtm.github.io/daftarak/16-sync.mp4",
   "start": "https://minaisaac129-lgtm.github.io/daftarak/1-start.mp4",
   "products": "https://minaisaac129-lgtm.github.io/daftarak/2-products.mp4",
   "pos": "https://minaisaac129-lgtm.github.io/daftarak/3-pos.mp4",
@@ -21,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.0.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.1.json"
 }
