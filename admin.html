@@ -49,7 +49,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, collection, getDocs, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, ADMINS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
 const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}], BASE = 699, BUNDLE = 1100, REF = 20, ALL_BIT = 9;
-const TYPES = { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", other: "محل تاني" };
+const TYPES = { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", decor: "تجهيز محلات وديكور", other: "محل تاني" };
 const typeName = t => TYPES[t] || t || "مش محدد";
 const isTest = r => /TEST/i.test(r.dev || "") || r.version === "test";
 const app = initializeApp(cfg), auth = getAuth(app), db = getFirestore(app);
