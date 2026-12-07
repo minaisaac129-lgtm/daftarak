@@ -1,5 +1,5 @@
 {
- "version": "1.6.4",
+ "version": "1.6.5",
  "notes": [
   "🔔 تنبيه واضح على الشاشة لما ينزل تحديث جديد",
   "📏 الوحدة بقت قايمة تختار منها: قطعة، كرتونة، دستة، كيلو، جرام، متر، متر مربع، لتر وغيرهم — ولو مش لاقي وحدتك اكتبها",
@@ -25,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.4.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.5.json"
 }
