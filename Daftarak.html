@@ -346,7 +346,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.6.2";
+const VERSION = "1.6.3";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -720,7 +720,21 @@ function drawGrid() {
     || `<div class="empty" style="grid-column:1/-1">مفيش نتائج</div>`;
   $$(".pcard", g).forEach(b => b.onclick = () => { addToCart(prodById(b.dataset.id)); $("#scan").focus(); });
 }
-const WEIGHT_UNITS = ["كيلو", "كجم", "جرام", "متر", "لتر"];
+const WEIGHT_UNITS = ["كيلو", "كجم", "جرام", "طن", "متر", "متر مربع", "سم", "لتر", "مللي"];
+const UNIT_GROUPS = [["بالعدد", ["قطعة", "علبة", "كرتونة", "دستة", "باكو", "كيس", "شيكارة", "زجاجة", "عبوة", "لفة", "طقم", "جوز", "لوح", "رول", "بكرة"]],
+  ["بالوزن", ["كيلو", "جرام", "طن"]], ["بالطول والمساحة", ["متر", "متر مربع", "سم"]], ["بالحجم", ["لتر", "مللي"]]];
+const BIG_UNITS = ["كرتونة", "دستة", "علبة", "باكو", "شيكارة", "كيس", "طقم", "لفة", "رول", "بالتة"];
+function unitSelect(id, val, groups, none) {
+  const all = groups.flatMap(g => g[1]), other = val && !all.includes(val);
+  const opt = u => `<option value="${esc(u)}" ${u === val ? "selected" : ""}>${esc(u)}</option>`;
+  return `<select class="inp" id="${id}_s">${none ? `<option value="" ${!val ? "selected" : ""}>${none}</option>` : ""}${groups.map(([g, l]) => g ? `<optgroup label="${g}">${l.map(opt).join("")}</optgroup>` : l.map(opt).join("")).join("")}<option value="__o" ${other ? "selected" : ""}>✏️ وحدة تانية…</option></select>
+    <input class="inp ${other ? "" : "hide"}" id="${id}" value="${esc(val || "")}" placeholder="اكتب الوحدة" style="margin-top:6px">`;
+}
+function bindUnitSelect(m, id, after) {
+  const s = $(`#${id}_s`, m), i = $(`#${id}`, m);
+  s.onchange = () => { if (s.value === "__o") { i.classList.remove("hide"); i.value = ""; i.focus(); } else { i.classList.add("hide"); i.value = s.value; } after && after(); };
+  i.oninput = () => after && after();
+}
 function weightModal(p) {
   const m = modal({ title: `${esc(p.name)} — ${fmt(p.sell)} ${esc(cur())} / ${esc(p.unit)}`,
     body: `<div class="row" style="gap:8px;margin-bottom:14px">${[0.25, 0.5, 0.75, 1, 2].map(w => `<button class="btn o" style="flex:1" data-w="${w}">${{ 0.25: "ربع", 0.5: "نص", 0.75: "تلت ارباع", 1: "1", 2: "2" }[w]} ${esc(p.unit)}</button>`).join("")}</div>
@@ -933,11 +947,11 @@ function productModal(p, code = "", after) {
         <div><label class="f">سعر الشراء</label><input class="inp" id="f_buy" type="number" value="${p.buy}"></div>
         <div><label class="f">سعر البيع *</label><input class="inp" id="f_sell" type="number" value="${p.sell}"></div>
         <div><label class="f">${isNew ? "الكمية الموجودة دلوقتي" : "الرصيد الحالي"}</label><input class="inp" id="f_stock" type="number" value="${p.stock}"></div>
-        <div><label class="f">الوحدة</label><input class="inp" id="f_unit" value="${esc(p.unit)}"></div>
+        <div><label class="f">الوحدة</label>${unitSelect("f_unit", p.unit || "قطعة", UNIT_GROUPS)}</div>
         <div><label class="f">نبّهني لما الكمية توصل</label><input class="inp" id="f_min" type="number" value="${p.min}"></div>
         <div class="full" style="background:var(--soft);border:1px dashed var(--line);border-radius:12px;padding:12px"><b style="color:var(--navy)">📦 البيع بالكرتونة / الجملة</b> <span style="font-size:12px;color:var(--muted)">(اختياري — سيبه فاضي لو بتبيع بالقطعة بس)</span>
           <div class="fields" style="margin-top:10px">
-          <div><label class="f">الوحدة الكبيرة</label><input class="inp" id="f_unit2" value="${esc(p.unit2 || "")}" placeholder="مثلاً: كرتونة، دستة، شيكارة"></div>
+          <div><label class="f">الوحدة الكبيرة</label>${unitSelect("f_unit2", p.unit2 || "", [["", BIG_UNITS]], "— مفيش —")}</div>
           <div><label class="f">فيها كام <span id="u1l">${esc(p.unit || "قطعة")}</span>؟</label><input class="inp" id="f_per2" type="number" value="${p.per2 || ""}" placeholder="مثلاً: 12"></div>
           <div><label class="f">سعر بيع الوحدة الكبيرة</label><input class="inp" id="f_sell2" type="number" value="${p.sell2 || ""}" placeholder="لو فاضي = سعر القطعة × العدد"></div>
           <div><label class="f">باركود الوحدة الكبيرة</label><input class="inp" id="f_bc2" value="${esc(p.barcode2 || "")}" placeholder="اختياري"></div>
@@ -951,7 +965,8 @@ function productModal(p, code = "", after) {
   $("#rmImg", m).onclick = () => { p.image = ""; $("#img", m).style.backgroundImage = ""; $("#img", m).textContent = "📷 اختار صورة"; };
   $("#genBc", m).onclick = () => { $("#f_bc", m).value = genBarcode(); };
   $("#camBc", m).onclick = () => camScan(c => { $("#f_bc", m).value = c; });
-  $("#f_unit", m).oninput = () => { $("#u1l", m).textContent = $("#f_unit", m).value || "قطعة"; };
+  bindUnitSelect(m, "f_unit", () => { $("#u1l", m).textContent = $("#f_unit", m).value || "قطعة"; });
+  bindUnitSelect(m, "f_unit2");
   $("#f_name", m).focus();
   $("#saveP", m).onclick = () => {
     const v = id => $(id, m).value.trim();
@@ -2184,7 +2199,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.6.2";
+  const EMBEDDED = "1.6.3";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

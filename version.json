@@ -1,9 +1,9 @@
 {
- "version": "1.6.2",
+ "version": "1.6.3",
  "notes": [
-  "📦 البيع بالكرتونة والقطعة: حدد الكرتونة فيها كام قطعة وسعرها، وبيع بالاتنين والمخزون يتحسب صح",
-  "🎨 اختار لون البرنامج من الإعدادات — في لون «فاتح» مريح للعين",
-  "📥 البضاعة الداخلة تقدر تسجلها بالكرتونة كمان"
+  "📏 الوحدة بقت قايمة تختار منها: قطعة، كرتونة، دستة، كيلو، جرام، متر، متر مربع، لتر وغيرهم — ولو مش لاقي وحدتك اكتبها",
+  "📦 البيع بالكرتونة والقطعة، والمخزون يتحسب صح",
+  "🎨 اختار لون البرنامج من الإعدادات — في لون «فاتح» مريح للعين"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -24,5 +24,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.2.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.3.json"
 }
