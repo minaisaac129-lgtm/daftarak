@@ -139,9 +139,9 @@ const L = {
   bySrc: "جم منين؟", topRef: "أكتر ناس رشّحوا", topAdd: "الإضافات الأكتر مبيعًا", importOld: "استيراد نسخة احتياطية قديمة",
   cDate: "التاريخ", cPhone: "الموبايل", cSrc: "المصدر", cAdds: "الإضافات", cAmt: "المبلغ", cRefBy: "مرشّح من", basic: "أساسي", noCust: "لسه مفيش عملاء", custNote: "العملاء محفوظين أونلاين في حسابك، فتقدر تفتح اللوحة من أي جهاز.",
   delRow: "تمسح السطر ده؟", impOk: "اتضاف {0} سطر ✓", impBad: "الملف ده مش نسخة احتياطية من لوحة التحكم", notSet: "مش محدد", noneYet: "لسه مفيش",
-  dlH: "التحميلات", dlP: "مرات تحميل الملف من GitHub مقارنة بالأجهزة اللي اشتغلت فعلًا", kDl: "مرات تحميل الملف", kReal: "أجهزة اشتغلت فعلًا", kConv: "نسبة الشراء",
-  dlNote: "ليه مرات التحميل أكتر من الأجهزة؟<br>• GitHub بيعدّ كل دوسة تحميل، حتى لو نفس الشخص نزّل الملف كذا مرة، أو برامج بتفحص اللينكات.<br>• «الأجهزة» يعني البرنامج اتفتح فعلًا واتصل بالنت، وده الرقم الحقيقي اللي نسبة الشراء محسوبة عليه.<br>• تطبيق الموبايل مش بيتعدّ هنا، لأنه مش بيتنزّل من GitHub.",
-  perVer: "تحميلات كل نسخة", ver: "النسخة", pub: "تاريخ النشر", dls: "مرات التحميل", loading: "بيحمّل…", noRel: "لسه مفيش نسخ", ghFail: "مقدرتش أجيب أرقام GitHub، اتأكد من النت",
+  dlH: "التحميلات", dlP: "كل جهاز بيتحسب مرة واحدة بس، حتى لو نزّل البرنامج تاني أو حدّثه", kUniq: "أجهزة نزّلت البرنامج", newPerDay: "أجهزة جديدة كل يوم (آخر 14 يوم)", devOnVer: "عدد الأجهزة عليها", ghRaw: "(للعلم: GitHub عدّ {0} دوسة تحميل، وده رقم مش دقيق لأنه بيعدّ التكرار.)", kDl: "مرات تحميل الملف", kReal: "أجهزة اشتغلت فعلًا", kConv: "نسبة الشراء",
+  dlNote: "إزاي بنعدّ؟ كل جهاز ليه رقم ثابت، فلو نفس الجهاز نزّل البرنامج تاني أو حدّثه مش بيتعدّ مرة تانية. الجهاز بيتعدّ أول ما البرنامج يتفتح ويتصل بالنت. لو حد مسح بيانات المتصفح أو فتح البرنامج من متصفح تاني، ده بيتحسب جهاز جديد.",
+  perVer: "الأجهزة حسب النسخة", ver: "النسخة", pub: "تاريخ النشر", dls: "مرات التحميل", loading: "بيحمّل…", noRel: "لسه مفيش نسخ", ghFail: "مقدرتش أجيب أرقام GitHub، اتأكد من النت",
   teamH: "الفريق والصلاحيات", teamP: "ادّي حد صلاحية يدخل لوحة التحكم بحساب جوجل بتاعه", owner: "صاحب الحساب", viewer: "مشاهدة بس", editor: "مشاهدة وتعديل",
   viewerD: "يشوف المتابعة والعملاء والتحميلات، من غير ما يمسح أو يعدّل", editorD: "يشوف كل حاجة، ويقدر يسجّل عملاء ويمسح", addMember: "إضافة عضو", emailPh: "إيميل جوجل (Gmail)", add: "إضافة", remove: "شيل الصلاحية",
   addedBy: "اتضاف {0}", badEmail: "اكتب إيميل صحيح", added: "اتضاف ✓ — يقدر يدخل دلوقتي من نفس اللينك", removed: "اتشالت الصلاحية", confirmRemove: "تشيل صلاحية {0}؟", teamNote: "الأكواد بتتولّد بالمفتاح السري اللي على جهازك بس، فمحدش في الفريق يقدر يولّد أكواد. ابعتلهم لينك اللوحة: ", noMembers: "لسه مفيش حد غيرك", you: "إنت", rulesFail: "الحفظ ما تمش. اتأكد إن قواعد Firestore الجديدة متنشرة.",
@@ -170,9 +170,9 @@ const L = {
   bySrc: "Lead source", topRef: "Top referrers", topAdd: "Best-selling add-ons", importOld: "Import old backup",
   cDate: "Date", cPhone: "Phone", cSrc: "Source", cAdds: "Add-ons", cAmt: "Amount", cRefBy: "Referred by", basic: "Basic", noCust: "No customers yet", custNote: "Customers are stored online in your account, so the dashboard works from any device.",
   delRow: "Delete this row?", impOk: "Imported {0} rows ✓", impBad: "This file isn't a dashboard backup", notSet: "Not set", noneYet: "None yet",
-  dlH: "Downloads", dlP: "GitHub file downloads compared with devices that actually ran the app", kDl: "File downloads", kReal: "Devices that ran it", kConv: "Conversion rate",
-  dlNote: "Why are downloads higher than devices?<br>• GitHub counts every download click, including repeats and link-checking bots.<br>• \"Devices\" means the app actually opened and went online — the real number conversion is based on.<br>• The mobile app isn't counted here because it isn't downloaded from GitHub.",
-  perVer: "Downloads per version", ver: "Version", pub: "Published", dls: "Downloads", loading: "Loading…", noRel: "No releases yet", ghFail: "Couldn't load GitHub numbers. Check your connection.",
+  dlH: "Downloads", dlP: "Each device is counted once, even if it re-downloads or updates", kUniq: "Devices that installed", newPerDay: "New devices per day (last 14 days)", devOnVer: "Devices on it", ghRaw: "(For reference: GitHub counted {0} download clicks, which includes repeats.)", kDl: "File downloads", kReal: "Devices that ran it", kConv: "Conversion rate",
+  dlNote: "How we count: every device has a fixed ID, so re-downloading or updating on the same device doesn't count again. A device is counted once the app opens and goes online. Clearing browser data or opening it in another browser counts as a new device.",
+  perVer: "Devices by version", ver: "Version", pub: "Published", dls: "Downloads", loading: "Loading…", noRel: "No releases yet", ghFail: "Couldn't load GitHub numbers. Check your connection.",
   teamH: "Team & access", teamP: "Give someone access to this dashboard with their own Google account", owner: "Owner", viewer: "View only", editor: "View & edit",
   viewerD: "Sees tracking, customers and downloads; can't delete or edit", editorD: "Sees everything and can save customers and delete rows", addMember: "Add a member", emailPh: "Google (Gmail) address", add: "Add", remove: "Remove access",
   addedBy: "Added {0}", badEmail: "Enter a valid email", added: "Added ✓ — they can sign in now with the same link", removed: "Access removed", confirmRemove: "Remove access for {0}?", teamNote: "License keys are generated with the secret key on your computer only, so team members can't generate keys. Share the dashboard link: ", noMembers: "No one else yet", you: "You", rulesFail: "Couldn't save. Make sure the new Firestore rules are published.",
@@ -400,17 +400,22 @@ function renderCust() {
   $$("[data-dc]").forEach(b => b.onclick = async () => { if (confirm(t("delRow"))) { try { await deleteDoc(doc(db, "customers", b.dataset.dc)); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
-/* ================= downloads ================= */
+/* ================= downloads (unique devices) ================= */
 async function renderDl() {
   const real = rows.filter(r => !isTest(r)), act = real.filter(r => r.activated).length;
-  const K = [["…", "kDl", "dl", "#E0E7FF", "#3730A3", "d1"], [real.length, "kReal", "devs", "#CCFBF1", "#0F766E"], [act, "kAct", "check", "#DCFCE7", "#166534"], [(real.length ? Math.round(act / real.length * 100) : 0) + "%", "kConv", "chart", "#FEF9C3", "#854D0E"]];
-  $("#p-dl").innerHTML = head(t("dlH"), t("dlP")) + `<div class="kpis" style="grid-template-columns:repeat(4,1fr)">${K.map(([v, l, i, bg, fg, id]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b ${id ? `id="${id}"` : ""}>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
-    <div class="note" style="margin-bottom:16px">${t("dlNote")}</div>
-    <div class="card"><h3>${t("perVer")}</h3><div id="dlt" class="mut">${t("loading")}</div></div>`;
+  const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
+  const K = [[real.length, "kUniq", "dl", "#E0E7FF", "#3730A3"], [dc.pc, "pc", "pc", "#E0E7FF", "#3730A3"], [dc.mobile, "mobile", "mobile", "#DCFCE7", "#166534"], [(real.length ? Math.round(act / real.length * 100) : 0) + "%", "kConv", "chart", "#FEF9C3", "#854D0E"]];
+  const byV = {}; real.forEach(r => { const v = r.version || "?"; byV[v] = (byV[v] || 0) + 1; });
+  const vers = Object.keys(byV).sort((a, b) => vnum(b) - vnum(a));
+  const days = []; for (let i = 13; i >= 0; i--) { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - i); days.push(d); }
+  const perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(d.getTime() + 864e5)).length), mxD = Math.max(1, ...perDay);
+  $("#p-dl").innerHTML = head(t("dlH"), t("dlP")) + `<div class="kpis" style="grid-template-columns:repeat(4,1fr)">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
+    <div class="g2"><div class="card"><h3>${ic("chart")} ${t("newPerDay")}</h3>
+      <div style="display:flex;align-items:flex-end;gap:6px;height:150px;padding-top:18px">${perDay.map((n, i) => `<div style="flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px"><b style="font-size:11px;color:var(--navy)">${n || ""}</b><i style="display:block;width:70%;height:${Math.max(2, n / mxD * 100)}%;background:${n ? "var(--y)" : "#EEF2F7"};border-radius:5px 5px 0 0"></i><small class="mut" style="font-size:10px">${days[i].getDate()}/${days[i].getMonth() + 1}</small></div>`).join("")}</div></div>
+      <div class="card"><h3>${ic("devs")} ${t("perVer")}</h3><div class="tw" style="max-height:260px"><table><thead><tr><th>${t("ver")}</th><th>${t("devOnVer")}</th></tr></thead><tbody>${vers.map(v => `<tr><td><b>${esc(v)}</b></td><td><b>${byV[v]}</b></td></tr>`).join("") || `<tr><td colspan="2" class="mut">${t("noneYet")}</td></tr>`}</tbody></table></div></div></div>
+    <div class="note">${t("dlNote")} <span id="ghc"></span></div>`;
   try { const r = await fetch(`https://api.github.com/repos/${GH_REPO}/releases?per_page=100`, { cache: "no-store" }); const rel = await r.json(); let tot = 0;
-    const tr = rel.map(x => { const n = (x.assets || []).filter(a => /\.html$/i.test(a.name)).reduce((s, a) => s + a.download_count, 0); tot += n; return `<tr><td><b>${esc(x.tag_name)}</b></td><td>${(x.published_at || "").slice(0, 10)}</td><td><b>${n}</b></td></tr>`; });
-    $("#d1").textContent = nf(tot); $("#dlt").innerHTML = tr.length ? `<div class="tw"><table><thead><tr><th>${t("ver")}</th><th>${t("pub")}</th><th>${t("dls")}</th></tr></thead><tbody>${tr.join("")}</tbody></table></div>` : t("noRel");
-  } catch { $("#dlt").textContent = t("ghFail"); $("#d1").textContent = "—"; }
+    rel.forEach(x => (x.assets || []).filter(a => /\.html$/i.test(a.name)).forEach(a => tot += a.download_count)); $("#ghc").textContent = t("ghRaw", nf(tot)); } catch { }
 }
 
 /* ================= team (owner) ================= */
