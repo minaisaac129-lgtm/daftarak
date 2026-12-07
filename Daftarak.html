@@ -355,7 +355,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.6.7";
+const VERSION = "1.6.8";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -524,12 +524,11 @@ function toast(msg, type = "") {
   const t = document.createElement("div"); t.className = "toast " + type; t.innerHTML = msg;
   $("#toasts").append(t); setTimeout(() => t.remove(), 3200);
 }
-function modal({ title, body, foot = "", wide = false, onOpen }) {
+function modal({ title, body, foot = "", wide = false, onOpen, locked = false }) {
   const ov = document.createElement("div"); ov.className = "ov";
   ov.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><div class="modal-h"><b>${title}</b><button class="icon-btn" data-x>${I("x")}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f">${foot}</div>` : ""}</div>`;
   const close = () => { ov.remove(); ov.dispatchEvent(new Event("closed")); };
-  ov.addEventListener("mousedown", e => { if (e.target === ov) close(); });
-  $("[data-x]", ov).onclick = close;
+  if (locked) $("[data-x]", ov).remove(); else { ov.addEventListener("mousedown", e => { if (e.target === ov) close(); }); $("[data-x]", ov).onclick = close; }
   ov.close = close;
   document.body.append(ov);
   onOpen && onOpen(ov);
@@ -822,7 +821,7 @@ function checkout(print) {
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "" };
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) p.stock = r2(p.stock - bq(x)); });
-  S.invoices.push(inv); save(); statsSoon(); setTimeout(() => afterSale(inv), 300);
+  S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300);
   cart = []; cartDisc = 0;
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -1722,7 +1721,7 @@ async function sendStats() {
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
     await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/installs/${t.uid}`,
-      { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
+      { keepalive: true, method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
   } catch (e) { /* بدون إنترنت أو مشكلة مؤقتة — نحاول بعدين */ }
 }
 /* presence: "open now" ping every 15 min while the app is open, and "closed" when the page is closed */
@@ -1889,7 +1888,7 @@ const SHOPS = {
 };
 function onboarding() {
   let type = "grocery";
-  const m = modal({ title: "أهلاً بيك في دفترك 👋", wide: true,
+  const m = modal({ title: "أهلاً بيك في دفترك 👋", wide: true, locked: true,
     body: `<div style="text-align:center;margin-bottom:14px"><div class="lg-wrap" style="width:70px;height:70px;margin:0 auto 6px">${LOGO}</div><p style="color:var(--muted)">خلّينا نجهز البرنامج لمحلك في أقل من دقيقة</p></div>
       <label class="f">نوع محلك إيه؟</label>
       <div class="shop-types" style="margin-bottom:16px">${Object.entries(SHOPS).map(([k, [e, n]]) => `<button data-t="${k}" class="${k === type ? "on" : ""}"><span>${e}</span>${n}</button>`).join("")}</div>
@@ -1903,7 +1902,8 @@ function onboarding() {
   $("#o_go", m).onclick = () => {
     Object.assign(S.settings, { optPhone: $("#o_wa", m).value.replace(/\D/g, "").slice(0, 15), shopType: type, storeName: $("#o_n", m).value.trim(), phone: $("#o_p", m).value.trim(), address: $("#o_a", m).value.trim() });
     if ($("#o_demo", m).checked) loadDemo(type);
-    S.meta.onboarded = true; save(); m.close(); go("home");
+    S.meta.onboarded = true; save(); m.close(); statsSoon(1500);
+    go("pos"); setTimeout(() => toast(S.products.length ? "👆 دوس على أي صنف عشان تبيع أول فاتورة" : "ضيف أول صنف من «الأصناف» وابدأ تبيع", "s"), 600);
   };
 }
 const isDemo = p => p.demo || /^62230012345\d\d$/.test(String(p.barcode));
@@ -2225,7 +2225,7 @@ async function boot() {
   if (!S.meta.onboarded) onboarding();
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
   checkUpdate(); setInterval(checkUpdate, 3600e3); addEventListener("focus", () => { if (Date.now() - (window._lastUpChk || 0) > 15 * 60e3) { window._lastUpChk = Date.now(); checkUpdate(); } });
-  statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
+  statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
@@ -2239,7 +2239,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.6.7";
+  const EMBEDDED = "1.6.8";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

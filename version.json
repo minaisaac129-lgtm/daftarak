@@ -1,10 +1,10 @@
 {
- "version": "1.6.7",
+ "version": "1.6.8",
  "notes": [
+  "⚡ بداية أسرع: بعد التجهيز بتدخل على الكاشير على طول وتبيع أول فاتورة",
   "🎁 كل المميزات مفتوحة في فترة التجربة: الآجل والمخزن والمستخدمين وكل الإضافات",
   "🔔 تنبيه واضح على الشاشة لما ينزل تحديث جديد",
-  "📏 الوحدة بقت قايمة تختار منها: قطعة، كرتونة، دستة، كيلو، جرام، متر، متر مربع، لتر وغيرهم — ولو مش لاقي وحدتك اكتبها",
-  "📦 البيع بالكرتونة والقطعة، والمخزون يتحسب صح"
+  "📏 الوحدة بقت قايمة تختار منها: قطعة، كرتونة، دستة، كيلو، جرام، متر، متر مربع، لتر وغيرهم — ولو مش لاقي وحدتك اكتبها"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -25,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.7.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.8.json"
 }
