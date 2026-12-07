@@ -1,10 +1,9 @@
 {
- "version": "1.6.1",
+ "version": "1.6.2",
  "notes": [
-  "📱 دفترك بقى بيشتغل على الموبايل كمان (أندرويد وآيفون)",
-  "🔗 ربط الأجهزة ببعض مجانًا: نفس الأصناف والمخزون على كل الكمبيوترات والموبايلات والفروع، وتابع مبيعات كل جهاز وكل كاشير",
-  "🪚 نوع نشاط جديد: تجهيز محلات وديكور",
-  "🎬 فيديوهات جديدة في المساعدة: التشغيل والتنزيل وربط الأجهزة"
+  "📦 البيع بالكرتونة والقطعة: حدد الكرتونة فيها كام قطعة وسعرها، وبيع بالاتنين والمخزون يتحسب صح",
+  "🎨 اختار لون البرنامج من الإعدادات — في لون «فاتح» مريح للعين",
+  "📥 البضاعة الداخلة تقدر تسجلها بالكرتونة كمان"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -25,5 +24,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.1.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.6.2.json"
 }
