@@ -123,7 +123,7 @@ const L = {
   kAll: "إجمالي الأجهزة", kTrial: "في فترة التجربة", kSoon: "تجربتهم قربت تخلص", kExp: "خلصت التجربة من غير شراء", kAct: "اشتروا", kLive: "نشطين آخر 3 أيام",
   byType: "حسب نوع النشاط", bought: "اشتروا", conv: "نسبة الشراء", convNote: "اشترى {0} من {1} جهاز. أجهزة التجربة بتاعتك مش محسوبة.", convTip: "💡 أقرب ناس للشراء: «تجربتهم قربت تخلص» وسايبين رقمهم.",
   byDev: "حسب نوع الجهاز", pc: "كمبيوتر", mobile: "موبايل", unknown: "مش معروف", unkNote: "«مش معروف» = أجهزة على نسخة قديمة، هيبان نوعها أول ما تتحدث.",
-  mApp: "تطبيق", mBrowser: "متصفح", mFile: "ملف",
+  mApp: "تطبيق", mBrowser: "متصفح", mFile: "ملف", cNow: "دلوقتي", openNow: "فاتح دلوقتي", closed: "مقفول", lastAt: "آخر مرة {0}", kOpen: "فاتحين دلوقتي", openNote: "«فاتح دلوقتي» = البرنامج مفتوح على الجهاز وبيبعت إشارة كل 15 دقيقة (من نسخة 1.6.6). لو الجهاز اتقفل أو النت فصل، بيتحول «مقفول» خلال حوالي 20 دقيقة.",
   search: "ابحث برقم الجهاز أو الموبايل أو اسم المحل…", devices: "{0} جهاز", all: "الكل", export: "تصدير Excel",
   cStatus: "الحالة", cDev: "رقم الجهاز", cType: "نوع الجهاز", cShop: "المحل", cAct: "النشاط", cFirst: "أول تشغيل", cLast: "آخر استخدام", cInv: "فواتير", cProd: "أصناف", cLeft: "باقي التجربة", cVer: "النسخة", cContact: "تواصل",
   sAct: "مفعّل", sExp: "خلصت التجربة", sSoon: "التجربة قربت تخلص", sTrial: "في التجربة", sTest: "جهاز تجربة",
@@ -154,7 +154,7 @@ const L = {
   kAll: "Total devices", kTrial: "On trial", kSoon: "Trial ending soon", kExp: "Trial ended, no purchase", kAct: "Paying customers", kLive: "Active in last 3 days",
   byType: "By business type", bought: "bought", conv: "Conversion rate", convNote: "{0} of {1} devices purchased. Your own test devices are excluded.", convTip: "💡 Hottest leads: \"trial ending soon\" with a phone number.",
   byDev: "By device type", pc: "Computer", mobile: "Mobile", unknown: "Unknown", unkNote: "\"Unknown\" = devices on an older version; the type appears once they update.",
-  mApp: "App", mBrowser: "Browser", mFile: "File",
+  mApp: "App", mBrowser: "Browser", mFile: "File", cNow: "Now", openNow: "Open now", closed: "Closed", lastAt: "last {0}", kOpen: "Open right now", openNote: "\"Open now\" = the app is open on that device and pings every 15 minutes (v1.6.6+). If it's closed or goes offline, it switches to \"Closed\" within about 20 minutes.",
   search: "Search by device ID, phone or shop name…", devices: "{0} devices", all: "All", export: "Export to Excel",
   cStatus: "Status", cDev: "Device ID", cType: "Device", cShop: "Shop", cAct: "Business", cFirst: "First run", cLast: "Last seen", cInv: "Invoices", cProd: "Products", cLeft: "Trial left", cVer: "Version", cContact: "Contact",
   sAct: "Activated", sExp: "Trial ended", sSoon: "Ending soon", sTrial: "On trial", sTest: "Test device",
@@ -210,6 +210,8 @@ const csv = (name, H, R) => { const a = document.createElement("a"); a.href = UR
 const toast = m => { const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 /* device type: new versions report plat/os/mode; versions before 1.6.0 only existed on computers */
 const devType = r => r.plat ? r.plat : (r.version && vnum(r.version) < vnum("1.6.0") ? "pc" : "unk");
+const isOpen = r => r.open !== false && r.last && Date.now() - r.last < 20 * 6e4;
+const nowCell = r => isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<span class="badge b-gray">${t("closed")}</span><br><small class="mut">${t("lastAt", ago(r.last))}</small>`;
 const devCell = r => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", lab = d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown");
   const sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : ""].filter(Boolean).join(" · ");
   return `<span class="dt"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><span>${lab}${sub ? `<br><small>${esc(sub)}</small>` : ""}</span></span>`; };
@@ -294,11 +296,11 @@ function renderTrack() {
   const real = rows.filter(r => !isTest(r)), live3 = r => r.last && Date.now() - r.last < 3 * 864e5;
   const n = real.length, act = real.filter(r => r.activated).length, cnt = s => real.filter(r => r.st[2] === s).length;
   const K = [["all", n, "kAll", "devs", "#E0E7FF", "#3730A3"], ["trial", cnt("trial"), "kTrial", "clock", "#DBEAFE", "#1E40AF"], ["soon", cnt("soon"), "kSoon", "fire", "#FEF3C7", "#B45309"],
-    ["exp", cnt("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", act, "kAct", "check", "#DCFCE7", "#166534"], ["live", real.filter(live3).length, "kLive", "pulse", "#CCFBF1", "#0F766E"]];
+    ["exp", cnt("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", act, "kAct", "check", "#DCFCE7", "#166534"], ["open", real.filter(isOpen).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"]];
   const byT = {}; real.forEach(r => { const k = typeName(r.shopType); byT[k] = byT[k] || [0, 0]; byT[k][0]++; if (r.activated) byT[k][1]++; });
   const mx = Math.max(1, ...Object.values(byT).map(v => v[0]));
   const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
-  let list = rows.filter(r => filter === "all" || (filter === "live" ? live3(r) : r.st[2] === filter));
+  let list = rows.filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : r.st[2] === filter));
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
   const pct = n ? Math.round(act / n * 100) : 0;
@@ -317,16 +319,16 @@ function renderTrack() {
       <div class="search">${ic("search")}<input class="inp" id="q" placeholder="${t("search")}" value="${esc(q)}"></div>
       <div class="seg">${[["all", t("all")], ["pc", t("pc")], ["mobile", t("mobile")]].map(([k, l]) => `<button data-d="${k}" class="${dfilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <span class="mut">${t("devices", list.length)}</span><button class="btn" id="expI">${ic("dl")} ${t("export")}</button></div>
-    <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
+    <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cNow")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${list.map(r => { const ph = r.phone || r.c.phone, tst = isTest(r); return `<tr style="${tst ? "opacity:.5" : ""}">
       <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span></td>
-      <td class="mono">${live3(r) && r.last && Date.now() - r.last < 36e5 ? '<span class="online" title="online"></span> ' : ""}${esc(r.dev)}</td>
+      <td>${nowCell(r)}</td><td class="mono">${esc(r.dev)}</td>
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td><button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="13" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
-    <p class="mut" style="margin:10px 0 0">${t("privacy")}</p></div>`;
+      ${canEdit() ? `<td><button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
+    <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
   $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; renderTrack(); });
   $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; renderTrack(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
