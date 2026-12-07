@@ -276,7 +276,7 @@ async function reload(redraw) {
   } finally { setRefLabel(false); }
   if (redraw) show(tab);
 }
-setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === "cust") && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) reload(true); }, 120000);
+setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === "cust") && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) reload(true); }, 300000);
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
 async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
