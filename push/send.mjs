@@ -2,14 +2,13 @@
 // 1) sends messages queued from the admin dashboard (collection "pushq")
 // 2) once an hour (12:00–20:59 Cairo) sends automatic trial reminders, max one per device per day.
 // No secrets: Google access comes from GitHub OIDC (Workload Identity Federation).
-import admin from "firebase-admin";
+import { Firestore } from "@google-cloud/firestore";
 import webpush from "web-push";
 
 import fs from "node:fs";
 const TRIAL_DAYS = 5, DAY = 864e5;
 // Auth: keyless — GitHub OIDC → Google Workload Identity Federation (no stored secrets).
-admin.initializeApp({ projectId: "daftarak-b8a67" });
-const db = admin.firestore();
+const db = new Firestore({ projectId: "daftarak-b8a67" });
 // VAPID keys live only in Firestore (secrets/vapid — no client access). Generated on first run.
 const vref = db.collection("secrets").doc("vapid");
 let vk = (await vref.get()).data();
@@ -59,6 +58,10 @@ for (const d of q.docs) {
   let ok = 0;
   for (const r of list) if (await send(r, { title: m.title, body: m.body, tag: "msg-" + d.id })) ok++;
   await d.ref.update({ status: "sent", sent: ok, failed: list.length - ok, sentAt: new Date().toISOString() });
+  // also publish as in-app news (shown inside the app on next open — PC and phones without push)
+  let news = []; try { news = JSON.parse(fs.readFileSync("news.json", "utf8")).items || []; } catch {}
+  news = [{ id: d.id, title: m.title, body: m.body, target: m.target || "all", dev: m.dev || "", at: m.at || new Date().toISOString() }, ...news.filter(x => x.id !== d.id)].slice(0, 15);
+  fs.writeFileSync("news.json", JSON.stringify({ items: news }, null, 1) + "\n");
   console.log("queued", d.id, ok, "/", list.length);
 }
 
