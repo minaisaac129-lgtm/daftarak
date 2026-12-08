@@ -143,7 +143,7 @@ const L = {
   cStatus: "الحالة", cDev: "رقم الجهاز", cType: "نوع الجهاز", cShop: "المحل", cAct: "النشاط", cFirst: "أول تشغيل", cLast: "آخر استخدام", cInv: "فواتير", cProd: "أصناف", cLeft: "باقي التجربة", cVer: "النسخة", cContact: "تواصل",
   sAct: "مفعّل", sExp: "خلصت التجربة", sSoon: "التجربة قربت تخلص", sTrial: "في التجربة", sTest: "جهاز تجربة",
   left: "{0} يوم · {1} فاتورة", wa: "واتساب", none: "مفيش أجهزة بالفلتر ده", privacy: "الإحصائيات مجهولة: مفيش أسماء ولا مبيعات. اسم المحل بيظهر للي اشتروا بس، والموبايل للي كتبه بنفسه.",
-  delDev: "تمسح الجهاز ده من الإحصائيات؟", del: "مسح",
+  delDev: "تمسح الجهاز ده من الإحصائيات؟", del: "مسح", sRevoked: "⛔ موقوف", revokeReason: "سبب إيقاف التفعيل (هيظهر للعميل في البرنامج):", revokeDefault: "مخالفة شروط الاستخدام", revokedOk: "اتوقف التفعيل — الجهاز هيتقفل أول ما يتصل بالنت", unrevokedOk: "اتفعّل تاني — الجهاز هيرجع أول ما يتصل بالنت", unrevokeQ: "ترجّع التفعيل للجهاز {0}؟", revokeTip: "إيقاف / رجوع التفعيل", expLbl: "مدة الكود", expPerm: "دائم", exp1y: "سنة", exp6m: "6 شهور", exp1m: "شهر", expLine: "⏳ الكود ده صالح لحد {0} — بعدها هنبعتلك كود تجديد.",
   agoM: "من {0} دقيقة", agoH: "من {0} ساعة", agoD: "من {0} يوم", now: "دلوقتي",
   genH: "توليد كود التفعيل", genP: "اكتب رقم جهاز العميل، واختار اللي دفع تمنه، وانسخ الرسالة", noSecret: "المتصفح ده لسه مش مربوط بالمفتاح السري.<br>افتح ملف <b>Daftarak-Admin-PRIVATE.html</b> اللي على جهازك ودوس «افتح لوحة التحكم» مرة واحدة، وبعدها التوليد هيشتغل هنا على طول.",
   genOwner: "توليد أكواد التفعيل لصاحب الحساب بس.", refPh: "كود الترشيح (لو العميل جاي بترشيح)", baseOnly: "البرنامج بس", fullB: "الباقة الكاملة",
@@ -188,7 +188,7 @@ const L = {
   cStatus: "Status", cDev: "Device ID", cType: "Device", cShop: "Shop", cAct: "Business", cFirst: "First run", cLast: "Last seen", cInv: "Invoices", cProd: "Products", cLeft: "Trial left", cVer: "Version", cContact: "Contact",
   sAct: "Activated", sExp: "Trial ended", sSoon: "Ending soon", sTrial: "On trial", sTest: "Test device",
   left: "{0} days · {1} invoices", wa: "WhatsApp", none: "No devices match this filter", privacy: "Stats are anonymous: no names or sales. Shop names appear only for paying customers; phone numbers only if the user entered one.",
-  delDev: "Remove this device from the stats?", del: "Delete",
+  delDev: "Remove this device from the stats?", del: "Delete", sRevoked: "⛔ Suspended", revokeReason: "Reason for suspending (shown to the customer in the app):", revokeDefault: "Terms of use violation", revokedOk: "Suspended — the device locks as soon as it goes online", unrevokedOk: "Restored — the device recovers as soon as it goes online", unrevokeQ: "Restore activation for {0}?", revokeTip: "Suspend / restore activation", expLbl: "Code validity", expPerm: "Permanent", exp1y: "1 year", exp6m: "6 months", exp1m: "1 month", expLine: "⏳ This code is valid until {0} — a renewal code will follow.",
   agoM: "{0} min ago", agoH: "{0} h ago", agoD: "{0} days ago", now: "just now",
   genH: "Generate a license key", genP: "Enter the customer's device ID, pick what they paid for, and copy the message", noSecret: "This browser isn't linked to the secret key yet.<br>Open <b>Daftarak-Admin-PRIVATE.html</b> on your computer and press \"Open dashboard\" once; key generation will then work here.",
   genOwner: "Only the account owner can generate license keys.", refPh: "Referral code (if referred)", baseOnly: "App only", fullB: "Full bundle",
@@ -246,12 +246,23 @@ const devCell = r => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mo
   return `<span class="dt"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><span>${lab}${sub ? `<br><small>${esc(sub)}</small>` : ""}</span></span>`; };
 
 /* ================= secret (from private file, this browser only) ================= */
-const LSK = "df_secret", LSPEND = "df_pending_customers";
-(() => { const h = new URLSearchParams(location.hash.slice(1)); const k = h.get("k"), c = h.get("c");
+const LSK = "df_secret", LSPEND = "df_pending_customers", LSLIC = "df_lic_priv";
+(() => { const h = new URLSearchParams(location.hash.slice(1)); const k = h.get("k"), c = h.get("c"), l = h.get("l");
+  if (l && /^[A-Za-z0-9_-]{100,400}$/.test(l)) localStorage.setItem(LSLIC, l);
   if (k && /^[0-9a-f]{16,64}$/i.test(k)) localStorage.setItem(LSK, k);
   if (c) { try { const arr = JSON.parse(decodeURIComponent(escape(atob(c)))); if (Array.isArray(arr) && arr.length) localStorage.setItem(LSPEND, JSON.stringify(arr)); } catch {} }
-  if (k || c) history.replaceState(null, "", location.pathname); })();
+  if (k || c || l) history.replaceState(null, "", location.pathname); })();
 const SECRET = () => localStorage.getItem(LSK) || "";
+const LICPRIV = () => localStorage.getItem(LSLIC) || "";
+/* كود تفعيل موقّع رقميًا (ECDSA P-256) — المفتاح الخاص بيجي من ملف المالك بس، ومش موجود في اللوحة ولا في التطبيق */
+async function tokenV2(dev, mask, expSec) {
+  const b = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const raw = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
+  const key = await crypto.subtle.importKey("pkcs8", raw(LICPRIV()), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const pl = b(new TextEncoder().encode(JSON.stringify({ v: 2, d: dev.trim().toUpperCase(), m: mask | 1, t: Math.floor(Date.now() / 1000), ...(expSec ? { x: expSec } : {}) })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("DF2." + pl)));
+  return "DF2." + pl + "." + b(sig);
+}
 function h53(str, seed = 0) { let h1 = 0xdeadbeef ^ seed, h2 = 0x41c6ce57 ^ seed; for (let i = 0, ch; i < str.length; i++) { ch = str.charCodeAt(i); h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677); }
   h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return 4294967296 * (2097151 & h2) + (h1 >>> 0); }
 const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -262,7 +273,7 @@ function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase
 function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
 
 /* ================= auth & roles ================= */
-let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", q = "", tab = "track", role = null, lastLoad = null, me = "";
+let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {};
 const isOwner = () => role === "owner", canEdit = () => role === "owner" || role === "editor";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = t("loginFail") + e.code);
 $("#out").onclick = () => signOut(auth);
@@ -301,6 +312,7 @@ async function reload(redraw) {
     custList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
+    revoked = {}; try { (await getDocs(collection(db, "revocations"))).forEach(d => revoked[d.id] = d.data()); } catch {}
     if (isOwner()) { members = []; try { (await getDocs(collection(db, "admins"))).forEach(d => members.push({ email: d.id, ...d.data() })); } catch {} }
     lastLoad = new Date(); stamp();
   } finally { setRefLabel(false); }
@@ -351,19 +363,27 @@ function renderTrack() {
       <span class="mut">${t("devices", list.length)}</span><button class="btn" id="expI">${ic("dl")} ${t("export")}</button></div>
     <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cNow")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${list.map(r => { const ph = r.phone || r.c.phone, tst = isTest(r); return `<tr style="${tst ? "opacity:.5" : ""}">
-      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span></td>
+      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? ` <span class="badge" style="background:#FEE2E2;color:#991B1B" title="${esc(revoked[r.dev].reason || "")}">${t("sRevoked")}</span>` : ""}</td>
       <td>${nowCell(r)}</td><td class="mono">${esc(r.dev)}</td>
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td><button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
+      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
   $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; renderTrack(); });
   $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; renderTrack(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
   $("#expI").onclick = () => csv("daftarak-devices.csv", [t("cStatus"), t("cDev"), t("cType"), "OS", t("cShop"), t("cPhone"), t("cAct"), t("cFirst"), t("cLast"), t("cInv"), t("cProd"), "Days left", "Invoices left", t("cVer")],
     rows.map(r => [t(r.st[0]), r.dev, t({ pc: "pc", mobile: "mobile", unk: "unknown" }[devType(r)]), r.os || "", r.c.name, r.phone || r.c.phone, typeName(r.shopType), r.first?.toISOString().slice(0, 10), r.last?.toISOString().slice(0, 16), r.invoices, r.products, r.daysLeft, r.invLeft, r.version]));
+  $$("[data-rev]").forEach(b => b.onclick = async () => {
+    const dev = b.dataset.rev;
+    try {
+      if (revoked[dev]) { if (!confirm(t("unrevokeQ", dev))) return; await deleteDoc(doc(db, "revocations", dev)); toast(t("unrevokedOk")); }
+      else { const reason = prompt(t("revokeReason"), t("revokeDefault")); if (reason === null) return; await setDoc(doc(db, "revocations", dev), { at: new Date().toISOString(), reason: String(reason).slice(0, 200), by: me }); toast(t("revokedOk")); }
+      await reload(true);
+    } catch { toast(t("rulesFail")); }
+  });
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
@@ -371,13 +391,14 @@ function renderTrack() {
 function renderGen() {
   const el = $("#p-gen");
   if (!isOwner()) { el.innerHTML = head(t("genH"), "") + `<div class="warn">${t("genOwner")}</div>`; return; }
-  if (!SECRET()) { el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen"><div class="warn">${t("noSecret")}</div></div>`; return; }
+  if (!SECRET() && !LICPRIV()) { el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen"><div class="warn">${t("noSecret")}</div></div>`; return; }
   el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen">
     <input class="inp devin" id="dev" placeholder="DF-XXXXXXXX" autofocus>
     <input class="inp" id="ref" placeholder="${t("refPh")}" style="width:100%;margin-top:10px;text-align:center">
     <div id="refres" style="font-weight:700;margin-top:6px;min-height:20px;text-align:center"></div>
     <div class="tools" style="justify-content:center;margin-top:6px"><button class="btn" id="none">${t("baseOnly")}</button><button class="btn y" id="all">⭐ ${t("fullB")}</button></div>
     <div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
+    <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="0">${t("expPerm")}</option><option value="365">${t("exp1y")}</option><option value="182">${t("exp6m")}</option><option value="31">${t("exp1m")}</option></select></label></div>
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
       <select class="inp" id="ctype"><option value="">${t("actType")}</option>${Object.values(L.ar.types).map(x => `<option>${x}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
@@ -388,14 +409,14 @@ function renderGen() {
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
     const all = names.length === ADDONS.length; if (all) mask |= 1 << ALL_BIT;
     const total = all ? BUNDLE : sum, rd = refDev($("#ref").value.trim()), disc = rd && rd !== d ? Math.round(total * REF / 100) : 0;
-    return { d, mask, names, all, total, rd: rd && rd !== d ? rd : "", disc, rawRef: $("#ref").value.trim(), selfRef: rd && rd === d }; };
-  const upd = () => { const c = calc();
+    return { d, mask, names, all, total, rd: rd && rd !== d ? rd : "", disc, rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0 }; };
+  const upd = async () => { const c = calc();
     $("#refres").textContent = c.rawRef ? (c.rd ? t("refOk", c.rd, REF) : c.selfRef ? t("refSelf") : t("refBad")) : "";
     $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
     $("#tot").textContent = t("total", c.total - c.disc) + (c.all ? t("fullNote") : "") + (c.disc ? t("afterRef", c.total) : "");
     if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#key").textContent = ""; $("#msg").textContent = ""; return; }
-    const k = keyFor(c.d, c.mask); $("#key").textContent = k;
-    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏`; };
+    const k = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask); $("#key").textContent = k; $("#key").style.cssText = LICPRIV() ? "word-break:break-all;font-size:12px;line-height:1.5" : "";
+    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
   el.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); $$("[data-bit]").forEach(c => c.onchange = upd);
   $("#none").onclick = () => { $$("[data-bit]").forEach(c => c.checked = false); upd(); };
   $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = true); upd(); };
