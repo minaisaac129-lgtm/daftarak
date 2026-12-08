@@ -355,12 +355,13 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.6.9";
+const VERSION = "1.7.0";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
 const TERMS_URL = "https://minaisaac129-lgtm.github.io/daftarak/terms.html";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
-const SUPPORT_PHONE = "201557854717";      // رقم واتساب الدعم بالصيغة الدولية بدون +
+const SUPPORT_PHONE = "201557854717";
+const PUSH_CFG_URL = "https://minaisaac129-lgtm.github.io/daftarak/push.json"; // مفتاح الإشعارات العام (بيتولد على السيرفر)      // رقم واتساب الدعم بالصيغة الدولية بدون +
 const TRIAL_DAYS = 5, TRIAL_INVOICES = 25;
 const ADDONS = [
   { id: "logo", bit: 1, name: "لوجو المحل على الفاتورة", price: 100, ic: "receipt", desc: "لوجو محلك يظهر فوق كل فاتورة مطبوعة — شكل احترافي قدام الزباين." },
@@ -614,6 +615,17 @@ function upsell(id) {
 const lockTag = id => has(id) ? "" : ` <span class="badge b-low" style="font-size:11px">🔒 إضافة</span>`;
 
 /* ================= HOME ================= */
+function waCard() {
+  if (S.settings.optPhone || S.meta.waNo || isCashier()) return "";
+  return `<div class="card" id="waCard" style="margin-bottom:16px;background:#F0FDF4;border:1.5px solid #86EFAC;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><b style="color:#166534">📲 سيب رقم واتساب عشان نساعدك</b><div style="color:var(--muted);font-size:13px;margin-top:3px">لو وقفت في حاجة نكلمك، ونبعتلك التحديثات المهمة. مش هنبعت إعلانات.</div></div>
+    <input class="inp" id="waIn" placeholder="01xxxxxxxxx" inputmode="tel" style="max-width:180px"><button class="btn g" id="waSave">حفظ</button><button class="icon-btn" id="waX" title="مش دلوقتي">${I("x")}</button></div>`;
+}
+function bindWaCard() {
+  if (!$("#waCard")) return;
+  $("#waSave").onclick = () => { const v = $("#waIn").value.replace(/\D/g, "").slice(0, 15); if (v.length < 10) return toast("اكتب الرقم صح", "e"); S.settings.optPhone = v; save(); statsSoon(1000); $("#waCard").remove(); toast("اتحفظ ✓ شكراً", "s"); };
+  $("#waX").onclick = () => { S.meta.waNo = new Date().toISOString(); save(); $("#waCard").remove(); };
+}
 function pHome(el) {
   const today = startOfDay(new Date()), tom = new Date(today.getTime() + 864e5);
   const ti = invRange(today, tom);
@@ -624,7 +636,7 @@ function pHome(el) {
   const dn = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
   const recent = [...S.invoices].reverse().slice(0, 6);
   el.innerHTML = `
-    ${backupBanner()}
+    ${backupBanner()}${waCard()}
     <div class="row" style="margin-bottom:18px"><div><div style="font-size:24px;font-weight:800;color:var(--navy)">أهلاً بيك${S.settings.storeName ? " في " + esc(S.settings.storeName) : ""} 👋</div>
     <div style="color:var(--muted);font-weight:700">ده ملخص شغلك النهارده</div></div><div style="flex:1"></div>
     <button class="btn y lg" data-go="pos">${I("pos")} بيع جديد</button></div>
@@ -647,7 +659,7 @@ function pHome(el) {
       : `<div class="empty">${I("receipt")}<div>لسه مفيش فواتير — ابدأ أول بيعة من الكاشير</div></div>`}
     </div>`;
   $$("[data-go]", el).forEach(b => b.onclick = () => go(b.dataset.go));
-  bindBanner(el);
+  bindBanner(el); bindWaCard();
 }
 const kpi = (l, v, ic, bg, c) => `<div class="card kpi"><div class="l">${l}</div><div class="v money">${v}</div><div class="ic" style="background:${bg};color:${c}">${I(ic)}</div></div>`;
 
@@ -821,7 +833,7 @@ function checkout(print) {
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "" };
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) p.stock = r2(p.stock - bq(x)); });
-  S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300);
+  S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0;
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -1588,10 +1600,11 @@ function pSettings(el) {
 
       <div class="card" style="margin-bottom:16px"><h3>${I("bell")} الإشعارات</h3>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="nSound" ${st.sound ? "checked" : ""}> صوت تنبيه لما صنف يقرب يخلص (ومع الإنجازات 🎉)</label>
-        <label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="nGreet" ${st.greet ? "checked" : ""}> رسالة الصبح بملخص مبيعات امبارح</label></div>
+        <label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="nGreet" ${st.greet ? "checked" : ""}> رسالة الصبح بملخص مبيعات امبارح</label>
+        ${pushOK() ? `<label style="display:flex;gap:8px;font-weight:700;margin-top:8px"><input type="checkbox" id="nPush" ${S.meta.push && Notification.permission === "granted" ? "checked" : ""}> 🔔 تنبيهات على الموبايل (تذكير وتحديثات) حتى لو البرنامج مقفول</label>` : ""}</div>
 
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} الخصوصية</h3>
-        <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
+        <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. ولو فعّلت التنبيهات بنحفظ عنوان تقني للموبايل عشان نوصلك. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:10px"><input type="checkbox" id="stOpt" ${st.stats ? "checked" : ""}> ابعت إحصائيات الاستخدام المجهولة (بتساعدنا نحسّن البرنامج)</label>
         <label class="f">رقم واتساب للتحديثات والدعم (اختياري)</label>
         <div class="row"><input class="inp" id="optPh" value="${esc(st.optPhone)}" placeholder="01xxxxxxxxx" inputmode="tel"><button class="btn o" id="saveOpt">حفظ</button></div></div>
@@ -1609,6 +1622,7 @@ function pSettings(el) {
   $("#nSound").onchange = e => { st.sound = e.target.checked; save(); if (st.sound) ding("yay"); };
   $("#nGreet").onchange = e => { st.greet = e.target.checked; save(); };
   $("#stOpt").onchange = e => { st.stats = e.target.checked; save(); toast(st.stats ? "الإحصائيات اتفعّلت ✓" : "الإحصائيات اتقفلت", "s"); };
+  if ($("#nPush")) $("#nPush").onchange = async e => { if (e.target.checked) { S.meta.pushOff = false; const ok = await pushSubscribe(); e.target.checked = ok; toast(ok ? "التنبيهات اتفعلت ✓" : "الموبايل مانع التنبيهات — افتحها من إعدادات التطبيق", ok ? "s" : "e"); } else { await pushOff(); toast("التنبيهات اتقفلت", "s"); } };
   $("#saveOpt").onclick = () => { st.optPhone = $("#optPh").value.replace(/\D/g, "").slice(0, 15); save(); statsSoon(1000); toast("اتحفظ ✓", "s"); };
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
   const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
@@ -1732,6 +1746,43 @@ function devInfo() {
   try { if (mode !== "file" && (isStandalone() || String(document.referrer).startsWith("android-app://"))) mode = "app"; } catch { }
   return { plat: os === "Android" || os === "iOS" ? "mobile" : "pc", os, mode };
 }
+/* ---------- push notifications (mobile app only) ---------- */
+const vapidKey = () => S.meta.vapid || "";
+const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:" && vapidKey().length > 40;
+async function loadVapid() {
+  if (!("PushManager" in window) || location.protocol !== "https:" || !navigator.onLine) return;
+  try { const j = await (await fetch(PUSH_CFG_URL + "?t=" + Date.now(), { cache: "no-store" })).json();
+    if (j && typeof j.vapid === "string" && j.vapid.length > 40 && j.vapid !== S.meta.vapid) {
+      if (S.meta.vapid && S.meta.push) { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch { } S.meta.push = ""; }
+      S.meta.vapid = j.vapid; save(); } } catch { }
+}
+const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+async function pushSubscribe() {
+  if (!pushOK()) return false;
+  try {
+    if (Notification.permission === "default") { const r = await Notification.requestPermission(); if (r !== "granted") return false; }
+    if (Notification.permission !== "granted") return false;
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapidKey()) });
+    const j = JSON.stringify(sub);
+    if (j !== S.meta.push) { S.meta.push = j; save(); statsSoon(1000); }
+    return true;
+  } catch (e) { return false; }
+}
+async function pushOff() {
+  try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch { }
+  S.meta.push = ""; S.meta.pushOff = true; save(); statsSoon(1000);
+}
+function pushAsk(force) {
+  if (!pushOK() || S.meta.pushOff || Notification.permission !== "default") return;
+  if (!force && (S.meta.pushAsked || !S.invoices.length)) return;
+  S.meta.pushAsked = new Date().toISOString(); save();
+  const m = modal({ title: "🔔 تحب نفكّرك؟", body: `<p style="line-height:2;color:var(--muted)">هنبعتلك تنبيه بسيط لو نسيت تسجّل مبيعاتك، أو لما ينزل تحديث جديد، أو قبل التجربة ما تخلص.<br><b style="color:var(--navy)">مش هنزعجك</b>، وتقدر تقفلها من الإعدادات في أي وقت.</p>`,
+    foot: `<button class="btn g" id="pyes">${I("bell")} أيوه، فعّل التنبيهات</button><button class="btn o" id="pno">مش دلوقتي</button>` });
+  $("#pno", m).onclick = () => m.close();
+  $("#pyes", m).onclick = async () => { m.close(); toast(await pushSubscribe() ? "التنبيهات اتفعلت ✓" : "التنبيهات مقفولة — تقدر تفتحها من إعدادات الموبايل", (Notification.permission === "granted") ? "s" : "e"); if (current === "settings") pSettings($("#page")); };
+}
 async function sendStats() {
   if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine) return;
   try {
@@ -1744,6 +1795,7 @@ async function sendStats() {
     window._fbt = t; f.open = { booleanValue: true };
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
+    if (pushOK()) f.push = { stringValue: S.meta.push || "" };
     await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/installs/${t.uid}`,
       { keepalive: true, method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
   } catch (e) { /* بدون إنترنت أو مشكلة مؤقتة — نحاول بعدين */ }
@@ -1917,8 +1969,8 @@ function onboarding() {
       <label class="f">نوع محلك إيه؟</label>
       <div class="shop-types" style="margin-bottom:16px">${Object.entries(SHOPS).map(([k, [e, n]]) => `<button data-t="${k}" class="${k === type ? "on" : ""}"><span>${e}</span>${n}</button>`).join("")}</div>
       <div class="fields"><div class="full"><label class="f">اسم المحل</label><input class="inp" id="o_n" placeholder="مثلاً: سوبر ماركت الأمل"></div>
+      <div class="full"><div style="background:#DCFCE7;border:1.5px solid #86EFAC;border-radius:14px;padding:12px 14px"><label class="f" style="color:#166534">📲 رقم واتساب — عشان نساعدك تبدأ ونبعتلك التحديثات <span style="font-weight:500">(اختياري)</span></label><input class="inp" id="o_wa" placeholder="01xxxxxxxxx" inputmode="tel" style="background:#fff"></div></div>
       <div><label class="f">التليفون</label><input class="inp" id="o_p"></div><div><label class="f">العنوان</label><input class="inp" id="o_a"></div></div>
-      <div style="margin-top:12px"><label class="f">رقم واتساب (اختياري) — عشان نبعتلك التحديثات ونساعدك لو احتجت</label><input class="inp" id="o_wa" placeholder="01xxxxxxxxx" inputmode="tel"></div>
       <label style="display:flex;gap:8px;margin-top:14px;font-weight:700;color:var(--muted)"><input type="checkbox" id="o_demo" checked> حمّل أصناف تجريبية تناسب محلي عشان أتفرج (أقدر أمسحها بعدين)</label>
       <div class="banner y" style="margin-top:14px;margin-bottom:0">معاك ${TRIAL_DAYS} أيام تجربة مجانية (أو ${TRIAL_INVOICES} فاتورة)، و<b>كل المميزات مفتوحة</b> عشان تجرّبها.</div>`,
     foot: `<button class="btn y lg" id="o_go">يلا نبدأ ←</button><div style="font-size:11.5px;color:var(--muted);line-height:1.7;flex:1">بالضغط على «يلا نبدأ» إنت موافق على <a href="${TERMS_URL}" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>. البرنامج بيبعت إحصائيات استخدام مجهولة (من غير أسماء أو مبيعات) عشان نحسّنه، وتقدر تقفلها من الإعدادات.</div>` });
@@ -2251,6 +2303,7 @@ async function boot() {
   checkUpdate(); setInterval(checkUpdate, 3600e3); addEventListener("focus", () => { if (Date.now() - (window._lastUpChk || 0) > 15 * 60e3) { window._lastUpChk = Date.now(); checkUpdate(); } });
   statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
+  loadVapid().then(() => { if (!pushOK()) return; if (Notification.permission === "granted" && !S.meta.pushOff) setTimeout(pushSubscribe, 2000); else if (S.meta.onboarded && S.invoices.length) setTimeout(() => pushAsk(), 20000); });
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
     if (e.key === "F9" && current === "pos") { e.preventDefault(); checkout(true); }
@@ -2263,7 +2316,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.6.9";
+  const EMBEDDED = "1.7.0";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

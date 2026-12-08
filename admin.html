@@ -106,6 +106,7 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
   <div id="p-cust" class="pane hide"></div>
   <div id="p-dl" class="pane hide"></div>
   <div id="p-team" class="pane hide"></div>
+  <div id="p-push" class="pane hide"></div>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -118,7 +119,16 @@ const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة"
 const L = {
  ar: { brand: "دفترك", brandSub: "لوحة التحكم", loginTitle: "لوحة تحكم دفترك", loginSub: "سجّل دخول بحساب جوجل اللي ليه صلاحية", loginBtn: "الدخول بحساب جوجل",
   noAccess: "الحساب ده ملوش صلاحية على لوحة التحكم. اطلب من صاحب الحساب يضيفك.", loginFail: "الدخول ما تمش: ", out: "خروج", refresh: "تحديث", refreshing: "بيحدّث…", updated: "آخر تحديث {0}",
-  tTrack: "المتابعة", tGen: "توليد كود", tCust: "العملاء", tDl: "التحميلات", tTeam: "الفريق",
+  tTrack: "المتابعة", tGen: "توليد كود", tCust: "العملاء", tDl: "التحميلات", tTeam: "الفريق", tPush: "الإشعارات",
+  pushH: "إرسال إشعارات", pushP: "ابعت تنبيه يوصل على موبايلات العملاء حتى لو التطبيق مقفول",
+  pkOn: "أجهزة مفعّل عليها التنبيهات", pkMob: "أجهزة موبايل", pkRate: "نسبة التفعيل", pkTarget: "هيوصل لـ",
+  pCompose: "رسالة جديدة", pTitle: "العنوان", pBody: "نص الرسالة", pTarget: "مين يستلم؟", pDev: "رقم الجهاز (DF-…)",
+  tgAll: "كل اللي مفعّلين التنبيهات", tgTrial: "في التجربة (لسه ما اشتروش)", tgExpired: "التجربة خلصت وما اشتروش", tgActive: "العملاء اللي اشتروا", tgIdle: "ما فتحوش من يومين أو أكتر", tgDev: "جهاز واحد بس",
+  pSend: "ابعت الإشعار", pConfirm: "هتبعت الإشعار لـ {0} جهاز. متأكد؟", pQueued: "اتحط في الطابور ✓ هيتبعت خلال ~10 دقايق", pEmpty: "اكتب العنوان والرسالة", pNone: "مفيش أجهزة مفعّل عليها التنبيهات في الفئة دي",
+  pPreview: "شكلها على الموبايل", pTpl: "قوالب سريعة", pHist: "الرسايل اللي اتبعتت", pWhen: "الوقت", pStat: "الحالة", pPending: "⏳ في الطابور", pSending: "بيتبعت…", pSent: "✓ اتبعت لـ {0}", pFail: "{0} فشل",
+  pAuto: "🤖 التذكير التلقائي شغال لوحده: اللي ما فتحش من يومين، وقبل التجربة ما تخلص بيوم، ولما تخلص — مرة واحدة لكل مرحلة، ومش أكتر من تنبيه في اليوم، بين 12 الضهر و9 بالليل.",
+  pNote: "التنبيهات بتوصل بس لموبايلات عليها نسخة 1.7.0 أو أحدث ووافق صاحبها على التنبيهات. الكمبيوتر مش بيستقبل تنبيهات.", pSetup: "⚠️ الإرسال محتاج إعداد مرة واحدة على GitHub (FIREBASE_SA و VAPID_PRIVATE). لو الرسالة فضلت في الطابور أكتر من نص ساعة يبقى الإعداد لسه ناقص.",
+  tplUpd: ["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], tplOffer: ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], tplRemind: ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
   trackH: "متابعة الأجهزة", trackP: "كل جهاز اشتغل عليه البرنامج واتصل بالإنترنت مرة على الأقل",
   kAll: "إجمالي الأجهزة", kTrial: "في فترة التجربة", kSoon: "تجربتهم قربت تخلص", kExp: "خلصت التجربة من غير شراء", kAct: "اشتروا", kLive: "نشطين آخر 3 أيام",
   byType: "حسب نوع النشاط", bought: "اشتروا", conv: "نسبة الشراء", convNote: "اشترى {0} من {1} جهاز. أجهزة التجربة بتاعتك مش محسوبة.", convTip: "💡 أقرب ناس للشراء: «تجربتهم قربت تخلص» وسايبين رقمهم.",
@@ -149,7 +159,16 @@ const L = {
   types: { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", decor: "تجهيز محلات وديكور", other: "محل تاني" } },
  en: { brand: "Daftarak", brandSub: "Admin dashboard", loginTitle: "Daftarak Admin", loginSub: "Sign in with an authorized Google account", loginBtn: "Sign in with Google",
   noAccess: "This account doesn't have access. Ask the owner to add you.", loginFail: "Sign-in failed: ", out: "Sign out", refresh: "Refresh", refreshing: "Refreshing…", updated: "Updated {0}",
-  tTrack: "Tracking", tGen: "License keys", tCust: "Customers", tDl: "Downloads", tTeam: "Team",
+  tTrack: "Tracking", tGen: "License keys", tCust: "Customers", tDl: "Downloads", tTeam: "Team", tPush: "Notifications",
+  pushH: "Send notifications", pushP: "Send an alert to customers' phones, even when the app is closed",
+  pkOn: "Devices with notifications on", pkMob: "Mobile devices", pkRate: "Opt-in rate", pkTarget: "Will reach",
+  pCompose: "New message", pTitle: "Title", pBody: "Message", pTarget: "Who receives it?", pDev: "Device ID (DF-…)",
+  tgAll: "Everyone with notifications on", tgTrial: "In trial (not purchased yet)", tgExpired: "Trial ended, not purchased", tgActive: "Paying customers", tgIdle: "Not opened in 2+ days", tgDev: "One device only",
+  pSend: "Send notification", pConfirm: "Send this notification to {0} devices?", pQueued: "Queued ✓ It will be sent within ~10 minutes", pEmpty: "Enter a title and message", pNone: "No devices with notifications in this group",
+  pPreview: "Phone preview", pTpl: "Quick templates", pHist: "Sent messages", pWhen: "Time", pStat: "Status", pPending: "⏳ Queued", pSending: "Sending…", pSent: "✓ Sent to {0}", pFail: "{0} failed",
+  pAuto: "🤖 Automatic reminders run on their own: after 2 days without opening, 1 day before the trial ends, and when it ends — once per stage, at most one a day, between 12 PM and 9 PM Cairo time.",
+  pNote: "Notifications only reach phones on version 1.7.0 or later whose owner allowed them. Computers don't receive them.", pSetup: "⚠️ Sending needs a one-time GitHub setup (FIREBASE_SA and VAPID_PRIVATE). If a message stays queued for over 30 minutes, the setup isn't finished.",
+  tplUpd: ["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], tplOffer: ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], tplRemind: ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
   trackH: "Device tracking", trackP: "Every device that ran Daftarak and connected to the internet at least once",
   kAll: "Total devices", kTrial: "On trial", kSoon: "Trial ending soon", kExp: "Trial ended, no purchase", kAct: "Paying customers", kLive: "Active in last 3 days",
   byType: "By business type", bought: "bought", conv: "Conversion rate", convNote: "{0} of {1} devices purchased. Your own test devices are excluded.", convTip: "💡 Hottest leads: \"trial ending soon\" with a phone number.",
@@ -190,7 +209,7 @@ function applyLang() {
 }
 
 /* ================= helpers ================= */
-const ICONS = { refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+const ICONS = { bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>', users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>',
   dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', team: '<path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', mobile: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
@@ -250,17 +269,18 @@ onAuthStateChanged(auth, async u => {
   $("#err").textContent = u && !role ? t("noAccess") : "";
   if (!role) { $$(".pane").forEach(p => p.classList.add("hide")); return; }
   if (!isOwner() && (tab === "gen" || tab === "team")) tab = "track";
+  if (!canEdit() && tab === "push") tab = "track";
   drawNav(); if (canEdit()) await importPending(); await reload(); show(tab);
 });
 function drawNav() {
   if (!role) return;
-  const T = [["track", "chart", "tTrack"], ...(isOwner() ? [["gen", "key", "tGen"]] : []), ["cust", "users", "tCust"], ["dl", "dl", "tDl"], ...(isOwner() ? [["team", "team", "tTeam"]] : [])];
+  const T = [["track", "chart", "tTrack"], ...(isOwner() ? [["gen", "key", "tGen"]] : []), ["cust", "users", "tCust"], ["dl", "dl", "tDl"], ...(canEdit() ? [["push", "bell", "tPush"]] : []), ...(isOwner() ? [["team", "team", "tTeam"]] : [])];
   $("#nav").innerHTML = T.map(([k, i, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${ic(i)}${t(l)}</button>`).join("");
   $$("[data-tab]").forEach(b => b.onclick = () => show(b.dataset.tab));
 }
 function show(x) { tab = x; $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === x));
   $$(".pane").forEach(p => p.classList.toggle("hide", p.id !== "p-" + x));
-  ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam })[x](); }
+  ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); }
 function setRefLabel(busy) { $("#ref").innerHTML = `${ic("refresh")} ${busy ? t("refreshing") : t("refresh")}`; $("#ref").classList.toggle("spin", !!busy); }
 function stamp() { $("#upd").textContent = lastLoad ? t("updated", lastLoad.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })) : ""; }
 async function reload(redraw) {
@@ -416,6 +436,53 @@ async function renderDl() {
     <div class="note">${t("dlNote")} <span id="ghc"></span></div>`;
   try { const r = await fetch(`https://api.github.com/repos/${GH_REPO}/releases?per_page=100`, { cache: "no-store" }); const rel = await r.json(); let tot = 0;
     rel.forEach(x => (x.assets || []).filter(a => /\.html$/i.test(a.name)).forEach(a => tot += a.download_count)); $("#ghc").textContent = t("ghRaw", nf(tot)); } catch { }
+}
+
+/* ================= push notifications ================= */
+let pushHist = [], pDraft = { title: "", body: "", target: "all", dev: "" };
+const hasSub = r => typeof r.push === "string" && r.push.startsWith("{");
+const pMatch = (r, tg, dev) => { const now = Date.now(), end = (r.first ? r.first.getTime() : 0) + 5 * 864e5;
+  return tg === "trial" ? !r.activated && !r.expired && now < end : tg === "expired" ? !r.activated && (r.expired || now >= end) : tg === "active" ? !!r.activated
+    : tg === "idle" ? !r.last || now - r.last > 2 * 864e5 : tg === "dev" ? String(r.dev || "").toUpperCase() === dev.trim().toUpperCase() : true; };
+async function renderPush() {
+  const el = $("#p-push"); if (!canEdit()) { el.innerHTML = ""; return; }
+  try { pushHist = []; (await getDocs(collection(db, "pushq"))).forEach(d => pushHist.push({ _id: d.id, ...d.data() })); pushHist.sort((a, b) => String(b.at).localeCompare(String(a.at))); } catch { pushHist = null; }
+  const subs = rows.filter(hasSub), mob = rows.filter(r => devType(r) === "mobile").length;
+  const TG = ["all", "trial", "expired", "active", "idle", "dev"], tgL = { all: "tgAll", trial: "tgTrial", expired: "tgExpired", active: "tgActive", idle: "tgIdle", dev: "tgDev" };
+  const cnt = () => subs.filter(r => pMatch(r, pDraft.target, pDraft.dev)).length;
+  const kp = (v, l, i, bg, fg, id = "") => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b ${id}>${v}</b><span>${t(l)}</span></div>`;
+  const stCell = h => h.status === "sent" ? `<span class="badge b-ok">${t("pSent", h.sent || 0)}</span>${h.failed ? ` <small class="mut">${t("pFail", h.failed)}</small>` : ""}` : h.status === "sending" ? `<span class="badge b-tr">${t("pSending")}</span>` : `<span class="badge b-soon">${t("pPending")}</span>`;
+  el.innerHTML = head(t("pushH"), t("pushP")) + `<div class="kpis" style="grid-template-columns:repeat(4,1fr)">
+      ${kp(subs.length, "pkOn", "bell", "#DCFCE7", "#166534")}${kp(mob, "pkMob", "mobile", "#E0E7FF", "#3730A3")}${kp((mob ? Math.round(subs.length / mob * 100) : 0) + "%", "pkRate", "chart", "#FEF9C3", "#854D0E")}${kp(cnt(), "pkTarget", "send", "#FCE7F3", "#9D174D", 'id="pCnt"')}</div>
+    <div class="g2" style="align-items:start"><div class="card"><h3>${ic("send")} ${t("pCompose")}</h3>
+      <div class="mut" style="font-size:12.5px;margin-bottom:6px">${t("pTpl")}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${["tplUpd", "tplOffer", "tplRemind"].map(k => `<button class="btn sm" data-tpl="${k}">${esc(t(k)[0])}</button>`).join("")}</div>
+      <label class="mut" style="font-size:12.5px">${t("pTitle")}</label><input class="inp" id="pT" maxlength="60" style="width:100%;margin:4px 0 10px" value="${esc(pDraft.title)}">
+      <label class="mut" style="font-size:12.5px">${t("pBody")}</label><textarea class="inp" id="pB" maxlength="180" rows="3" style="width:100%;margin:4px 0 10px;resize:vertical;font:inherit">${esc(pDraft.body)}</textarea>
+      <label class="mut" style="font-size:12.5px">${t("pTarget")}</label><select class="inp" id="pG" style="width:100%;margin:4px 0 10px">${TG.map(g => `<option value="${g}" ${pDraft.target === g ? "selected" : ""}>${t(tgL[g])} (${subs.filter(r => pMatch(r, g, pDraft.dev)).length})</option>`).join("")}</select>
+      <input class="inp mono ${pDraft.target === "dev" ? "" : "hide"}" id="pD" placeholder="${t("pDev")}" style="width:100%;margin-bottom:10px;direction:ltr" value="${esc(pDraft.dev)}">
+      <button class="btn p" id="pGo">${ic("send")} ${t("pSend")}</button>
+      <div class="note" style="margin-top:14px">${t("pAuto")}</div></div>
+    <div class="card"><h3>${ic("mobile")} ${t("pPreview")}</h3>
+      <div style="background:linear-gradient(160deg,#1e293b,#0f172a);border-radius:22px;padding:18px 14px 26px"><div style="background:rgba(255,255,255,.95);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;direction:rtl">
+        <svg width="34" height="34" viewBox="0 0 128 128" style="flex:none"><rect width="128" height="128" rx="30" fill="#FACC15"/><path d="M38 26h52a6 6 0 0 1 6 6v68l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6V32a6 6 0 0 1 6-6z" fill="#0F2744"/></svg>
+        <div style="flex:1;min-width:0"><div style="font-size:11px;color:#64748B">دفترك · الآن</div><b id="pvT" style="display:block;color:#0F172A;margin:2px 0">${esc(pDraft.title || "…")}</b><div id="pvB" style="color:#334155;font-size:13.5px;line-height:1.5">${esc(pDraft.body || "…")}</div></div></div></div>
+      <div class="note" style="margin-top:12px">${t("pNote")}</div><div class="warn" style="margin-top:10px">${t("pSetup")}</div></div></div>
+    <div class="card" style="margin-top:16px"><h3>${ic("clock")} ${t("pHist")}</h3><div class="tw"><table><thead><tr><th>${t("pWhen")}</th><th>${t("pTitle")}</th><th>${t("pBody")}</th><th>${t("pTarget")}</th><th>${t("pStat")}</th></tr></thead><tbody>
+      ${(pushHist || []).map(h => `<tr><td>${esc(String(h.at || "").slice(0, 16).replace("T", " "))}</td><td><b>${esc(h.title)}</b></td><td>${esc(h.body)}</td><td>${t(tgL[h.target] || "tgAll")}${h.dev ? ` <span class="mono">${esc(h.dev)}</span>` : ""}</td><td>${stCell(h)}</td></tr>`).join("") || `<tr><td colspan="5" class="mut" style="text-align:center;padding:24px">${pushHist === null ? t("rulesFail") : t("noneYet")}</td></tr>`}</tbody></table></div></div>`;
+  const upd = () => { pDraft.title = $("#pT").value; pDraft.body = $("#pB").value; pDraft.dev = $("#pD").value; $("#pvT").textContent = pDraft.title || "…"; $("#pvB").textContent = pDraft.body || "…"; $("#pCnt").textContent = cnt(); };
+  ["#pT", "#pB", "#pD"].forEach(s => $(s).oninput = upd);
+  $("#pG").onchange = e => { pDraft.target = e.target.value; $("#pD").classList.toggle("hide", pDraft.target !== "dev"); upd(); };
+  $$("[data-tpl]").forEach(b => b.onclick = () => { const [a, c] = t(b.dataset.tpl); $("#pT").value = a; $("#pB").value = c; upd(); });
+  $("#pGo").onclick = async () => {
+    upd(); const n = cnt();
+    if (!pDraft.title.trim() || !pDraft.body.trim()) return toast(t("pEmpty"));
+    if (!n) return toast(t("pNone"));
+    if (!confirm(t("pConfirm", n))) return;
+    const id = new Date().toISOString().replace(/\D/g, "").slice(0, 14) + "-" + Math.random().toString(36).slice(2, 6);
+    try { await setDoc(doc(db, "pushq", id), { title: pDraft.title.trim(), body: pDraft.body.trim(), target: pDraft.target, dev: pDraft.target === "dev" ? pDraft.dev.trim().toUpperCase() : "", status: "pending", at: new Date().toISOString(), by: me, n });
+      toast(t("pQueued")); pDraft = { title: "", body: "", target: "all", dev: "" }; renderPush(); } catch { toast(t("rulesFail")); }
+  };
 }
 
 /* ================= team (owner) ================= */
