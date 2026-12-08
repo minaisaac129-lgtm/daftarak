@@ -355,7 +355,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.6.8";
+const VERSION = "1.6.9";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -1176,9 +1176,12 @@ function pWarehouse(el) {
 /* ================= DEBTS (الآجل) ================= */
 function custBalance(cid) {
   const owed = S.invoices.filter(i => i.cid === cid && i.method === "آجل" && i.status !== "returned").reduce((a, i) => a + (i.total - num(i.paid)), 0);
-  const paid = S.payments.filter(x => x.cid === cid).reduce((a, x) => a + num(x.amount), 0);
-  return r2(owed - paid);
+  const ps = S.payments.filter(x => x.cid === cid);
+  const debt = ps.filter(isDebt).reduce((a, x) => a + num(x.amount), 0);
+  const paid = ps.filter(x => !isDebt(x)).reduce((a, x) => a + num(x.amount), 0);
+  return r2(owed + debt - paid);
 }
+const isDebt = x => x.kind === "debt";
 let debtQuery = "";
 function pDebts(el) {
   if (!has("debts")) {
@@ -1195,17 +1198,34 @@ function pDebts(el) {
   el.innerHTML = `<div class="grid g3" style="margin-bottom:16px">
       ${kpi("إجمالي الفلوس اللي برّه", money(total), "money", "#FEE2E2", "var(--red)")}
       ${kpi("زباين عليهم فلوس", debtors, "users", "#FEF3C7", "var(--orange)")}
-      ${kpi("المتحصّل الشهر ده", money(S.payments.filter(x => new Date(x.date) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)).reduce((a, x) => a + num(x.amount), 0)), "trend", "#DCFCE7", "var(--green)")}</div>
+      ${kpi("المتحصّل الشهر ده", money(S.payments.filter(x => !isDebt(x) && new Date(x.date) >= new Date(new Date().getFullYear(), new Date().getMonth(), 1)).reduce((a, x) => a + num(x.amount), 0)), "trend", "#DCFCE7", "var(--green)")}</div>
     <div class="tools"><div class="search">${I("search")}<input class="inp" id="dq" placeholder="ابحث باسم الزبون أو الموبايل..." value="${esc(debtQuery)}"></div><button class="btn y" id="addC">${I("plus")} زبون جديد</button></div>
     <div class="card" style="padding:0;overflow:hidden">${rows.length ? `<table class="t"><tr><th>الزبون</th><th>الموبايل</th><th>آخر حركة</th><th>عليه</th><th></th></tr>
       ${rows.map(({ c, bal }) => { const last = lastMove(c.id); return `<tr><td><b>${esc(c.name)}</b></td><td style="font-family:monospace">${esc(c.phone || "—")}</td><td>${last ? dshow(last) : "—"}</td>
       <td>${bal > 0 ? `<span class="badge b-out" style="font-size:13px">${fmt(bal)} ${esc(cur())}</span>` : bal < 0 ? `<span class="badge b-ok">له ${fmt(-bal)}</span>` : '<span class="badge b-gray">خالص ✓</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn g sm" data-pay="${c.id}">تحصيل</button> <button class="btn o sm" data-open="${c.id}">كشف حساب</button></td></tr>`; }).join("")}</table>`
+      <td style="white-space:nowrap"><button class="btn g sm" data-pay="${c.id}">تحصيل</button> <button class="btn sm" style="background:#FEE2E2;color:var(--red)" data-adddebt="${c.id}">+ مديونية</button> <button class="btn o sm" data-open="${c.id}">كشف حساب</button></td></tr>`; }).join("")}</table>`
       : `<div class="empty">${I("users")}<div>لسه مفيش زباين آجل — اختار «آجل» في الكاشير وهيتسجل الزبون لوحده</div></div>`}</div>`;
   $("#dq").oninput = e => { debtQuery = e.target.value.trim(); pDebts(el); $("#dq").focus(); $("#dq").setSelectionRange(99, 99); };
   $("#addC").onclick = () => customerModal(null, () => pDebts(el));
   $$("[data-pay]", el).forEach(b => b.onclick = () => paymentModal(b.dataset.pay, () => pDebts(el)));
   $$("[data-open]", el).forEach(b => b.onclick = () => statementModal(b.dataset.open, () => pDebts(el)));
+  $$("[data-adddebt]", el).forEach(b => b.onclick = () => debtModal(b.dataset.adddebt, () => pDebts(el)));
+}
+function debtModal(cid, after) {
+  const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
+  const m = modal({ title: `إضافة مديونية على ${esc(c.name)}`, body: `<div class="banner b">عليه دلوقتي: <b>${fmt(bal)} ${esc(cur())}</b></div>
+    <p style="color:var(--muted);font-size:13px;margin:-4px 0 12px">لرصيد قديم من الكشكول، أو أي فلوس عليه من غير فاتورة.</p>
+    <div class="fields"><div><label class="f">المبلغ اللي عليه</label><input class="inp" id="da" type="number" style="font-size:20px"></div>
+    <div><label class="f">التاريخ</label><input class="inp" id="dd" type="date" value="${dkey(new Date())}"></div>
+    <div class="full"><label class="f">البيان</label><input class="inp" id="dn" placeholder="مثلاً: رصيد قديم من الكشكول"></div></div>`,
+    foot: `<button class="btn p" id="dok">${I("save")} إضافة على حسابه</button>` });
+  $("#da", m).focus();
+  $("#dok", m).onclick = () => {
+    const a = num($("#da", m).value); if (a <= 0) return toast("اكتب المبلغ", "e");
+    const dv = $("#dd", m).value; const d = dv ? new Date(dv + "T12:00:00") : new Date();
+    S.payments.push({ id: uid(), cid, kind: "debt", date: (isNaN(d) ? new Date() : d).toISOString(), amount: r2(a), note: $("#dn", m).value.trim() || "رصيد سابق", user: currentUser.name });
+    save(); m.close(); toast(`اتضاف ✓ — بقى عليه ${fmt(custBalance(cid))}`, "s"); after && after();
+  };
 }
 function lastMove(cid) {
   const d = [...S.invoices.filter(i => i.cid === cid).map(i => i.date), ...S.payments.filter(x => x.cid === cid).map(x => x.date)].sort();
@@ -1214,7 +1234,8 @@ function lastMove(cid) {
 function customerModal(c, after) {
   const isNew = !c; c = c ? { ...c } : { id: uid(), name: "", phone: "", created: new Date().toISOString() };
   const m = modal({ title: isNew ? "زبون جديد" : "تعديل زبون", body: `<div class="fields"><div class="full"><label class="f">الاسم *</label><input class="inp" id="c_n" value="${esc(c.name)}"></div>
-    <div class="full"><label class="f">الموبايل</label><input class="inp" id="c_p" value="${esc(c.phone)}"></div></div>`,
+    <div class="full"><label class="f">الموبايل</label><input class="inp" id="c_p" value="${esc(c.phone)}"></div>
+    ${isNew ? `<div class="full"><label class="f">عليه فلوس قديمة؟ (اختياري)</label><input class="inp" id="c_o" type="number" placeholder="سيبها فاضية لو مفيش"></div>` : ""}</div>`,
     foot: `<button class="btn p" id="c_s">${I("save")} حفظ</button>` });
   $("#c_n", m).focus();
   $("#c_s", m).onclick = () => {
@@ -1223,6 +1244,8 @@ function customerModal(c, after) {
     c.name = n; c.phone = $("#c_p", m).value.trim();
     const i = S.customers.findIndex(x => x.id === c.id); if (i >= 0) S.customers[i] = c; else S.customers.push(c);
     S.invoices.forEach(iv => { if (iv.cid === c.id) iv.customer = c.name; });
+    const ob = isNew ? num(($("#c_o", m) || {}).value) : 0;
+    if (ob > 0) S.payments.push({ id: uid(), cid: c.id, kind: "debt", date: new Date().toISOString(), amount: r2(ob), note: "رصيد سابق", user: currentUser.name });
     save(); m.close(); after && after();
   };
 }
@@ -1243,7 +1266,7 @@ function statementModal(cid, after) {
   const c = S.customers.find(x => x.id === cid);
   const moves = [
     ...S.invoices.filter(i => i.cid === cid && i.method === "آجل").map(i => ({ d: i.date, t: `فاتورة #${i.no}${i.status === "returned" ? " (مرتجع)" : ""}`, debit: i.status === "returned" ? 0 : i.total - num(i.paid), credit: 0 })),
-    ...S.payments.filter(x => x.cid === cid).map(x => ({ d: x.date, t: "تحصيل" + (x.note ? ` — ${x.note}` : ""), debit: 0, credit: num(x.amount), pid: x.id })),
+    ...S.payments.filter(x => x.cid === cid).map(x => isDebt(x) ? ({ d: x.date, t: "مديونية" + (x.note ? ` — ${x.note}` : ""), debit: num(x.amount), credit: 0, pid: x.id, dbt: 1 }) : ({ d: x.date, t: "تحصيل" + (x.note ? ` — ${x.note}` : ""), debit: 0, credit: num(x.amount), pid: x.id })),
   ].sort((a, b) => a.d.localeCompare(b.d));
   let run = 0;
   const bal = custBalance(cid);
@@ -1251,11 +1274,12 @@ function statementModal(cid, after) {
   const m = modal({ title: `كشف حساب: ${esc(c.name)}`, wide: true,
     body: `<div class="banner ${bal > 0 ? "r" : "b"}" style="font-size:16px">الرصيد الحالي: <b>${fmt(bal)} ${esc(cur())}</b></div>
       ${moves.length ? `<table class="t"><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th><th></th></tr>
-      ${moves.map(x => { run += x.debit - x.credit; return `<tr><td>${dshow(x.d)}</td><td>${esc(x.t)}</td><td class="money" style="color:var(--red)">${x.debit ? fmt(x.debit) : ""}</td><td class="money" style="color:var(--green)">${x.credit ? fmt(x.credit) : ""}</td><td class="money"><b>${fmt(run)}</b></td><td>${x.pid ? `<button class="icon-btn" data-delp="${x.pid}">${I("trash")}</button>` : ""}</td></tr>`; }).join("")}</table>` : `<div class="empty">مفيش حركات</div>`}`,
-    foot: `<button class="btn g" data-pp>تحصيل</button>${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
+      ${moves.map(x => { run += x.debit - x.credit; return `<tr><td>${dshow(x.d)}</td><td>${esc(x.t)}</td><td class="money" style="color:var(--red)">${x.debit ? fmt(x.debit) : ""}</td><td class="money" style="color:var(--green)">${x.credit ? fmt(x.credit) : ""}</td><td class="money"><b>${fmt(run)}</b></td><td>${x.pid ? `<button class="icon-btn" data-delp="${x.pid}" data-dbt="${x.dbt || ""}">${I("trash")}</button>` : ""}</td></tr>`; }).join("")}</table>` : `<div class="empty">مفيش حركات</div>`}`,
+    foot: `<button class="btn g" data-pp>تحصيل</button><button class="btn" style="background:#FEE2E2;color:var(--red)" data-ad>+ مديونية</button>${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
   $("[data-pp]", m).onclick = () => { m.close(); paymentModal(cid, after); };
   $("[data-ed]", m).onclick = () => { m.close(); customerModal(c, after); };
-  $$("[data-delp]", m).forEach(b => b.onclick = async () => { if (await ask("تمسح التحصيل ده؟", "امسح")) { S.payments = S.payments.filter(x => x.id !== b.dataset.delp); save(); m.close(); statementModal(cid, after); after && after(); } });
+  $("[data-ad]", m).onclick = () => { m.close(); debtModal(cid, () => { after && after(); statementModal(cid, after); }); };
+  $$("[data-delp]", m).forEach(b => b.onclick = async () => { if (await ask(b.dataset.dbt ? "تمسح المديونية دي؟" : "تمسح التحصيل ده؟", "امسح")) { S.payments = S.payments.filter(x => x.id !== b.dataset.delp); save(); m.close(); statementModal(cid, after); after && after(); } });
 }
 
 
@@ -1364,7 +1388,7 @@ function shiftSummary(sh) {
   const credit = valid.filter(i => i.method === "آجل").reduce((a, i) => a + i.total - num(i.paid), 0);
   const ret = S.invoices.filter(i => i.returnedShiftId === sh.id);
   const retCash = ret.filter(i => i.method === "كاش" || i.method === "آجل").reduce((a, i) => a + (i.method === "آجل" ? num(i.paid) : i.total), 0);
-  const coll = S.payments.filter(x => x.shiftId === sh.id).reduce((a, x) => a + num(x.amount), 0);
+  const coll = S.payments.filter(x => !isDebt(x) && x.shiftId === sh.id).reduce((a, x) => a + num(x.amount), 0);
   const exp = (sh.expenses || []).reduce((a, x) => a + num(x.amount), 0);
   const cashSales = (byM["كاش"] || 0) + (byM["مقدم آجل (كاش)"] || 0);
   const expected = r2(num(sh.openingCash) + cashSales - retCash + coll - exp);
@@ -2239,7 +2263,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.6.8";
+  const EMBEDDED = "1.6.9";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
