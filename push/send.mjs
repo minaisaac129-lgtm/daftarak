@@ -27,9 +27,19 @@ async function loadInstalls() {
   return installs;
 }
 const hasSub = r => typeof r.push === "string" && r.push.startsWith("{");
+// SECURITY: installs.push is written by the (untrusted) client. Only send to the real browser push services, never to an arbitrary URL.
+const PUSH_HOSTS = [/(^|\.)fcm\.googleapis\.com$/, /(^|\.)push\.services\.mozilla\.com$/, /(^|\.)notify\.windows\.com$/, /(^|\.)push\.apple\.com$/];
+function validSub(sub) {
+  try {
+    const u = new URL(sub.endpoint);
+    return u.protocol === "https:" && !u.port && PUSH_HOSTS.some(rx => rx.test(u.hostname)) && sub.keys && typeof sub.keys.p256dh === "string" && typeof sub.keys.auth === "string";
+  } catch { return false; }
+}
 async function send(r, msg) {
   try {
-    await webpush.sendNotification(JSON.parse(r.push), JSON.stringify(msg), { TTL: 86400, urgency: "normal" });
+    const sub = JSON.parse(r.push);
+    if (!validSub(sub)) { console.log("skip invalid push endpoint", r.dev); return false; }
+    await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 86400, urgency: "normal" });
     return true;
   } catch (e) {
     if (e.statusCode === 404 || e.statusCode === 410) await db.collection("installs").doc(r.id).update({ push: "" }).catch(() => {});
