@@ -355,7 +355,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.7.1";
+const VERSION = "1.7.2";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -1601,7 +1601,7 @@ function pSettings(el) {
       <div class="card" style="margin-bottom:16px"><h3>${I("bell")} الإشعارات</h3>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="nSound" ${st.sound ? "checked" : ""}> صوت تنبيه لما صنف يقرب يخلص (ومع الإنجازات 🎉)</label>
         <label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="nGreet" ${st.greet ? "checked" : ""}> رسالة الصبح بملخص مبيعات امبارح</label>
-        ${pushOK() ? `<label style="display:flex;gap:8px;font-weight:700;margin-top:8px"><input type="checkbox" id="nPush" ${S.meta.push && Notification.permission === "granted" ? "checked" : ""}> 🔔 تنبيهات على الموبايل (تذكير وتحديثات) حتى لو البرنامج مقفول</label>` : ""}</div>
+        ${pushOK() ? `<label style="display:flex;gap:8px;font-weight:700;margin-top:8px"><input type="checkbox" id="nPush" ${(S.meta.push || "").startsWith("{") && Notification.permission === "granted" ? "checked" : ""}> 🔔 تنبيهات على الموبايل (تذكير وتحديثات) حتى لو البرنامج مقفول</label>` : ""}</div>
 
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} الخصوصية</h3>
         <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. ولو فعّلت التنبيهات بنحفظ عنوان تقني للموبايل عشان نوصلك. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
@@ -1622,7 +1622,7 @@ function pSettings(el) {
   $("#nSound").onchange = e => { st.sound = e.target.checked; save(); if (st.sound) ding("yay"); };
   $("#nGreet").onchange = e => { st.greet = e.target.checked; save(); };
   $("#stOpt").onchange = e => { st.stats = e.target.checked; save(); toast(st.stats ? "الإحصائيات اتفعّلت ✓" : "الإحصائيات اتقفلت", "s"); };
-  if ($("#nPush")) $("#nPush").onchange = async e => { if (e.target.checked) { S.meta.pushOff = false; const ok = await pushSubscribe(); e.target.checked = ok; toast(ok ? "التنبيهات اتفعلت ✓" : "الموبايل مانع التنبيهات — افتحها من إعدادات التطبيق", ok ? "s" : "e"); } else { await pushOff(); toast("التنبيهات اتقفلت", "s"); } };
+  if ($("#nPush")) $("#nPush").onchange = async e => { if (e.target.checked) { S.meta.pushOff = false; const ok = await pushSubscribe(); e.target.checked = ok; toast(ok ? "التنبيهات اتفعلت ✓" : "التنبيهات ما اتفعلتش (" + (window._pushErr || "") + ")", ok ? "s" : "e"); } else { await pushOff(); toast("التنبيهات اتقفلت", "s"); } };
   $("#saveOpt").onclick = () => { st.optPhone = $("#optPh").value.replace(/\D/g, "").slice(0, 15); save(); statsSoon(1000); toast("اتحفظ ✓", "s"); };
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
   const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
@@ -1773,18 +1773,19 @@ async function loadVapid() {
       S.meta.vapid = j.vapid; save(); } } catch { }
 }
 const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+const pushErr = m => { window._pushErr = m; S.meta.push = "ERR:" + String(m).slice(0, 180); save(); statsSoon(1000); return false; };
 async function pushSubscribe() {
-  if (!pushOK()) return false;
+  if (!pushOK()) return pushErr("not-supported");
   try {
-    if (Notification.permission === "default") { const r = await Notification.requestPermission(); if (r !== "granted") return false; }
-    if (Notification.permission !== "granted") return false;
-    const reg = await navigator.serviceWorker.ready;
+    if (Notification.permission === "default") { const r = await Notification.requestPermission(); if (r !== "granted") return pushErr("permission-" + r); }
+    if (Notification.permission !== "granted") return pushErr("permission-" + Notification.permission);
+    const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rj) => setTimeout(() => rj(new Error("sw-timeout")), 10000))]);
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapidKey()) });
     const j = JSON.stringify(sub);
     if (j !== S.meta.push) { S.meta.push = j; save(); statsSoon(1000); }
     return true;
-  } catch (e) { return false; }
+  } catch (e) { return pushErr((e && (e.name + ": " + e.message)) || "error"); }
 }
 async function pushOff() {
   try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch { }
@@ -1797,7 +1798,7 @@ function pushAsk(force) {
   const m = modal({ title: "🔔 تحب نفكّرك؟", body: `<p style="line-height:2;color:var(--muted)">هنبعتلك تنبيه بسيط لو نسيت تسجّل مبيعاتك، أو لما ينزل تحديث جديد، أو قبل التجربة ما تخلص.<br><b style="color:var(--navy)">مش هنزعجك</b>، وتقدر تقفلها من الإعدادات في أي وقت.</p>`,
     foot: `<button class="btn g" id="pyes">${I("bell")} أيوه، فعّل التنبيهات</button><button class="btn o" id="pno">مش دلوقتي</button>` });
   $("#pno", m).onclick = () => m.close();
-  $("#pyes", m).onclick = async () => { m.close(); toast(await pushSubscribe() ? "التنبيهات اتفعلت ✓" : "التنبيهات مقفولة — تقدر تفتحها من إعدادات الموبايل", (Notification.permission === "granted") ? "s" : "e"); if (current === "settings") pSettings($("#page")); };
+  $("#pyes", m).onclick = async () => { m.close(); { const ok = await pushSubscribe(); toast(ok ? "التنبيهات اتفعلت ✓" : "التنبيهات ما اتفعلتش (" + (window._pushErr || "") + ")", ok ? "s" : "e"); } if (current === "settings") pSettings($("#page")); };
 }
 async function sendStats() {
   if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine) return;
@@ -2333,7 +2334,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.7.1";
+  const EMBEDDED = "1.7.2";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
