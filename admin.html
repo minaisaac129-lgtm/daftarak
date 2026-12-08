@@ -124,11 +124,16 @@ const L = {
   pkOn: "أجهزة مفعّل عليها التنبيهات", pkMob: "أجهزة موبايل", pkRate: "نسبة التفعيل", pkTarget: "هيوصل لـ",
   pCompose: "رسالة جديدة", pTitle: "العنوان", pBody: "نص الرسالة", pTarget: "مين يستلم؟", pDev: "رقم الجهاز (DF-…)",
   tgAll: "كل اللي مفعّلين التنبيهات", tgTrial: "في التجربة (لسه ما اشتروش)", tgExpired: "التجربة خلصت وما اشتروش", tgActive: "العملاء اللي اشتروا", tgIdle: "ما فتحوش من يومين أو أكتر", tgDev: "جهاز واحد بس",
-  pSend: "ابعت الإشعار", pConfirm: "هتبعت الإشعار لـ {0} جهاز. متأكد؟", pQueued: "اتحط في الطابور ✓ هيتبعت خلال ~10 دقايق", pEmpty: "اكتب العنوان والرسالة", pNone: "مفيش أجهزة مفعّل عليها التنبيهات في الفئة دي",
+  pSend: "ابعت الإشعار", pConfirm: "هتبعت الإشعار لـ {0} جهاز. متأكد؟", pQueued: "اتحط في الطابور ✓ هيتبعت خلال ~10 دقايق", pEmpty: "اكتب العنوان والرسالة", pNone: "مفيش أجهزة مفعّل عليها التنبيهات في الفئة دي", pInOnly: "مفيش حد في الفئة دي مفعّل التنبيهات لسه — الرسالة هتظهر جوه البرنامج أول ما يفتحوه. تبعت؟",
   pPreview: "شكلها على الموبايل", pTpl: "قوالب سريعة", pHist: "الرسايل اللي اتبعتت", pWhen: "الوقت", pStat: "الحالة", pPending: "⏳ في الطابور", pSending: "بيتبعت…", pSent: "✓ اتبعت لـ {0}", pFail: "{0} فشل",
   pAuto: "🤖 التذكير التلقائي شغال لوحده: اللي ما فتحش من يومين، وقبل التجربة ما تخلص بيوم، ولما تخلص — مرة واحدة لكل مرحلة، ومش أكتر من تنبيه في اليوم، بين 12 الضهر و9 بالليل.",
   pNote: "التنبيهات بتوصل بس لموبايلات عليها نسخة 1.7.0 أو أحدث ووافق صاحبها على التنبيهات. الكمبيوتر مش بيستقبل تنبيهات.", pSetup: "⚠️ الإرسال محتاج إعداد مرة واحدة على GitHub (FIREBASE_SA و VAPID_PRIVATE). لو الرسالة فضلت في الطابور أكتر من نص ساعة يبقى الإعداد لسه ناقص.",
-  tplUpd: ["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], tplOffer: ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], tplRemind: ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
+  tpls: [["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
+   ["⏳ تجربتك قربت تخلص", "فعّل دفترك دلوقتي واحتفظ بكل أصنافك وفواتيرك"], ["✅ بياناتك لسه محفوظة", "التجربة خلصت بس كل حاجة سجلتها موجودة — فعّل وكمّل من نفس المكان"], ["🙋 محتاج مساعدة؟", "لو وقفت في أي حاجة كلمنا على واتساب ونظبطهالك في دقايق"],
+   ["📒 الآجل والديون", "سجّل فلوسك اللي برّه على الزباين وابعتلهم تذكير على واتساب بدوسة"], ["📦 النواقص", "اعرف الأصناف اللي قربت تخلص قبل ما الزبون يسأل عليها"], ["📊 ربحك الحقيقي", "افتح التقارير وشوف كسبت كام النهارده وإيه أكتر حاجة بتتباع"],
+   ["🏪 عندك فرع تاني؟", "اربط أجهزتك وفروعك ببلاش وشوف كل حاجة في مكان واحد"], ["🎁 رشّح واكسب", "رشّح دفترك لصاحبك وانت وهو تاخدوا خصم 20%"], ["🌙 مساء الخير", "قبل ما تقفل المحل، اقفل الوردية واعرف درجك فيه كام بالظبط"]],
+  pWa: "📲 مش مفعّلين التنبيهات بس سايبين رقم واتساب", pWaP: "الأجهزة دي مش هيوصلها إشعار. ابعتلهم نفس الرسالة على واتساب بدوسة:", pWaNone: "مفيش أجهزة في الفئة دي سايبة رقم من غير تنبيهات", pWaBtn: "ابعت واتساب",
+  pInApp: "📣 أي رسالة بتبعتها بتظهر كمان جوه البرنامج أول ما الزبون يفتحه (كمبيوتر أو موبايل)، حتى لو التنبيهات مقفولة.",
   trackH: "متابعة الأجهزة", trackP: "كل جهاز اشتغل عليه البرنامج واتصل بالإنترنت مرة على الأقل",
   kAll: "إجمالي الأجهزة", kTrial: "في فترة التجربة", kSoon: "تجربتهم قربت تخلص", kExp: "خلصت التجربة من غير شراء", kAct: "اشتروا", kLive: "نشطين آخر 3 أيام",
   byType: "حسب نوع النشاط", bought: "اشتروا", conv: "نسبة الشراء", convNote: "اشترى {0} من {1} جهاز. أجهزة التجربة بتاعتك مش محسوبة.", convTip: "💡 أقرب ناس للشراء: «تجربتهم قربت تخلص» وسايبين رقمهم.",
@@ -164,11 +169,16 @@ const L = {
   pkOn: "Devices with notifications on", pkMob: "Mobile devices", pkRate: "Opt-in rate", pkTarget: "Will reach",
   pCompose: "New message", pTitle: "Title", pBody: "Message", pTarget: "Who receives it?", pDev: "Device ID (DF-…)",
   tgAll: "Everyone with notifications on", tgTrial: "In trial (not purchased yet)", tgExpired: "Trial ended, not purchased", tgActive: "Paying customers", tgIdle: "Not opened in 2+ days", tgDev: "One device only",
-  pSend: "Send notification", pConfirm: "Send this notification to {0} devices?", pQueued: "Queued ✓ It will be sent within ~10 minutes", pEmpty: "Enter a title and message", pNone: "No devices with notifications in this group",
+  pSend: "Send notification", pConfirm: "Send this notification to {0} devices?", pQueued: "Queued ✓ It will be sent within ~10 minutes", pEmpty: "Enter a title and message", pNone: "No devices with notifications in this group", pInOnly: "No one in this group has notifications on yet — the message will appear inside the app when they open it. Send?",
   pPreview: "Phone preview", pTpl: "Quick templates", pHist: "Sent messages", pWhen: "Time", pStat: "Status", pPending: "⏳ Queued", pSending: "Sending…", pSent: "✓ Sent to {0}", pFail: "{0} failed",
   pAuto: "🤖 Automatic reminders run on their own: after 2 days without opening, 1 day before the trial ends, and when it ends — once per stage, at most one a day, between 12 PM and 9 PM Cairo time.",
   pNote: "Notifications only reach phones on version 1.7.0 or later whose owner allowed them. Computers don't receive them.", pSetup: "⚠️ Sending needs a one-time GitHub setup (FIREBASE_SA and VAPID_PRIVATE). If a message stays queued for over 30 minutes, the setup isn't finished.",
-  tplUpd: ["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], tplOffer: ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], tplRemind: ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
+  tpls: [["🎉 تحديث جديد نزل", "افتح دفترك عشان التحديث يتسطب — فيه مميزات جديدة"], ["🔥 عرض لمدة محدودة", "الباقة الكاملة بخصم خاص النهارده بس — كلمنا على واتساب"], ["📒 متنساش دفترك", "سجّل مبيعات النهارده واعرف كسبت كام"],
+   ["⏳ تجربتك قربت تخلص", "فعّل دفترك دلوقتي واحتفظ بكل أصنافك وفواتيرك"], ["✅ بياناتك لسه محفوظة", "التجربة خلصت بس كل حاجة سجلتها موجودة — فعّل وكمّل من نفس المكان"], ["🙋 محتاج مساعدة؟", "لو وقفت في أي حاجة كلمنا على واتساب ونظبطهالك في دقايق"],
+   ["📒 الآجل والديون", "سجّل فلوسك اللي برّه على الزباين وابعتلهم تذكير على واتساب بدوسة"], ["📦 النواقص", "اعرف الأصناف اللي قربت تخلص قبل ما الزبون يسأل عليها"], ["📊 ربحك الحقيقي", "افتح التقارير وشوف كسبت كام النهارده وإيه أكتر حاجة بتتباع"],
+   ["🏪 عندك فرع تاني؟", "اربط أجهزتك وفروعك ببلاش وشوف كل حاجة في مكان واحد"], ["🎁 رشّح واكسب", "رشّح دفترك لصاحبك وانت وهو تاخدوا خصم 20%"], ["🌙 مساء الخير", "قبل ما تقفل المحل، اقفل الوردية واعرف درجك فيه كام بالظبط"]],
+  pWa: "📲 No notifications, but left a WhatsApp number", pWaP: "These devices won't get a push. Send them the same message on WhatsApp:", pWaNone: "No devices in this group with a number and no notifications", pWaBtn: "Send WhatsApp",
+  pInApp: "📣 Every message you send also appears inside the app the next time the customer opens it (PC or phone), even with notifications off.",
   trackH: "Device tracking", trackP: "Every device that ran Daftarak and connected to the internet at least once",
   kAll: "Total devices", kTrial: "On trial", kSoon: "Trial ending soon", kExp: "Trial ended, no purchase", kAct: "Paying customers", kLive: "Active in last 3 days",
   byType: "By business type", bought: "bought", conv: "Conversion rate", convNote: "{0} of {1} devices purchased. Your own test devices are excluded.", convTip: "💡 Hottest leads: \"trial ending soon\" with a phone number.",
@@ -456,29 +466,33 @@ async function renderPush() {
       ${kp(subs.length, "pkOn", "bell", "#DCFCE7", "#166534")}${kp(mob, "pkMob", "mobile", "#E0E7FF", "#3730A3")}${kp((mob ? Math.round(subs.length / mob * 100) : 0) + "%", "pkRate", "chart", "#FEF9C3", "#854D0E")}${kp(cnt(), "pkTarget", "send", "#FCE7F3", "#9D174D", 'id="pCnt"')}</div>
     <div class="g2" style="align-items:start"><div class="card"><h3>${ic("send")} ${t("pCompose")}</h3>
       <div class="mut" style="font-size:12.5px;margin-bottom:6px">${t("pTpl")}</div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${["tplUpd", "tplOffer", "tplRemind"].map(k => `<button class="btn sm" data-tpl="${k}">${esc(t(k)[0])}</button>`).join("")}</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px">${t("tpls").map((x, i) => `<button class="btn sm" data-tpl="${i}">${esc(x[0])}</button>`).join("")}</div>
       <label class="mut" style="font-size:12.5px">${t("pTitle")}</label><input class="inp" id="pT" maxlength="60" style="width:100%;margin:4px 0 10px" value="${esc(pDraft.title)}">
       <label class="mut" style="font-size:12.5px">${t("pBody")}</label><textarea class="inp" id="pB" maxlength="180" rows="3" style="width:100%;margin:4px 0 10px;resize:vertical;font:inherit">${esc(pDraft.body)}</textarea>
       <label class="mut" style="font-size:12.5px">${t("pTarget")}</label><select class="inp" id="pG" style="width:100%;margin:4px 0 10px">${TG.map(g => `<option value="${g}" ${pDraft.target === g ? "selected" : ""}>${t(tgL[g])} (${subs.filter(r => pMatch(r, g, pDraft.dev)).length})</option>`).join("")}</select>
       <input class="inp mono ${pDraft.target === "dev" ? "" : "hide"}" id="pD" placeholder="${t("pDev")}" style="width:100%;margin-bottom:10px;direction:ltr" value="${esc(pDraft.dev)}">
       <button class="btn p" id="pGo">${ic("send")} ${t("pSend")}</button>
-      <div class="note" style="margin-top:14px">${t("pAuto")}</div></div>
+      <div class="note" style="margin-top:14px">${t("pInApp")}<br>${t("pAuto")}</div></div>
     <div class="card"><h3>${ic("mobile")} ${t("pPreview")}</h3>
       <div style="background:linear-gradient(160deg,#1e293b,#0f172a);border-radius:22px;padding:18px 14px 26px"><div style="background:rgba(255,255,255,.95);border-radius:16px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;direction:rtl">
         <svg width="34" height="34" viewBox="0 0 128 128" style="flex:none"><rect width="128" height="128" rx="30" fill="#FACC15"/><path d="M38 26h52a6 6 0 0 1 6 6v68l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6V32a6 6 0 0 1 6-6z" fill="#0F2744"/></svg>
         <div style="flex:1;min-width:0"><div style="font-size:11px;color:#64748B">دفترك · الآن</div><b id="pvT" style="display:block;color:#0F172A;margin:2px 0">${esc(pDraft.title || "…")}</b><div id="pvB" style="color:#334155;font-size:13.5px;line-height:1.5">${esc(pDraft.body || "…")}</div></div></div></div>
-      <div class="note" style="margin-top:12px">${t("pNote")}</div><div class="warn" style="margin-top:10px">${t("pSetup")}</div></div></div>
+      <div class="note" style="margin-top:12px">${t("pNote")}</div></div></div>
+    <div class="card" style="margin-top:16px"><h3>${ic("wa")} ${t("pWa")}</h3><p class="mut" style="margin-top:0">${t("pWaP")}</p><div id="pWaList"></div></div>
     <div class="card" style="margin-top:16px"><h3>${ic("clock")} ${t("pHist")}</h3><div class="tw"><table><thead><tr><th>${t("pWhen")}</th><th>${t("pTitle")}</th><th>${t("pBody")}</th><th>${t("pTarget")}</th><th>${t("pStat")}</th></tr></thead><tbody>
       ${(pushHist || []).map(h => `<tr><td>${esc(String(h.at || "").slice(0, 16).replace("T", " "))}</td><td><b>${esc(h.title)}</b></td><td>${esc(h.body)}</td><td>${t(tgL[h.target] || "tgAll")}${h.dev ? ` <span class="mono">${esc(h.dev)}</span>` : ""}</td><td>${stCell(h)}</td></tr>`).join("") || `<tr><td colspan="5" class="mut" style="text-align:center;padding:24px">${pushHist === null ? t("rulesFail") : t("noneYet")}</td></tr>`}</tbody></table></div></div>`;
-  const upd = () => { pDraft.title = $("#pT").value; pDraft.body = $("#pB").value; pDraft.dev = $("#pD").value; $("#pvT").textContent = pDraft.title || "…"; $("#pvB").textContent = pDraft.body || "…"; $("#pCnt").textContent = cnt(); };
+  const waList = () => { const L2 = rows.filter(r => !hasSub(r) && (r.phone || r.c.phone) && pMatch(r, pDraft.target, pDraft.dev));
+    const msg = (pDraft.title ? pDraft.title + "\n" : "") + (pDraft.body || "");
+    $("#pWaList").innerHTML = L2.length ? `<div class="tw" style="max-height:300px"><table><tbody>${L2.map(r => { const ph = r.phone || r.c.phone; return `<tr><td class="mono">${esc(r.dev)}</td><td>${esc(r.c.name || typeName(r.shopType))}</td><td class="mono">${esc(ph)}</td><td>${ago(r.last)}</td><td><a class="btn sm" style="background:#25D366;color:#fff;text-decoration:none" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(msg)}">${ic("wa")} ${t("pWaBtn")}</a></td></tr>`; }).join("")}</tbody></table></div>` : `<p class="mut">${t("pWaNone")}</p>`; };
+  const upd = () => { pDraft.title = $("#pT").value; pDraft.body = $("#pB").value; pDraft.dev = $("#pD").value; $("#pvT").textContent = pDraft.title || "…"; $("#pvB").textContent = pDraft.body || "…"; $("#pCnt").textContent = cnt(); waList(); };
+  waList();
   ["#pT", "#pB", "#pD"].forEach(s => $(s).oninput = upd);
   $("#pG").onchange = e => { pDraft.target = e.target.value; $("#pD").classList.toggle("hide", pDraft.target !== "dev"); upd(); };
-  $$("[data-tpl]").forEach(b => b.onclick = () => { const [a, c] = t(b.dataset.tpl); $("#pT").value = a; $("#pB").value = c; upd(); });
+  $$("[data-tpl]").forEach(b => b.onclick = () => { const [a, c] = t("tpls")[+b.dataset.tpl]; $("#pT").value = a; $("#pB").value = c; upd(); });
   $("#pGo").onclick = async () => {
     upd(); const n = cnt();
     if (!pDraft.title.trim() || !pDraft.body.trim()) return toast(t("pEmpty"));
-    if (!n) return toast(t("pNone"));
-    if (!confirm(t("pConfirm", n))) return;
+    if (!confirm(n ? t("pConfirm", n) : t("pInOnly"))) return;
     const id = new Date().toISOString().replace(/\D/g, "").slice(0, 14) + "-" + Math.random().toString(36).slice(2, 6);
     try { await setDoc(doc(db, "pushq", id), { title: pDraft.title.trim(), body: pDraft.body.trim(), target: pDraft.target, dev: pDraft.target === "dev" ? pDraft.dev.trim().toUpperCase() : "", status: "pending", at: new Date().toISOString(), by: me, n });
       toast(t("pQueued")); pDraft = { title: "", body: "", target: "all", dev: "" }; renderPush(); } catch { toast(t("rulesFail")); }

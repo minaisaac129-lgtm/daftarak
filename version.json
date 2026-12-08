@@ -1,8 +1,9 @@
 {
- "version": "1.7.0",
+ "version": "1.7.1",
  "notes": [
   "🔔 تنبيهات على الموبايل: نفكّرك تسجّل مبيعاتك وقبل التجربة ما تخلص (تقدر تقفلها من الإعدادات)",
-  "📲 تقدر تسيب رقم واتساب عشان نساعدك بسرعة لو وقفت في حاجة",
+  "📣 رسايل وعروض دفترك بتوصلك جوه البرنامج",
+  "📲 تقدر تسيب رقم واتساب عشان نساعدك بسرعة",
   "📒 إضافة مديونية: حط فلوس قديمة على أي زبون من غير فواتير"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
@@ -24,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.7.0.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.7.1.json"
 }

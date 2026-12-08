@@ -355,7 +355,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.7.0";
+const VERSION = "1.7.1";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -1749,6 +1749,22 @@ function devInfo() {
 /* ---------- push notifications (mobile app only) ---------- */
 const vapidKey = () => S.meta.vapid || "";
 const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:" && vapidKey().length > 40;
+/* ---------- in-app news: dashboard messages shown on next open (PC + phones without push) ---------- */
+const NEWS_URL = "https://minaisaac129-lgtm.github.io/daftarak/news.json";
+async function checkNews() {
+  if (!navigator.onLine || !S.meta.onboarded) return;
+  try {
+    const j = await (await fetch(NEWS_URL + "?t=" + Date.now(), { cache: "no-store" })).json();
+    const seen = new Set(S.meta.newsSeen || []), act = activated(), exp = !act && trialInfo().expired, idle = Date.now() - new Date(S.meta.lastOpenPrev || Date.now()).getTime() > 2 * 864e5;
+    const ok = x => x.target === "dev" ? String(x.dev).toUpperCase() === S.meta.deviceId : x.target === "trial" ? !act && !exp : x.target === "expired" ? exp : x.target === "active" ? act : x.target === "idle" ? idle : true;
+    const fresh = (j.items || []).filter(x => !seen.has(x.id) && ok(x) && new Date(x.at) > new Date(S.meta.firstRun) && Date.now() - new Date(x.at) < 14 * 864e5);
+    S.meta.newsSeen = [...new Set([...seen, ...(j.items || []).map(x => x.id)])].slice(-60); save();
+    if (!fresh.length) return;
+    const x = fresh[0];
+    modal({ title: esc(x.title), body: `<p style="line-height:2;font-size:16px">${esc(x.body)}</p>${fresh.length > 1 ? `<p style="color:var(--muted);font-size:13px">+ ${fresh.length - 1} رسالة تانية</p>` : ""}`,
+      foot: `<a class="btn g" style="text-decoration:none" target="_blank" href="${buyLink("بخصوص رسالتكم: " + x.title)}">${I("wa")} كلمنا على واتساب</a>` });
+  } catch { }
+}
 async function loadVapid() {
   if (!("PushManager" in window) || location.protocol !== "https:" || !navigator.onLine) return;
   try { const j = await (await fetch(PUSH_CFG_URL + "?t=" + Date.now(), { cache: "no-store" })).json();
@@ -2303,6 +2319,7 @@ async function boot() {
   checkUpdate(); setInterval(checkUpdate, 3600e3); addEventListener("focus", () => { if (Date.now() - (window._lastUpChk || 0) > 15 * 60e3) { window._lastUpChk = Date.now(); checkUpdate(); } });
   statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
+  setTimeout(checkNews, 6000); S.meta.lastOpenPrev = S.meta.lastOpen; S.meta.lastOpen = new Date().toISOString();
   loadVapid().then(() => { if (!pushOK()) return; if (Notification.permission === "granted" && !S.meta.pushOff) setTimeout(pushSubscribe, 2000); else if (S.meta.onboarded && S.invoices.length) setTimeout(() => pushAsk(), 20000); });
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
@@ -2316,7 +2333,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.7.0";
+  const EMBEDDED = "1.7.1";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
