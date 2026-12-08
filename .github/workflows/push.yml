@@ -24,11 +24,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: cd push && npm install --no-save --no-audit --no-fund firebase-admin@12 web-push@3
+      - run: cd push && npm install --no-save --no-audit --no-fund @google-cloud/firestore@7 web-push@3
       - run: node push/send.mjs
-      - name: publish public key if new
+      - name: publish public key and news
         run: |
-          if [ -n "$(git status --porcelain push.json)" ]; then
+          if [ -n "$(git status --porcelain push.json news.json)" ]; then
             git config user.name "daftarak-bot"; git config user.email "actions@users.noreply.github.com"
-            git add push.json && git commit -m "push public key" && git push
+            git add push.json news.json 2>/dev/null; git add -A push.json news.json; git commit -m "push: public key / news" && git push
           fi
