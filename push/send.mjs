@@ -35,16 +35,18 @@ function validSub(sub) {
     return u.protocol === "https:" && !u.port && PUSH_HOSTS.some(rx => rx.test(u.hostname)) && sub.keys && typeof sub.keys.p256dh === "string" && typeof sub.keys.auth === "string";
   } catch { return false; }
 }
+// returns "ok" or a reason code, so the dashboard can say WHY a send failed
 async function send(r, msg) {
   try {
     const sub = JSON.parse(r.push);
-    if (!validSub(sub)) { console.log("skip invalid push endpoint", r.dev); return false; }
+    if (!validSub(sub)) { console.log("skip invalid push endpoint", r.dev); return "invalid"; }
     await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 86400, urgency: "normal" });
-    return true;
+    return "ok";
   } catch (e) {
-    if (e.statusCode === 404 || e.statusCode === 410) await db.collection("installs").doc(r.id).update({ push: "" }).catch(() => {});
-    console.log("fail", r.dev, e.statusCode || e.message);
-    return false;
+    const code = e.statusCode || 0;
+    if (code === 404 || code === 410) { await db.collection("installs").doc(r.id).update({ push: "" }).catch(() => {}); console.log("gone", r.dev, code); return "gone"; }
+    console.log("fail", r.dev, code || e.message);
+    return code === 401 || code === 403 ? "auth" : code >= 500 ? "server" : "error";
   }
 }
 const match = (r, target, dev) => {
@@ -60,14 +62,16 @@ const match = (r, target, dev) => {
 };
 
 // ---------- 1) queued messages from the dashboard
-const q = await db.collection("pushq").where("status", "==", "pending").get();
-for (const d of q.docs) {
+const STALE = 20 * 60e3;   // a run that died midway leaves "sending" behind: pick it up again after 20 minutes
+const qPending = (await db.collection("pushq").where("status", "==", "pending").get()).docs;
+const qStale = (await db.collection("pushq").where("status", "==", "sending").get()).docs.filter(d => Date.now() - ms(d.data().startedAt) > STALE);
+for (const d of [...qPending, ...qStale]) {
   const m = d.data();
-  await d.ref.update({ status: "sending" });
-  const list = (await loadInstalls()).filter(r => hasSub(r) && match(r, m.target, m.dev));
+  await d.ref.update({ status: "sending", startedAt: new Date().toISOString() });
+  const audience = (await loadInstalls()).filter(r => match(r, m.target, m.dev)), list = audience.filter(hasSub), reasons = {};
   let ok = 0;
-  for (const r of list) if (await send(r, { title: m.title, body: m.body, tag: "msg-" + d.id })) ok++;
-  await d.ref.update({ status: "sent", sent: ok, failed: list.length - ok, sentAt: new Date().toISOString() });
+  for (const r of list) { const res = await send(r, { title: m.title, body: m.body, tag: "msg-" + d.id }); if (res === "ok") ok++; else reasons[res] = (reasons[res] || 0) + 1; }
+  await d.ref.update({ status: "sent", sent: ok, failed: list.length - ok, noPush: audience.length - list.length, reasons, sentAt: new Date().toISOString() });
   // also publish as in-app news (shown inside the app on next open — PC and phones without push)
   let news = []; try { news = JSON.parse(fs.readFileSync("news.json", "utf8")).items || []; } catch {}
   news = [{ id: d.id, title: m.title, body: m.body, target: m.target || "all", dev: m.dev || "", at: m.at || new Date().toISOString() }, ...news.filter(x => x.id !== d.id)].slice(0, 15);
@@ -98,7 +102,7 @@ if (process.env.FORCE_AUTO === "1" || (cairoHour >= 12 && cairoHour <= 20 && min
     else if (trialEnd - now < DAY) st = "ending";
     else if (now - ms(r.lastSeen) > 2 * DAY) st = "idle";
     if (!st || lg.stages?.[st]) continue;
-    if (await send(r, { ...MSG[st], tag: "auto-" + st })) {
+    if ((await send(r, { ...MSG[st], tag: "auto-" + st })) === "ok") {
       n++;
       await db.collection("pushlog").doc(r.id).set({ dev: r.dev || "", last: new Date().toISOString(), stages: { ...(lg.stages || {}), [st]: new Date().toISOString() } }, { merge: true });
     }
