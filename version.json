@@ -1,5 +1,5 @@
 {
- "version": "1.7.2",
+ "version": "1.7.3",
  "notes": [
   "🔔 تنبيهات على الموبايل: نفكّرك تسجّل مبيعاتك وقبل التجربة ما تخلص (تقدر تقفلها من الإعدادات)",
   "📣 رسايل وعروض دفترك بتوصلك جوه البرنامج",
@@ -25,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.7.2.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.7.3.json"
 }

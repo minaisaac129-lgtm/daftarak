@@ -355,7 +355,7 @@ body.th-light .cats button.on{background:#1D4ED8;border-color:#1D4ED8}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.7.2";
+const VERSION = "1.7.3";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -615,6 +615,17 @@ function upsell(id) {
 const lockTag = id => has(id) ? "" : ` <span class="badge b-low" style="font-size:11px">🔒 إضافة</span>`;
 
 /* ================= HOME ================= */
+function pushCard() {
+  if (!pushCapable() || pushOn() || S.meta.pushOff || S.meta.pushCardNo || nPerm() === "denied" || isCashier()) return "";
+  return `<div class="card" id="pushCard" style="margin-bottom:16px;background:#EFF6FF;border:1.5px solid #93C5FD;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+    <div style="flex:1;min-width:220px"><b style="color:#1E40AF">🔔 فعّل التنبيهات</b><div style="color:var(--muted);font-size:13px;margin-top:3px">نفكّرك تسجّل مبيعاتك ونقولك لما ينزل تحديث أو عرض.</div></div>
+    <button class="btn p" id="pcYes">${I("bell")} فعّل</button><button class="icon-btn" id="pcX" title="مش دلوقتي">${I("x")}</button></div>`;
+}
+function bindPushCard() {
+  if (!$("#pushCard")) return;
+  $("#pcYes").onclick = async () => { const ok = await pushSubscribe(); toast(ok ? "التنبيهات اتفعلت ✓" : "التنبيهات ما اتفعلتش (" + (window._pushErr || "") + ")", ok ? "s" : "e"); if (ok) $("#pushCard").remove(); };
+  $("#pcX").onclick = () => { S.meta.pushCardNo = new Date().toISOString(); save(); $("#pushCard").remove(); };
+}
 function waCard() {
   if (S.settings.optPhone || S.meta.waNo || isCashier()) return "";
   return `<div class="card" id="waCard" style="margin-bottom:16px;background:#F0FDF4;border:1.5px solid #86EFAC;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
@@ -636,7 +647,7 @@ function pHome(el) {
   const dn = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
   const recent = [...S.invoices].reverse().slice(0, 6);
   el.innerHTML = `
-    ${backupBanner()}${waCard()}
+    ${backupBanner()}${pushCard()}${waCard()}
     <div class="row" style="margin-bottom:18px"><div><div style="font-size:24px;font-weight:800;color:var(--navy)">أهلاً بيك${S.settings.storeName ? " في " + esc(S.settings.storeName) : ""} 👋</div>
     <div style="color:var(--muted);font-weight:700">ده ملخص شغلك النهارده</div></div><div style="flex:1"></div>
     <button class="btn y lg" data-go="pos">${I("pos")} بيع جديد</button></div>
@@ -659,7 +670,7 @@ function pHome(el) {
       : `<div class="empty">${I("receipt")}<div>لسه مفيش فواتير — ابدأ أول بيعة من الكاشير</div></div>`}
     </div>`;
   $$("[data-go]", el).forEach(b => b.onclick = () => go(b.dataset.go));
-  bindBanner(el); bindWaCard();
+  bindBanner(el); bindWaCard(); bindPushCard();
 }
 const kpi = (l, v, ic, bg, c) => `<div class="card kpi"><div class="l">${l}</div><div class="v money">${v}</div><div class="ic" style="background:${bg};color:${c}">${I(ic)}</div></div>`;
 
@@ -1601,7 +1612,7 @@ function pSettings(el) {
       <div class="card" style="margin-bottom:16px"><h3>${I("bell")} الإشعارات</h3>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="nSound" ${st.sound ? "checked" : ""}> صوت تنبيه لما صنف يقرب يخلص (ومع الإنجازات 🎉)</label>
         <label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="nGreet" ${st.greet ? "checked" : ""}> رسالة الصبح بملخص مبيعات امبارح</label>
-        ${pushOK() ? `<label style="display:flex;gap:8px;font-weight:700;margin-top:8px"><input type="checkbox" id="nPush" ${(S.meta.push || "").startsWith("{") && Notification.permission === "granted" ? "checked" : ""}> 🔔 تنبيهات على الموبايل (تذكير وتحديثات) حتى لو البرنامج مقفول</label>` : ""}</div>
+        ${pushCapable() ? `<label style="display:flex;gap:8px;font-weight:700;margin-top:8px"><input type="checkbox" id="nPush" ${pushOn() && nPerm() !== "denied" ? "checked" : ""}> 🔔 تنبيهات على الموبايل (تذكير وتحديثات) حتى لو البرنامج مقفول</label>` : ""}</div>
 
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} الخصوصية</h3>
         <p style="color:var(--muted);line-height:1.8;margin-bottom:10px;font-size:13px">بياناتك ومبيعاتك محفوظة على جهازك بس. البرنامج بيبعت إحصائيات مجهولة بس (نوع النشاط، عدد الفواتير، النسخة) — من غير أي أسماء أو أصناف أو مبالغ. ولو فعّلت التنبيهات بنحفظ عنوان تقني للموبايل عشان نوصلك. <a href="${TERMS_URL}" target="_blank">اقرا سياسة الخصوصية</a></p>
@@ -1748,7 +1759,11 @@ function devInfo() {
 }
 /* ---------- push notifications (mobile app only) ---------- */
 const vapidKey = () => S.meta.vapid || "";
-const pushOK = () => "serviceWorker" in navigator && "PushManager" in window && "Notification" in window && location.protocol === "https:" && vapidKey().length > 40;
+const pushCapable = () => "serviceWorker" in navigator && "PushManager" in window && location.protocol === "https:";
+const pushOK = () => pushCapable() && vapidKey().length > 40;
+const nPerm = () => window.Notification ? Notification.permission : "na";
+const pushOn = () => (S.meta.push || "").startsWith("{");
+const pushDiag = () => `DIAG:sw=${+("serviceWorker" in navigator)},pm=${+("PushManager" in window)},nt=${+!!window.Notification},https=${+(location.protocol === "https:")},vk=${vapidKey().length},perm=${nPerm()},ctl=${+!!(navigator.serviceWorker && navigator.serviceWorker.controller)}`;
 /* ---------- in-app news: dashboard messages shown on next open (PC + phones without push) ---------- */
 const NEWS_URL = "https://minaisaac129-lgtm.github.io/daftarak/news.json";
 async function checkNews() {
@@ -1775,10 +1790,12 @@ async function loadVapid() {
 const b64u = s => { const p = "=".repeat((4 - s.length % 4) % 4), r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, c => c.charCodeAt(0)); };
 const pushErr = m => { window._pushErr = m; S.meta.push = "ERR:" + String(m).slice(0, 180); save(); statsSoon(1000); return false; };
 async function pushSubscribe() {
-  if (!pushOK()) return pushErr("not-supported");
+  if (!pushCapable()) return pushErr("not-supported " + pushDiag());
+  if (!pushOK()) await loadVapid();
+  if (!pushOK()) return pushErr("no-key " + pushDiag());
   try {
-    if (Notification.permission === "default") { const r = await Notification.requestPermission(); if (r !== "granted") return pushErr("permission-" + r); }
-    if (Notification.permission !== "granted") return pushErr("permission-" + Notification.permission);
+    if (nPerm() === "default") { const r = await Notification.requestPermission(); if (r !== "granted") return pushErr("permission-" + r); }
+    if (nPerm() === "denied") return pushErr("permission-denied");
     const reg = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rj) => setTimeout(() => rj(new Error("sw-timeout")), 10000))]);
     let sub = await reg.pushManager.getSubscription();
     if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64u(vapidKey()) });
@@ -1792,8 +1809,8 @@ async function pushOff() {
   S.meta.push = ""; S.meta.pushOff = true; save(); statsSoon(1000);
 }
 function pushAsk(force) {
-  if (!pushOK() || S.meta.pushOff || Notification.permission !== "default") return;
-  if (!force && (S.meta.pushAsked || !S.invoices.length)) return;
+  if (!pushCapable() || S.meta.pushOff || pushOn() || nPerm() === "denied") return;
+  if (!force && ((S.meta.pushAsked && Date.now() - new Date(S.meta.pushAsked) < 2 * 864e5) || !S.invoices.length)) return;
   S.meta.pushAsked = new Date().toISOString(); save();
   const m = modal({ title: "🔔 تحب نفكّرك؟", body: `<p style="line-height:2;color:var(--muted)">هنبعتلك تنبيه بسيط لو نسيت تسجّل مبيعاتك، أو لما ينزل تحديث جديد، أو قبل التجربة ما تخلص.<br><b style="color:var(--navy)">مش هنزعجك</b>، وتقدر تقفلها من الإعدادات في أي وقت.</p>`,
     foot: `<button class="btn g" id="pyes">${I("bell")} أيوه، فعّل التنبيهات</button><button class="btn o" id="pno">مش دلوقتي</button>` });
@@ -1812,7 +1829,7 @@ async function sendStats() {
     window._fbt = t; f.open = { booleanValue: true };
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
-    if (pushOK()) f.push = { stringValue: S.meta.push || "" };
+    if (pushCapable() || devInfo().plat === "mobile") f.push = { stringValue: pushOn() ? S.meta.push : (S.meta.push && S.meta.push.startsWith("ERR") ? S.meta.push : pushDiag()).slice(0, 400) };
     await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/installs/${t.uid}`,
       { keepalive: true, method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
   } catch (e) { /* بدون إنترنت أو مشكلة مؤقتة — نحاول بعدين */ }
@@ -2321,7 +2338,7 @@ async function boot() {
   statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
   setTimeout(checkNews, 6000); S.meta.lastOpenPrev = S.meta.lastOpen; S.meta.lastOpen = new Date().toISOString();
-  loadVapid().then(() => { if (!pushOK()) return; if (Notification.permission === "granted" && !S.meta.pushOff) setTimeout(pushSubscribe, 2000); else if (S.meta.onboarded && S.invoices.length) setTimeout(() => pushAsk(), 20000); });
+  loadVapid().then(() => { if (!pushCapable() || S.meta.pushOff) return; if (nPerm() === "granted") setTimeout(pushSubscribe, 2000); else if (S.meta.onboarded && S.invoices.length) setTimeout(() => pushAsk(), 20000); });
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
     if (e.key === "F9" && current === "pos") { e.preventDefault(); checkout(true); }
@@ -2334,7 +2351,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.7.2";
+  const EMBEDDED = "1.7.3";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
