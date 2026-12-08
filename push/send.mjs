@@ -1,16 +1,23 @@
 // Daftarak push sender — runs on GitHub Actions every ~10 minutes.
 // 1) sends messages queued from the admin dashboard (collection "pushq")
 // 2) once an hour (12:00–20:59 Cairo) sends automatic trial reminders, max one per device per day.
-// Secrets: FIREBASE_SA (service-account JSON), VAPID_PRIVATE.
+// No secrets: Google access comes from GitHub OIDC (Workload Identity Federation).
 import admin from "firebase-admin";
 import webpush from "web-push";
 
-const VAPID_PUBLIC = "BO3Mi0G5Nj6-jkTHzXACpaGaUbNhT6pJiy5YNk9mas_It10A6oMn3mL11ooTj9GS_4ozupYT_Nao1xOYUR-wUOE";
+import fs from "node:fs";
 const TRIAL_DAYS = 5, DAY = 864e5;
-if (!process.env.FIREBASE_SA || !process.env.VAPID_PRIVATE) { console.log("push not configured yet — add FIREBASE_SA and VAPID_PRIVATE secrets"); process.exit(0); }
-admin.initializeApp({ credential: admin.credential.cert(JSON.parse(process.env.FIREBASE_SA)) });
+// Auth: keyless — GitHub OIDC → Google Workload Identity Federation (no stored secrets).
+admin.initializeApp({ projectId: "daftarak-b8a67" });
 const db = admin.firestore();
-webpush.setVapidDetails("mailto:mina.isaac129@gmail.com", VAPID_PUBLIC, process.env.VAPID_PRIVATE);
+// VAPID keys live only in Firestore (secrets/vapid — no client access). Generated on first run.
+const vref = db.collection("secrets").doc("vapid");
+let vk = (await vref.get()).data();
+if (!vk || !vk.privateKey) { vk = webpush.generateVAPIDKeys(); await vref.set(vk); console.log("generated new VAPID keys"); }
+webpush.setVapidDetails("mailto:mina.isaac129@gmail.com", vk.publicKey, vk.privateKey);
+// publish the PUBLIC key for the app (committed by the workflow if it changed)
+const pub = JSON.stringify({ vapid: vk.publicKey }) + "\n";
+if (!fs.existsSync("push.json") || fs.readFileSync("push.json", "utf8") !== pub) fs.writeFileSync("push.json", pub);
 
 const ms = v => (v && v.toMillis ? v.toMillis() : v ? new Date(v).getTime() : 0);
 let installs = null;
