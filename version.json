@@ -1,11 +1,9 @@
 {
- "version": "1.9.1",
+ "version": "1.9.2",
  "notes": [
-  "✅ التفعيل بقى أسهل: لو دفعت، فريق دفترك يقدر يفعّلك من عندهم وهيشتغل لوحده أول ما تفتح البرنامج",
-  "🎁 إصلاح كود الترشيح لبعض الأجهزة",
-  "💳 دفع مقسّم: فاتورة واحدة بكذا طريقة دفع، والباقي آجل على العميل",
-  "📥 فواتير شراء وأوامر شراء واستلام جزئي ومرتجع مشتريات، وبيانات كاملة للمورد",
-  "📊 أرقام مالية واضحة: صافي المبيعات وتكلفة البضاعة ومجمل وصافي الربح والكاش المحصّل"
+  "📱 محلات الموبايلات: شراء الأجهزة المستعملة بإيصال وباركود",
+  "🧾 كشف حساب العميل يتطبع ويتبعت صورة على واتساب",
+  "✅ التفعيل عن بُعد من فريق دفترك"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -26,5 +24,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.1.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.2.json"
 }
