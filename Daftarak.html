@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.1";
+const VERSION = "1.9.2";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -468,6 +468,7 @@ const ADDONS = [
   { id: "labels", bit: 4, name: "طباعة ملصقات الباركود", price: 100, ic: "barcode", desc: "اطبع باركود باسم الصنف وسعره وألزقه على البضاعة اللي مالهاش باركود." },
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
   { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
+  { id: "phones", bit: 8, name: "محلات الموبايلات (شراء وبيع المستعمل)", price: 300, ic: "phone", only: "mobile", desc: "اشتري موبايل مستعمل من زبون وسجّل بياناته (الرقم القومي) وبيانات الجهاز (السريال، المساحة، الرامات، البطارية)، اطبع إيصال شراء وباركود تلزقه على الجهاز وتبيعه بيه." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
@@ -533,6 +534,7 @@ const P = {
   scale: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/>',
   play: '<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor"/>',
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12h11.6L22 7H6"/>',
 };
 const I = (n, cls = "") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n] || ""}</svg>`;
@@ -642,7 +644,7 @@ const activated = () => (licMask() & 1) === 1;
 const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
 const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
 const fullBundle = () => isFullMask(licMask());
-const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return isFullMask(m) || (m >> a.bit & 1) === 1; };
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1;   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -730,10 +732,10 @@ const thumbHTML = (p, cls = "thumb") => safeImg(p.image) ? `<img class="${cls}" 
 
 /* ---------- navigation ---------- */
 const PAGES = [
-  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
+  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["phones", "الموبايلات المستعملة", "phone"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
   ["invoices", "الفواتير", "receipt"], ["warehouse", "المخزن", "folder"], ["debts", "الآجل والديون", "users"], ["expenses", "المصروفات", "money"], ["reports", "التقارير", "chart"], ["settings", "الإعدادات", "gear"], ["help", "المساعدة", "help"],
 ];
-const CASHIER_HIDDEN = ["purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
+const CASHIER_HIDDEN = ["phones", "purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
 let current = "home";
 function navBadges() {
   const m = { products: lowList().length, debts: has("debts") ? S.customers.filter(c => custBalance(c.id) > 0).length : 0, suppliers: adv() ? (S.suppliers || []).filter(c => supBalance(c.id) > 0).length : 0 };
@@ -746,10 +748,10 @@ function cmdK() {
   ov.innerHTML = `<div class="cmdk"><div class="cmd-in">🔍<input id="cmdq" placeholder="ابحث عن صنف أو عميل أو صفحة…" autocomplete="off"><kbd>Esc</kbd></div><div class="cmd-list" id="cmdl"></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove(); ov.close = close; let items = [], sel = 0;   // ov.close: نفس عُرف النوافذ التانية (زرار Esc العام بينادي o.close())
-  const E = [["home", "🏠"], ["pos", "🛒"], ["products", "📦"], ["purchases", "📥"], ["suppliers", "🏭"], ["invoices", "🧾"], ["warehouse", "🏬"], ["debts", "👥"], ["expenses", "💸"], ["reports", "📊"], ["settings", "⚙️"], ["help", "❓"]];
+  const E = [["home", "🏠"], ["pos", "🛒"], ["products", "📦"], ["phones", "📱"], ["purchases", "📥"], ["suppliers", "🏭"], ["invoices", "🧾"], ["warehouse", "🏬"], ["debts", "👥"], ["expenses", "💸"], ["reports", "📊"], ["settings", "⚙️"], ["help", "❓"]];
   const build = q => {
     q = q.trim(); const has2 = (t, x) => String(t || "").toLowerCase().includes(x.toLowerCase()), out = [];
-    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
+    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (p[0] !== "phones" || isMobileShop()) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
     const acts = [{ t: "بيع جديد", ic: "🛒", run: () => go("pos") }, { t: "تقفيل الوردية", ic: "🔒", run: closeShiftModal }, ...(isCashier() ? [] : [{ t: "إضافة صنف جديد", ic: "➕", run: () => { go("products"); productModal(null); } }])].filter(a => !q || has2(a.t, q)).map(a => ({ g: "إجراءات", s: "", ...a }));
     out.push(...acts, ...pages);
     if (q) {
@@ -778,12 +780,13 @@ document.addEventListener("keydown", e => {
 function go(p) {
   $(".app")?.classList.remove("menu-on");
   if (isCashier() && CASHIER_HIDDEN.includes(p)) p = "pos";
+  if (p === "phones" && !isMobileShop()) p = "home";
   current = p;
-  $$(".nav button").forEach(b => b.classList.toggle("hide", isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)));
+  $$(".nav button").forEach(b => b.classList.toggle("hide", (isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)) || (b.dataset.p === "phones" && !isMobileShop())));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   navBadges();
   $("#title").textContent = PAGES.find(x => x[0] === p)[1];
-  const fn = { home: pHome, pos: pPos, products: pProducts, purchases: pPurchases, suppliers: pSuppliers, invoices: pInvoices, warehouse: pWarehouse, debts: pDebts, expenses: pExpenses, reports: pReports, settings: pSettings, help: pHelp }[p];
+  const fn = { home: pHome, pos: pPos, products: pProducts, phones: pPhones, purchases: pPurchases, suppliers: pSuppliers, invoices: pInvoices, warehouse: pWarehouse, debts: pDebts, expenses: pExpenses, reports: pReports, settings: pSettings, help: pHelp }[p];
   $("#page").innerHTML = ""; $("#page").style.padding = p === "pos" ? "16px" : "";
   fn($("#page"));
   topChips(); drawMCart();
@@ -1011,6 +1014,7 @@ function addToCart(p, qty, big) {
   if (qty === undefined && WEIGHT_UNITS.includes((p.unit || "").trim())) return weightModal(p);
   if (qty !== undefined) { cart.push({ pid: p.id, name: p.name, qty: Math.round(qty * 1e6) / 1e6, price: num(p.sell), cost: costOf(p), unit: p.unit }); warn(); return drawCart(); }
   const x = cart.find(c => c.pid === p.id && perOf(c) === 1);
+  if (p.ph) { if (x) return toast("الجهاز ده في الفاتورة بالفعل (كل جهاز له باركود لوحده)", "e"); cart.push({ pid: p.id, name: `${p.ph.model}${p.ph.storage ? " " + p.ph.storage : ""} | IMEI ${p.ph.imei1}`, qty: 1, price: num(p.sell), cost: costOf(p), unit: p.unit }); warn(); return drawCart(); }
   if (x) x.qty++; else cart.push({ pid: p.id, name: hasU2(p) ? `${p.name} (${p.unit || "قطعة"})` : p.name, qty: 1, price: num(p.sell), cost: costOf(p), unit: p.unit });
   warn(); drawCart();
 }
@@ -1938,14 +1942,238 @@ function statementModal(cid, after) {
     body: `<div class="banner ${bal > 0 ? "r" : "b"}" style="font-size:16px">الرصيد الحالي: <b>${fmt(bal)} ${esc(cur())}</b></div>
       ${moves.length ? `<table class="t"><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th><th></th></tr>
       ${moves.map(x => { run += x.debit - x.credit; return `<tr><td>${dshow(x.d)}</td><td>${esc(x.t)}</td><td class="money" style="color:var(--red)">${x.debit ? fmt(x.debit) : ""}</td><td class="money" style="color:var(--green)">${x.credit ? fmt(x.credit) : ""}</td><td class="money"><b>${fmt(run)}</b></td><td>${x.pid ? `<button class="icon-btn" data-delp="${x.pid}" data-dbt="${x.dbt || ""}">${I("trash")}</button>` : ""}</td></tr>`; }).join("")}</table>` : `<div class="empty">مفيش حركات</div>`}`,
-    foot: `<button class="btn g" data-pp>تحصيل</button><button class="btn" style="background:#FEE2E2;color:var(--red)" data-ad>+ مديونية</button>${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
+    foot: `<button class="btn g" data-pp>تحصيل</button><button class="btn" style="background:#FEE2E2;color:var(--red)" data-ad>+ مديونية</button><button class="btn o" data-prs>${I("print")} طباعة الكشف</button><button class="btn o" data-was>${I("wa")} ابعت الكشف صورة</button>${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
   $("[data-pp]", m).onclick = () => { m.close(); paymentModal(cid, after); };
+  $("[data-prs]", m).onclick = () => printStatement(cid);
+  $("[data-was]", m).onclick = async () => { const b = $("[data-was]", m); b.disabled = true; try { await shareStatement(cid); } finally { b.disabled = false; } };
   $("[data-ed]", m).onclick = () => { m.close(); customerModal(c, after); };
   $("[data-ad]", m).onclick = () => { m.close(); debtModal(cid, () => { after && after(); statementModal(cid, after); }); };
   $$("[data-delp]", m).forEach(b => b.onclick = async () => { if (await ask(b.dataset.dbt ? "تمسح المديونية دي؟" : "تمسح التحصيل ده؟", "امسح")) { const px = S.payments.find(x => x.id === b.dataset.delp); if (px) audit(isDebt(px) ? "حذف مديونية يدوية" : "حذف تحصيل", `${(S.customers.find(c => c.id === px.cid) || {}).name || ""} — ${fmt(px.amount)}`); S.payments = S.payments.filter(x => x.id !== b.dataset.delp); save(); m.close(); statementModal(cid, after); after && after(); } });
 }
 
 
+
+
+/* ================= محلات الموبايلات: شراء الأجهزة المستعملة ================= */
+const isMobileShop = () => S.settings.shopType === "mobile";
+const addonVisible = a => !a.only || S.settings.shopType === a.only;
+const PH_STORAGE = ["16GB", "32GB", "64GB", "128GB", "256GB", "512GB", "1TB"], PH_RAM = ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"];
+const PH_COND = ["ممتاز (زي الجديد)", "كويس جدًا", "كويس", "فيه خدوش", "فيه عيوب"];
+const phName = d => [d.model, d.storage, d.color].filter(Boolean).join(" — ");
+const phLoc = p => num(p.stock) > 0 ? "shop" : num(p.wh) > 0 ? "wh" : "sold";
+const phSale = p => S.invoices.find(i => i.status !== "returned" && (i.items || []).some(x => x.pid === p.id));
+let phQuery = "", phFilter = "in";
+function pPhones(el) {
+  if (!isMobileShop()) return go("home");
+  if (!has("phones")) {
+    el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px">
+      <div style="width:72px;height:72px;border-radius:20px;background:#E0F2FE;color:#0369A1;display:grid;place-items:center;margin:0 auto 14px">${I("phone")}</div>
+      <h2 style="color:var(--navy);margin-bottom:8px">📱 شراء وبيع الموبايلات المستعملة</h2>
+      <p style="color:var(--muted);line-height:2;margin-bottom:16px">اشتري جهاز من زبون وسجّل بياناته وبيانات الجهاز كاملة (السريال، المساحة، الرامات، البطارية)، اطبعله إيصال شراء، واطبع باركود تلزقه على الجهاز وتبيعه بيه من الكاشير.</p>
+      <button class="btn y lg" id="buyPh">افتح الإضافة دي — ${ADDONS.find(a => a.id === "phones").price} ج.م</button></div>`;
+    $("#buyPh").onclick = () => upsell("phones"); return;
+  }
+  const all = S.products.filter(p => p.ph), q = phQuery.toLowerCase();
+  const inStock = all.filter(p => phLoc(p) !== "sold"), m0 = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+  const soldMonth = all.filter(p => { const s = phSale(p); return s && new Date(s.date) >= m0; }).length;
+  const list = all.filter(p => (phFilter === "all" || (phFilter === "in" ? phLoc(p) !== "sold" : phLoc(p) === "sold")) &&
+    (!q || [p.name, p.barcode, p.ph.imei1, p.ph.imei2, p.ph.seller?.name, p.ph.seller?.phone].some(v => String(v || "").toLowerCase().includes(q)))).reverse();
+  const locB = p => { const l = phLoc(p); return l === "shop" ? '<span class="badge b-ok">في المحل</span>' : l === "wh" ? '<span class="badge b-gray">في المخزن</span>' : '<span class="badge b-out">اتباع</span>'; };
+  el.innerHTML = `<div class="grid g4" style="margin-bottom:16px">
+      ${kpi("أجهزة موجودة", inStock.length, "phone", "#E0F2FE", "#0369A1")}
+      ${kpi("في المحل / المخزن", `${inStock.filter(p => phLoc(p) === "shop").length} / ${inStock.filter(p => phLoc(p) === "wh").length}`, "box", "#F1F5F9", "var(--navy)")}
+      ${kpi("اتباع الشهر ده", soldMonth, "trend", "#DCFCE7", "var(--green)")}
+      ${kpi("رأس مال الأجهزة", money(inStock.reduce((a, p) => a + num(p.buy), 0)), "money", "#FEF3C7", "var(--orange)")}</div>
+    <div class="tools"><div class="search">${I("search")}<input class="inp" id="phq" placeholder="ابحث بالموديل أو السريال (IMEI) أو اسم البائع..." value="${esc(phQuery)}"></div>
+      <select class="inp" id="phf" style="width:auto"><option value="in">الموجود</option><option value="sold">اللي اتباع</option><option value="all">الكل</option></select>
+      <button class="btn y" id="phBuy">${I("plus")} شراء جهاز من زبون</button></div>
+    <div class="card" style="padding:0;overflow:auto">${list.length ? `<table class="t"><tr><th>الجهاز</th><th>السريال (IMEI)</th><th>البطارية</th><th>البائع</th><th>اشتريناه بـ</th><th>هيتباع بـ</th><th>المكان</th><th></th></tr>
+      ${list.map(p => `<tr><td><b>${esc(p.ph.model)}</b><div style="font-size:12px;color:var(--muted)">${esc([p.ph.storage, p.ph.ram && "رام " + p.ph.ram, p.ph.color].filter(Boolean).join(" • "))}</div></td>
+        <td style="font-family:monospace;font-size:12px">${esc(p.ph.imei1)}${p.ph.imei2 ? `<br>${esc(p.ph.imei2)}` : ""}</td><td>${p.ph.battery ? esc(p.ph.battery) + "%" : "—"}</td>
+        <td>${esc(p.ph.seller?.name || "")}<div style="font-size:12px;color:var(--muted)">${dshow(p.ph.at)}</div></td><td class="money">${fmt(p.buy)}</td><td class="money"><b>${fmt(p.sell)}</b></td><td>${locB(p)}</td>
+        <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button><button class="icon-btn" data-phe="${p.id}" title="تعديل السعر">${I("edit")}</button></td></tr>`).join("")}</table>`
+      : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>`;
+  $("#phf").value = phFilter;
+  $("#phq").oninput = e => { phQuery = e.target.value.trim(); pPhones(el); $("#phq").focus(); $("#phq").setSelectionRange(99, 99); };
+  $("#phf").onchange = e => { phFilter = e.target.value; pPhones(el); };
+  $("#phBuy").onclick = () => buyPhoneModal(() => pPhones(el));
+  $$("[data-phr]", el).forEach(b => b.onclick = () => printPhoneReceipt(prodById(b.dataset.phr)));
+  $$("[data-phl]", el).forEach(b => b.onclick = () => phoneLabelModal(prodById(b.dataset.phl)));
+  $$("[data-phe]", el).forEach(b => b.onclick = () => productModal(prodById(b.dataset.phe), "", () => pPhones(el)));
+}
+function buyPhoneModal(after) {
+  const opts = (a, ph) => `<option value="">${ph}</option>` + a.map(x => `<option>${x}</option>`).join("");
+  const sellers = S.customers.filter(c => c.phone);
+  const m = modal({ title: "📥 شراء جهاز مستعمل من زبون", wide: true, body: `
+    <div style="font-weight:800;color:var(--navy);margin-bottom:8px">👤 بيانات البائع</div>
+    <div class="fields"><div class="full"><label class="f">زبون موجود قبل كده؟ (اكتب الاسم أو الموبايل)</label><input class="inp" id="ph_find" list="ph_sl" placeholder="سيبها فاضية لو بائع جديد"><datalist id="ph_sl">${sellers.map(c => `<option value="${esc(c.name)} — ${esc(c.phone)}">`).join("")}</datalist></div>
+      <div><label class="f">اسم البائع *</label><input class="inp" id="ph_sn"></div><div><label class="f">موبايل البائع *</label><input class="inp" id="ph_sp" inputmode="tel"></div>
+      <div class="full"><label class="f">الرقم القومي (14 رقم) *</label><input class="inp" id="ph_nid" inputmode="numeric" maxlength="14" style="font-family:monospace;letter-spacing:1px"></div></div>
+    <div style="font-weight:800;color:var(--navy);margin:16px 0 8px">📱 بيانات الجهاز</div>
+    <div class="fields"><div class="full"><label class="f">النوع والموديل *</label><input class="inp" id="ph_md" placeholder="مثلاً: iPhone 13 Pro أو Samsung A54"></div>
+      <div><label class="f">اللون</label><input class="inp" id="ph_cl" placeholder="أسود، أزرق..."></div>
+      <div><label class="f">المساحة</label><select class="inp" id="ph_st">${opts(PH_STORAGE, "اختار")}</select></div>
+      <div><label class="f">الرامات</label><select class="inp" id="ph_rm">${opts(PH_RAM, "اختار")}</select></div>
+      <div><label class="f">نسبة البطارية %</label><input class="inp" id="ph_bt" type="number" min="1" max="100" placeholder="مثلاً 87"></div>
+      <div><label class="f">السريال 1 (IMEI 1) *</label><input class="inp" id="ph_i1" inputmode="numeric" style="font-family:monospace"></div>
+      <div><label class="f">السريال 2 (IMEI 2)</label><input class="inp" id="ph_i2" inputmode="numeric" style="font-family:monospace"></div>
+      <div><label class="f">حالة الجهاز</label><select class="inp" id="ph_cd">${opts(PH_COND, "اختار")}</select></div>
+      <div><label class="f">الملحقات</label><input class="inp" id="ph_ac" placeholder="علبة، شاحن، جراب..."></div>
+      <div class="full"><label class="f">ملاحظات</label><input class="inp" id="ph_nt" placeholder="أي عيوب أو تفاصيل"></div></div>
+    <div style="font-weight:800;color:var(--navy);margin:16px 0 8px">💵 السعر والمكان</div>
+    <div class="fields"><div><label class="f">اشتريناه بكام؟ *</label><input class="inp" id="ph_bp" type="number" style="font-size:20px"></div>
+      <div><label class="f">هيتباع بكام؟</label><input class="inp" id="ph_sl2" type="number" style="font-size:20px"></div>
+      ${has("warehouse") ? `<div><label class="f">الجهاز هيتحط فين؟</label><select class="inp" id="ph_to"><option value="shop">في المحل</option><option value="wh">في المخزن</option></select></div>` : ""}
+      <div><label class="f">&nbsp;</label><label style="display:flex;gap:8px;margin-top:10px;font-weight:700"><input type="checkbox" id="ph_dr" checked> الفلوس اتدفعت من درج الكاشير</label></div>
+      <div class="full" style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pr" checked> اطبع إيصال الشراء</label><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pl" checked> اطبع باركود للجهاز</label></div></div>`,
+    foot: `<button class="btn p" id="ph_ok">${I("save")} سجّل الجهاز</button>` });
+  const v = id => $("#" + id, m).value.trim();
+  $("#ph_find", m).oninput = e => { const c = sellers.find(c => `${c.name} — ${c.phone}` === e.target.value); if (!c) return; $("#ph_sn", m).value = c.name; $("#ph_sp", m).value = c.phone; $("#ph_nid", m).value = c.nid || ""; $("#ph_md", m).focus(); };
+  $("#ph_sn", m).focus();
+  $("#ph_ok", m).onclick = async () => {
+    const need = [["ph_sn", "اكتب اسم البائع"], ["ph_sp", "اكتب موبايل البائع"], ["ph_md", "اكتب نوع الجهاز"], ["ph_i1", "اكتب السريال (IMEI)"], ["ph_bp", "اكتب سعر الشراء"]];
+    for (const [id, msg] of need) if (!v(id)) { $("#" + id, m).focus(); return toast(msg, "e"); }
+    const nid = v("ph_nid").replace(/\D/g, "");
+    if (nid.length !== 14) { $("#ph_nid", m).focus(); return toast("الرقم القومي لازم يكون 14 رقم", "e"); }
+    const imei1 = v("ph_i1").replace(/\s/g, ""), imei2 = v("ph_i2").replace(/\s/g, "");
+    const dup = S.products.find(p => p.ph && phLoc(p) !== "sold" && [p.ph.imei1, p.ph.imei2].includes(imei1));
+    if (dup && !(await ask(`الجهاز ده (IMEI ${esc(imei1)}) متسجل عندك وموجود: «${esc(dup.name)}». تسجله تاني برضه؟`, "سجّل", false))) return;
+    const cost = num(v("ph_bp")), to = $("#ph_to", m) && $("#ph_to", m).value === "wh" ? "wh" : "shop", fd = $("#ph_dr", m).checked;
+    const sp = v("ph_sp"); let c = S.customers.find(x => x.phone && x.phone.replace(/\D/g, "") === sp.replace(/\D/g, ""));
+    if (!c) { c = { id: uid(), name: v("ph_sn"), phone: sp, created: new Date().toISOString() }; S.customers.push(c); }
+    c.nid = nid; if (!c.name) c.name = v("ph_sn");
+    S.meta.phNo = (S.meta.phNo || 0) + 1;
+    const d = { no: S.meta.phNo, model: v("ph_md"), color: v("ph_cl"), storage: $("#ph_st", m).value, ram: $("#ph_rm", m).value, battery: v("ph_bt"), imei1, imei2, cond: $("#ph_cd", m).value, acc: v("ph_ac"), notes: v("ph_nt"),
+      seller: { cid: c.id, name: v("ph_sn"), phone: sp, nid }, at: new Date().toISOString(), cost, by: currentUser.name, fromDrawer: fd };
+    const p = { id: uid(), barcode: genBarcode(), name: phName(d), category: "موبايلات مستعملة", unit: "جهاز", buy: cost, avg: cost, sell: num(v("ph_sl2")) || cost, stock: to === "shop" ? 1 : 0, wh: to === "wh" ? 1 : 0, min: 0, image: "", ph: d };
+    S.products.push(p);
+    stockMove(p, to === "shop" ? 1 : 0, to === "wh" ? 1 : 0, "شراء جهاز مستعمل", d.seller.name);
+    S.purchases.push({ id: uid(), date: d.at, pid: p.id, name: p.name, qty: 1, cost, supplier: d.seller.name, sid: "", pay: "كاش", to, phone: 1, fromDrawer: fd, shiftId: fd ? ensureShift().id : "" });
+    audit("شراء جهاز مستعمل", `${p.name} — IMEI ${imei1} — من ${d.seller.name} بـ ${fmt(cost)}`);
+    save(); m.close(); toast(`الجهاز اتسجل ✓ (إيصال #${d.no})`, "s"); after && after();
+    const lbl = $("#ph_pl", m).checked;
+    if ($("#ph_pr", m).checked) { printPhoneReceipt(p); if (lbl) afterPrint(() => phoneLabelModal(p)); } else if (lbl) phoneLabelModal(p);
+  };
+}
+function afterPrint(fn) { let done = false; const go2 = () => { if (done) return; done = true; removeEventListener("afterprint", go2); setTimeout(fn, 300); }; addEventListener("afterprint", go2); setTimeout(go2, 4000); }
+function printPhoneReceipt(p) {
+  const st = S.settings, d = p.ph, row = (l, v) => v ? `<tr><td style="width:38%;color:#333">${l}</td><td><b>${esc(v)}</b></td></tr>` : "";
+  const pageCss = st.paper === "A4" ? "@page{size:A4;margin:12mm}" : `@page{size:${st.paper}mm auto;margin:2mm}`;
+  $("#print").innerHTML = `<style>${pageCss}.rc .bx{border:1.5px solid #000;border-radius:6px;padding:4px 6px;margin:6px 0}.rc .bx h4{font-size:12px;font-weight:800;margin:0 0 3px;border-bottom:1px dashed #000;padding-bottom:2px}.rc .bx td{padding:2px 1px;word-break:break-all}.rc .sg{display:flex;gap:10px;margin-top:14px;font-size:11px}.rc .sg div{flex:1;border-top:1px solid #000;padding-top:3px;text-align:center}.rc .ttl{text-align:center;font-weight:800;font-size:14px;border:2px solid #000;padding:3px;margin:6px 0}.rc svg#phbc{display:block;margin:8px auto 0;width:85%;height:15mm}</style>
+  <div class="rc p${st.paper}">${st.showLogo && safeImg(st.logo) && has("logo") ? `<img class="lg" src="${safeImg(st.logo)}">` : ""}<h2>${esc(st.storeName || "اسم المحل")}</h2>
+    ${st.address ? `<div class="s">${esc(st.address)}</div>` : ""}${st.phone ? `<div class="s">ت: ${esc(st.phone)}</div>` : ""}
+    <div class="ttl">إيصال شراء جهاز مستعمل</div>
+    <div class="tot"><b>إيصال رقم: ${d.no}</b><span>${dshow(d.at)} ${tshow(d.at)}</span></div>
+    <div class="bx"><h4>بيانات البائع</h4><table>${row("الاسم", d.seller.name)}${row("الموبايل", d.seller.phone)}${row("الرقم القومي", d.seller.nid)}</table></div>
+    <div class="bx"><h4>بيانات الجهاز</h4><table>${row("النوع", d.model)}${row("اللون", d.color)}${row("المساحة", d.storage)}${row("الرامات", d.ram)}${row("سريال 1", d.imei1)}${row("سريال 2", d.imei2)}${row("البطارية", d.battery ? d.battery + "%" : "")}${row("الحالة", d.cond)}${row("الملحقات", d.acc)}${row("ملاحظات", d.notes)}</table></div>
+    <div class="tot big"><span>المبلغ المدفوع للبائع</span><span>${fmt(d.cost)} ${esc(cur())}</span></div>
+    <div style="font-size:10.5px;line-height:1.7;margin-top:6px">أقر أنا البائع المذكور أعلاه بأن الجهاز ملكي الخاص وخالي من أي مشاكل قانونية، وإني استلمت المبلغ كامل، وأتحمل المسؤولية كاملة لو ظهر غير كده.</div>
+    <div class="sg"><div>توقيع البائع</div><div>توقيع المحل</div></div>
+    <svg id="phbc"></svg><div class="by">برنامج دفترك للكاشير</div></div>`;
+  try { JsBarcode("#phbc", p.barcode, { format: /^\d{13}$/.test(p.barcode) ? "EAN13" : "CODE128", displayValue: true, fontSize: 12, height: 32, margin: 0 }); } catch { }
+  setTimeout(() => window.print(), 80);
+}
+function phoneLabelModal(p) {
+  const m = modal({ title: "🏷️ باركود الجهاز", body: `<p style="margin-bottom:12px">الصق الباركود ده على <b>${esc(p.name)}</b>، ولما تبيعه اعمله سكان من الكاشير.</p>
+    <div class="fields"><div><label class="f">مقاس الملصق</label><select class="inp" id="pl_sz"><option value="38x25">طابعة ملصقات 38×25 مم</option><option value="50x30">طابعة ملصقات 50×30 مم</option><option value="A4">ورق A4</option></select></div>
+    <div><label class="f">عدد النسخ</label><input class="inp" id="pl_n" type="number" min="1" max="10" value="1"></div>
+    <div class="full"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="pl_pr" checked> اطبع السعر على الملصق</label></div></div>`,
+    foot: `<button class="btn p" id="pl_go">${I("print")} اطبع الباركود</button>` });
+  $("#pl_sz", m).value = S.settings.phLbl || "38x25";
+  $("#pl_go", m).onclick = () => { const size = $("#pl_sz", m).value; S.settings.phLbl = size; save(); m.close(); printPhoneLabel(p, size, Math.max(1, Math.min(10, num($("#pl_n", m).value))), $("#pl_pr", m).checked); };
+}
+function printPhoneLabel(p, size = "38x25", n = 1, withPrice = true) {
+  const [w, h] = size === "A4" ? [63, 33] : size.split("x").map(Number), d = p.ph || {}, small = h < 28;
+  const css = size === "A4" ? `@page{size:A4;margin:10mm 7mm}.lbls{display:grid;grid-template-columns:repeat(3,63mm);gap:0 2mm}` : `@page{size:${w}mm ${h}mm;margin:0}.lbl{page-break-after:always}`;
+  const box = document.createElement("div");
+  box.innerHTML = `<style>${css}.lbl{width:${w}mm;height:${h}mm;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Cairo,Tahoma;direction:rtl;color:#000;padding:0.8mm;line-height:1.15}
+    .lbl .n{font-size:${small ? 8 : 10}px;font-weight:800;white-space:nowrap;overflow:hidden;max-width:100%}.lbl .i{font-size:${small ? 6.5 : 8}px;font-family:monospace;white-space:nowrap}.lbl svg{width:94%;height:${h * 0.42}mm}.lbl .p{font-size:${small ? 9 : 11}px;font-weight:800}</style>
+    <div class="lbls">${Array.from({ length: n }, () => `<div class="lbl"><div class="n">${esc(d.model || p.name)}${d.storage ? " " + esc(d.storage) : ""}</div><svg data-bc="${esc(p.barcode)}"></svg><div class="i">IMEI ${esc(d.imei1 || "")}${d.battery ? " • 🔋" + esc(d.battery) + "%" : ""}</div>${withPrice ? `<div class="p">${fmt(p.sell)} ${esc(cur())}</div>` : ""}</div>`).join("")}</div>`;
+  $$("svg[data-bc]", box).forEach(sv => { try { JsBarcode(sv, sv.dataset.bc, { format: /^\d{13}$/.test(sv.dataset.bc) ? "EAN13" : "CODE128", displayValue: true, fontSize: 13, margin: 0, height: 40, textMargin: 0 }); } catch { } });
+  $("#print").innerHTML = ""; $("#print").append(box);
+  setTimeout(() => window.print(), 80);
+}
+
+/* ================= كشف حساب العميل: طباعة + صورة للواتساب ================= */
+function custMoves(cid) {
+  return [
+    ...S.invoices.filter(i => i.cid === cid && (i.method === "آجل" || i.pays)).map(i => ({ d: i.date, t: `فاتورة #${invLabel(i)}${i.status === "returned" ? " (مرتجع)" : ""}`, debit: i.status === "returned" ? 0 : creditOf(i), credit: 0 })),
+    ...(S.returns || []).filter(r => r.cid === cid && num(r.debtCut) > 0).map(r => ({ d: r.date, t: `مرتجع من فاتورة #${r.invNo}`, debit: 0, credit: num(r.debtCut) })),
+    ...S.payments.filter(x => x.cid === cid).map(x => isDebt(x) ? ({ d: x.date, t: "مديونية" + (x.note ? ` — ${x.note}` : ""), debit: num(x.amount), credit: 0 }) : ({ d: x.date, t: "دفع" + (x.note ? ` — ${x.note}` : ""), debit: 0, credit: num(x.amount) })),
+  ].sort((a, b) => a.d.localeCompare(b.d));
+}
+function printStatement(cid) {
+  const st = S.settings, c = S.customers.find(x => x.id === cid), mv = custMoves(cid), bal = custBalance(cid);
+  let run = 0; const td = mv.reduce((a, x) => a + x.debit, 0), tc = mv.reduce((a, x) => a + x.credit, 0), narrow = st.paper === "58";
+  const pageCss = st.paper === "A4" ? "@page{size:A4;margin:12mm}" : `@page{size:${st.paper}mm auto;margin:2mm}`;
+  const sd = d => { d = new Date(d); return st.paper === "A4" ? dshow(d) : `${pad(d.getDate())}/${pad(d.getMonth() + 1)}` + (narrow ? "" : "/" + String(d.getFullYear()).slice(2)); };
+  $("#print").innerHTML = `<style>${pageCss}.rc .ttl{text-align:center;font-weight:800;font-size:15px;border:2px solid #000;padding:3px;margin:6px 0}.rc table.st{table-layout:fixed;font-size:${narrow ? 9 : 10.5}px}.rc table.st th,.rc table.st td{border:1px solid #000;padding:2px 2px;text-align:center;word-break:break-word}.rc table.st td.b{text-align:right}.rc table.st td.dt,.rc table.st th{white-space:nowrap;word-break:normal;letter-spacing:-.2px}.rc table.st tr:nth-child(even) td{background:#f1f1f1}.rc .sum{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:6px}.rc .sum div{border:1px solid #000;border-radius:5px;padding:3px;text-align:center;font-size:11px}.rc .sum b{display:block;font-size:13px}.rc.pA4 table.st{font-size:13px}</style>
+  <div class="rc p${st.paper}">${st.showLogo && safeImg(st.logo) && has("logo") ? `<img class="lg" src="${safeImg(st.logo)}">` : ""}<h2>${esc(st.storeName || "اسم المحل")}</h2>
+    ${st.address ? `<div class="s">${esc(st.address)}</div>` : ""}${st.phone ? `<div class="s">ت: ${esc(st.phone)}</div>` : ""}
+    <div class="ttl">كشف حساب</div>
+    <div class="tot"><span>العميل: <b>${esc(c.name)}</b></span>${c.phone ? `<span>${esc(c.phone)}</span>` : ""}</div>
+    <div class="tot"><span>تاريخ الكشف</span><span>${dshow(new Date())} ${tshow(new Date())}</span></div>
+    ${mv.length ? `<table class="st" style="margin-top:6px"><colgroup><col style="width:${st.paper === "A4" ? 14 : narrow ? 17 : 20}%"><col><col style="width:${narrow ? 16 : 15}%"><col style="width:${narrow ? 16 : 15}%"><col style="width:${narrow ? 17 : 16}%"></colgroup>
+      <tr><th>${narrow ? "يوم" : "التاريخ"}</th><th>البيان</th><th>عليه</th><th>دفع</th><th>${narrow ? "باقي" : "الرصيد"}</th></tr>
+      ${mv.map(x => { run += x.debit - x.credit; return `<tr><td class="dt">${sd(x.d)}</td><td class="b">${esc(x.t)}</td><td>${x.debit ? fmt(x.debit) : ""}</td><td>${x.credit ? fmt(x.credit) : ""}</td><td><b>${fmt(run)}</b></td></tr>`; }).join("")}</table>` : `<div class="s" style="margin:10px 0">مفيش حركات</div>`}
+    <div class="sum"><div>إجمالي عليه<b>${fmt(td)}</b></div><div>إجمالي المدفوع<b>${fmt(tc)}</b></div></div>
+    <div class="tot big"><span>${bal >= 0 ? "المطلوب منه" : "ليه عندنا"}</span><span>${fmt(Math.abs(bal))} ${esc(cur())}</span></div>
+    <div class="ft">${esc(st.footer || "")}</div><div class="by">برنامج دفترك للكاشير</div></div>`;
+  setTimeout(() => window.print(), 80);
+}
+async function statementPNG(cid) {
+  const st = S.settings, c = S.customers.find(x => x.id === cid), mv = custMoves(cid), bal = custBalance(cid);
+  try { await Promise.all(["400", "700", "800"].map(w => document.fonts.load(`${w} 20px Cairo`))); } catch { }
+  const W = 1080, P = 48, F = (s, w = 400) => `${w} ${s}px Cairo, Tahoma, sans-serif`;
+  const cols = [{ k: "d", w: 170 }, { k: "t", w: 0 }, { k: "debit", w: 150 }, { k: "credit", w: 150 }, { k: "run", w: 170 }];
+  cols[1].w = W - 2 * P - cols.reduce((a, x) => a + x.w, 0);
+  const cv = document.createElement("canvas"), cx = cv.getContext("2d");
+  cx.font = F(24); const wrap = (t, w) => { const out = []; let line = ""; for (const word of String(t).split(" ")) { const tr = line ? line + " " + word : word; if (cx.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } out.push(line); return out; };
+  let run = 0; const rows = mv.map(x => { run += x.debit - x.credit; return { ...x, run, lines: wrap(x.t, cols[1].w - 20) }; });
+  const rowH = r => Math.max(56, r.lines.length * 34 + 22);
+  const H = 300 + 120 + 64 + rows.reduce((a, r) => a + rowH(r), 0) + (rows.length ? 0 : 80) + 300;
+  cv.width = W; cv.height = H; cx.direction = "rtl";
+  cx.fillStyle = "#F5F7FB"; cx.fillRect(0, 0, W, H);
+  cx.fillStyle = "#0F2744"; cx.fillRect(0, 0, W, 230);
+  cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = F(46, 800); cx.fillText(st.storeName || "المحل", W / 2, 88);
+  cx.font = F(24); cx.fillStyle = "#CBD5E1"; cx.fillText([st.address, st.phone && "ت: " + st.phone].filter(Boolean).join("  •  "), W / 2, 132);
+  cx.fillStyle = "#FACC15"; const tb = 220; cx.beginPath(); cx.roundRect(W / 2 - tb / 2, 160, tb, 52, 26); cx.fill(); cx.fillStyle = "#0F2744"; cx.font = F(28, 800); cx.fillText("كشف حساب", W / 2, 196);
+  let y = 260; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 100, 18); cx.fill();
+  cx.textAlign = "right"; cx.fillStyle = "#0F2744"; cx.font = F(32, 800); cx.fillText(c.name, W - P - 24, y + 46); cx.font = F(22); cx.fillStyle = "#64748B"; cx.fillText(c.phone || "", W - P - 24, y + 82);
+  cx.textAlign = "left"; cx.fillText(`${dshow(new Date())}  ${tshow(new Date())}`, P + 24, y + 46); cx.fillText(`${mv.length} حركة`, P + 24, y + 82);
+  y += 124; const xs = []; let xr = W - P; cols.forEach(cl => { xs.push([xr - cl.w, xr]); xr -= cl.w; });
+  cx.fillStyle = "#0F2744"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 60, [14, 14, 0, 0]); cx.fill();
+  cx.fillStyle = "#fff"; cx.font = F(24, 700); cx.textAlign = "center"; ["التاريخ", "البيان", "عليه", "دفع", "الرصيد"].forEach((h, i) => cx.fillText(h, (xs[i][0] + xs[i][1]) / 2, y + 39));
+  y += 60;
+  rows.forEach((r, i) => { const h = rowH(r); cx.fillStyle = i % 2 ? "#F1F5F9" : "#fff"; cx.fillRect(P, y, W - 2 * P, h);
+    cx.font = F(23); cx.fillStyle = "#334155"; cx.textAlign = "center"; cx.fillText(dshow(r.d), (xs[0][0] + xs[0][1]) / 2, y + 36);
+    cx.textAlign = "right"; cx.fillStyle = "#0F172A"; r.lines.forEach((l, k) => cx.fillText(l, xs[1][1] - 10, y + 36 + k * 34));
+    cx.textAlign = "center"; cx.font = F(24, 700);
+    if (r.debit) { cx.fillStyle = "#DC2626"; cx.fillText(fmt(r.debit), (xs[2][0] + xs[2][1]) / 2, y + 36); }
+    if (r.credit) { cx.fillStyle = "#16A34A"; cx.fillText(fmt(r.credit), (xs[3][0] + xs[3][1]) / 2, y + 36); }
+    cx.fillStyle = "#0F2744"; cx.font = F(24, 800); cx.fillText(fmt(r.run), (xs[4][0] + xs[4][1]) / 2, y + 36);
+    cx.strokeStyle = "#E2E8F0"; cx.beginPath(); cx.moveTo(P, y + h); cx.lineTo(W - P, y + h); cx.stroke(); y += h; });
+  if (!rows.length) { cx.fillStyle = "#fff"; cx.fillRect(P, y, W - 2 * P, 80); cx.fillStyle = "#64748B"; cx.textAlign = "center"; cx.font = F(24); cx.fillText("مفيش حركات", W / 2, y + 50); y += 80; }
+  y += 26; const td = mv.reduce((a, x) => a + x.debit, 0), tc = mv.reduce((a, x) => a + x.credit, 0), bw = (W - 2 * P - 20) / 2;
+  [[W - P - bw, "إجمالي عليه", td, "#DC2626"], [P, "إجمالي المدفوع", tc, "#16A34A"]].forEach(([x, l, v, col]) => { cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(x, y, bw, 96, 16); cx.fill(); cx.textAlign = "center"; cx.fillStyle = "#64748B"; cx.font = F(22); cx.fillText(l, x + bw / 2, y + 36); cx.fillStyle = col; cx.font = F(32, 800); cx.fillText(fmt(v), x + bw / 2, y + 78); });
+  y += 116; cx.fillStyle = bal > 0 ? "#DC2626" : "#16A34A"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 92, 18); cx.fill();
+  cx.fillStyle = "#fff"; cx.textAlign = "right"; cx.font = F(30, 800); cx.fillText(bal >= 0 ? "المطلوب منه" : "ليه عندنا", W - P - 28, y + 58); cx.textAlign = "left"; cx.font = F(40, 800); cx.fillText(`${fmt(Math.abs(bal))} ${cur()}`, P + 28, y + 60);
+  y += 130; cx.textAlign = "center"; cx.fillStyle = "#94A3B8"; cx.font = F(20); cx.fillText("اتعمل ببرنامج دفترك للكاشير", W / 2, y);
+  const out = document.createElement("canvas"); out.width = W; out.height = Math.ceil(y + 40); out.getContext("2d").drawImage(cv, 0, 0);
+  return new Promise(res => out.toBlob(res, "image/png"));
+}
+async function shareStatement(cid) {
+  const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
+  const text = `أهلاً ${c.name} 👋\nده كشف حسابك عندنا في ${S.settings.storeName || "المحل"}\nالمطلوب: ${fmt(bal)} ${cur()}`;
+  const blob = await statementPNG(cid); if (!blob) return toast("مقدرتش أعمل الصورة", "e");
+  const file = new File([blob], `كشف حساب ${c.name}.png`.replace(/[\\/:*?"<>|]/g, ""), { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { }
+  if (!copied) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const m = modal({ title: "📲 ابعت الكشف على واتساب", body: `<img src="${URL.createObjectURL(blob)}" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#F5F7FB;margin-bottom:12px">
+    <p style="line-height:2">${copied ? "✅ صورة الكشف اتنسخت. افتح الشات ودوس <b>Ctrl + V</b> عشان تلزقها وابعتها." : "✅ صورة الكشف اتنزلت على جهازك. افتح الشات واختار الصورة من الملفات وابعتها."}</p>`,
+    foot: c.phone ? `<a class="btn g" style="text-decoration:none" target="_blank" href="https://wa.me/${egPhone(c.phone)}?text=${encodeURIComponent(text)}">${I("wa")} افتح شات ${esc(c.name)}</a>` : `<span style="color:var(--muted)">العميل ملوش رقم — ابعتها من الواتساب بنفسك</span>` });
+}
 
 /* ================= NOTIFICATIONS (الإشعارات) ================= */
 function notifs() {
@@ -2057,10 +2285,11 @@ function shiftSummary(sh) {
   const rets = (S.returns || []).filter(r => r.shiftId === sh.id), rCash = rets.reduce((a, r) => a + ((r.refundMethod || "كاش") === "كاش" ? num(r.cash) : 0), 0), rTot = rets.reduce((a, r) => a + num(r.total), 0), rPr = rets.reduce((a, r) => a + num(r.profit), 0);
   const coll = S.payments.filter(x => !isDebt(x) && x.shiftId === sh.id).reduce((a, x) => a + num(x.amount), 0);
   const exp = (sh.expenses || []).reduce((a, x) => a + num(x.amount), 0);
+  const phPaid = (S.purchases || []).filter(x => x.phone && x.fromDrawer && x.shiftId === sh.id).reduce((a, x) => a + num(x.cost) * num(x.qty || 1), 0);
   const cashSales = byM["كاش"] || 0;
-  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid + prCash);
+  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid - phPaid + prCash);
   const profit = valid.reduce((a, i) => a + invProfit(i), 0) - rPr;
-  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
+  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), phPaid: r2(phPaid), purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
 }
 function closeShiftModal() {
   const sh = ensureShift(); const sm = shiftSummary(sh);
@@ -2073,7 +2302,7 @@ function closeShiftModal() {
         ${sm.credit ? line("آجل على الزباين", fmt(sm.credit), "color:var(--orange)") : ""}
         ${sm.returns ? line(`مرتجعات (${sm.returns})`, "− " + fmt(sm.retCash), "color:var(--red)") : ""}
         ${sm.coll ? line("تحصيل ديون (كاش)", "+ " + fmt(sm.coll), "color:var(--green)") : ""}
-        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
+        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
         ${isCashier() ? "" : line("ربح الوردية", fmt(sm.profit), "color:var(--green)")}</table></div>
       <div>
         <div class="card" style="background:var(--soft);box-shadow:none;margin-bottom:12px">
@@ -2115,7 +2344,7 @@ function printShift(sh, counted) {
     ${row("من", dshow(sh.openedAt) + " " + tshow(sh.openedAt))}${row("إلى", dshow(sh.closedAt || new Date()) + " " + tshow(sh.closedAt || new Date()))}
     ${row("فتحها", esc(sh.openedBy || ""))}${sh.closedBy ? row("قفلها", esc(sh.closedBy)) : ""}<hr>
     ${row("عدد الفواتير", sm.count)}${row("إجمالي المبيعات", fmt(sm.sales))}${Object.entries(sm.byM).map(([k, v]) => row("• " + esc(k), fmt(v))).join("")}
-    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}<hr>
+    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}<hr>
     ${row("رصيد أول الوردية", fmt(sh.openingCash))}<div class="tot big"><span>المفروض في الدرج</span><span>${fmt(sm.expected)}</span></div>
     ${counted !== null && counted !== undefined ? row("الموجود فعلاً", fmt(counted)) + `<div class="tot big"><span>${sh.diff < 0 ? "عجز" : sh.diff > 0 ? "زيادة" : "الفرق"}</span><span>${fmt(Math.abs(sh.diff || 0))}</span></div>` : ""}
     ${sh.note ? `<div class="ft">ملاحظة: ${esc(sh.note)}</div>` : ""}<div class="by">برنامج دفترك للكاشير</div></div>`;
@@ -2222,7 +2451,7 @@ function pReports(el) {
 
 /* ================= SETTINGS ================= */
 function pSettings(el) {
-  const st = S.settings, owned = ADDONS.filter(x => has(x.id)).length;
+  const st = S.settings, VA = ADDONS.filter(addonVisible), owned = VA.filter(x => has(x.id)).length;
   el.innerHTML = `<div class="grid g2" style="align-items:start">
     <div>
     ${syncCardHTML()}
@@ -2242,10 +2471,10 @@ function pSettings(el) {
       <label style="display:flex;gap:8px;margin-top:10px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="showLogo" ${st.showLogo ? "checked" : ""}> اطبع اللوجو على الفاتورة</label></div>
     </div><div class="row" style="margin-top:14px"><button class="btn p" id="saveS">${I("save")} حفظ</button><button class="btn o" id="testP">${I("print")} طباعة فاتورة تجربة</button></div></div>
 
-    <div class="card" style="margin-bottom:16px"><h3>🧩 الإضافات <span style="font-size:12px;color:var(--muted);font-weight:700">(${owned} من ${ADDONS.length} مفعّلة)</span></h3>
-      <table class="t">${ADDONS.map(x => `<tr><td style="width:40px;color:var(--teal)">${I(x.ic)}</td><td><b>${x.name}</b><div style="font-size:12px;color:var(--muted)">${x.desc}</div></td>
+    <div class="card" style="margin-bottom:16px"><h3>🧩 الإضافات <span style="font-size:12px;color:var(--muted);font-weight:700">(${owned} من ${VA.length} مفعّلة)</span></h3>
+      <table class="t">${VA.map(x => `<tr><td style="width:40px;color:var(--teal)">${I(x.ic)}</td><td><b>${x.name}</b><div style="font-size:12px;color:var(--muted)">${x.desc}</div></td>
       <td style="white-space:nowrap">${has(x.id) ? '<span class="badge b-ok">مفعّلة ✓</span>' : `<button class="btn y sm" data-buy="${x.id}">${x.price} ج.م</button>`}</td></tr>`).join("")}</table>
-      ${owned < ADDONS.length ? `<div class="banner b" style="margin:14px 0 0">💡 الباقة الكاملة (البرنامج + كل الإضافات) بـ <b>${BUNDLE_PRICE} ج.م</b> بس بدل ${BASE_PRICE + ADDONS.reduce((a, x) => a + x.price, 0)}.<div class="sp"></div><a class="btn p sm" style="text-decoration:none" target="_blank" href="${buyLink(`عايز الباقة الكاملة لدفترك (${BUNDLE_PRICE} ج.م)`)}">اطلبها</a></div>` : ""}</div>
+      ${owned < VA.length ? `<div class="banner b" style="margin:14px 0 0">💡 الباقة الكاملة (البرنامج + كل الإضافات) بـ <b>${BUNDLE_PRICE} ج.م</b> بس بدل ${BASE_PRICE + ADDONS.reduce((a, x) => a + x.price, 0)}.<div class="sp"></div><a class="btn p sm" style="text-decoration:none" target="_blank" href="${buyLink(`عايز الباقة الكاملة لدفترك (${BUNDLE_PRICE} ج.م)`)}">اطلبها</a></div>` : ""}</div>
     </div>
 
     <div>
@@ -3177,7 +3406,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.1";
+  const EMBEDDED = "1.9.2";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

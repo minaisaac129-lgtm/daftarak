@@ -113,7 +113,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, OWNERS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
-const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}], BASE = 699, BUNDLE = 1100, REF = 20, ALL_BIT = 9;
+const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}, {"bit": 8, "name": "محلات الموبايلات (شراء وبيع المستعمل)", "price": 300}], EXTRA_BITS = [8], BASE = 699, BUNDLE = 1100, REF = 20, ALL_BIT = 9;
 
 /* ================= i18n ================= */
 const L = {
@@ -412,22 +412,22 @@ function renderGen() {
     <div class="msg" id="msg"></div></div>`;
   const calc = () => { const d = $("#dev").value.trim().toUpperCase(); let mask = 1, sum = BASE; const names = [];
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
-    const all = names.length === ADDONS.length; if (all) mask |= 1 << ALL_BIT;
-    const pkg = all ? BUNDLE : sum, rd = refDev($("#ref").value.trim());
+    const ex = ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (mask >> a.bit & 1)), all = ADDONS.filter(a => !EXTRA_BITS.includes(a.bit)).every(a => mask >> a.bit & 1); if (all) mask |= 1 << ALL_BIT;
+    const pkg = all ? BUNDLE + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
     const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
     const xsum = extras.reduce((a, x) => a + x.a, 0), total = pkg + xsum;
     const refDisc = rd && rd !== d ? Math.round(pkg * REF / 100) : 0, manDisc = Math.max(0, +$("#disc").value || 0), disc = refDisc + manDisc;
     const fin = $("#final").value.trim() === "" ? Math.max(0, total - disc) : Math.max(0, +$("#final").value || 0);
-    const parts = [(all ? "الباقة الكاملة" : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
+    const parts = [(all ? "الباقة الكاملة" + (ex.length ? " + " + ex.map(a => a.name).join(" + ") : "") : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
     if (refDisc) parts.push("− ترشيح " + refDisc); if (manDisc) parts.push("− خصم " + manDisc);
-    return { d, mask, names, all, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0 }; };
+    return { d, mask, names, all, ex, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0 }; };
   const upd = async () => { const c = calc();
     $("#refres").textContent = c.rawRef ? (c.rd ? t("refOk", c.rd, REF) : c.selfRef ? t("refSelf") : t("refBad")) : "";
     $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
     $("#tot").textContent = t("total", c.fin) + (c.all ? t("fullNote") : "") + (c.fin !== c.total ? t("afterRef", c.total) : ""); $("#brk").textContent = t("calcLine", c.brk);
     if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#key").textContent = ""; $("#msg").textContent = ""; return; }
     const k = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask); $("#key").textContent = k; $("#key").style.cssText = LICPRIV() ? "word-break:break-all;font-size:12px;line-height:1.5" : "";
-    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}${c.extras.filter(x => x.n).length ? "\nوكمان: " + c.extras.filter(x => x.n).map(x => x.n).join("، ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
+    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" + (c.ex.length ? "➕ " + c.ex.map(a => a.name).join("، ") + "\n" : "") : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}${c.extras.filter(x => x.n).length ? "\nوكمان: " + c.extras.filter(x => x.n).map(x => x.n).join("، ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
   el.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); $$("[data-bit]").forEach(c => c.onchange = upd);
   const addRow = (n = "", a = "") => { const r = document.createElement("div"); r.className = "xr f4"; r.style.cssText = "grid-template-columns:2fr 1fr auto";
     r.innerHTML = `<input class="inp xn" placeholder="${t("extraName")}" value="${esc(n)}"><input class="inp xa" type="number" placeholder="${t("extraAmt")}" value="${a}"><button class="btn sm">${ic("trash")}</button>`;
@@ -435,7 +435,7 @@ function renderGen() {
   $("#addx").onclick = () => addRow();
   if (prefillDev) { $("#dev").value = prefillDev; const pr = rows.find(r => r.dev === prefillDev); if (pr) { if (pr.phone) $("#cphone").value = pr.phone; const tn = typeName(pr.shopType); if ([...$("#ctype").options].some(o => o.value === tn)) $("#ctype").value = tn; } prefillDev = ""; }
   const saveSale = async () => { const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
-    const items = (c.all ? ["الباقة الكاملة"] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
+    const items = (c.all ? ["الباقة الكاملة", ...c.ex.map(a => a.name)] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
     await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk });
     await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
   $("#remote").onclick = async () => { const c = calc(); if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#dev").focus(); return; }
@@ -445,7 +445,7 @@ function renderGen() {
       await saveSale(); toast(t("remoted")); b.textContent = "✓"; } catch (e) { console.error(e); toast(t("remoteFail")); b.textContent = t("remote"); }
     b.disabled = false; setTimeout(() => b.textContent = t("remote"), 2500); };
   $("#none").onclick = () => { $$("[data-bit]").forEach(c => c.checked = false); upd(); };
-  $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = true); upd(); };
+  $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = !EXTRA_BITS.includes(+c.dataset.bit) || c.checked); upd(); };
   $("#copy").onclick = async () => { if (!$("#msg").textContent) return; navigator.clipboard.writeText($("#msg").textContent).catch(() => {});
     $("#copy").textContent = t("saving"); await saveSale();
     $("#copy").textContent = t("saved"); setTimeout(() => $("#copy").textContent = t("copySave"), 1600); };
