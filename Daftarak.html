@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.2";
+const VERSION = "1.9.3";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -671,7 +671,7 @@ function toast(msg, type = "") {
 }
 function modal({ title, body, foot = "", wide = false, onOpen, locked = false }) {
   const ov = document.createElement("div"); ov.className = "ov";
-  ov.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><div class="modal-h"><b>${title}</b><button class="icon-btn" data-x>${I("x")}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f">${foot}</div>` : ""}</div>`;
+  ov.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><div class="modal-h"><b>${title}</b><button class="icon-btn" data-x>${I("x")}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f" style="flex-wrap:wrap">${foot}</div>` : ""}</div>`;
   const close = () => { ov.remove(); ov.dispatchEvent(new Event("closed")); };
   if (locked) $("[data-x]", ov).remove(); else { ov.addEventListener("mousedown", e => { if (e.target === ov) close(); }); $("[data-x]", ov).onclick = close; }
   ov.close = close;
@@ -738,7 +738,7 @@ const PAGES = [
 const CASHIER_HIDDEN = ["phones", "purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
 let current = "home";
 function navBadges() {
-  const m = { products: lowList().length, debts: has("debts") ? S.customers.filter(c => custBalance(c.id) > 0).length : 0, suppliers: adv() ? (S.suppliers || []).filter(c => supBalance(c.id) > 0).length : 0 };
+  const m = { products: lowList().length, debts: has("debts") ? liveCust().filter(c => custBalance(c.id) > 0).length : 0, suppliers: adv() ? (S.suppliers || []).filter(c => supBalance(c.id) > 0).length : 0 };
   $$(".nav button").forEach(b => { const o = b.querySelector(".nb"); if (o) o.remove(); const n = m[b.dataset.p]; if (n) b.insertAdjacentHTML("beforeend", `<span class="nb${b.dataset.p === "products" ? " w" : ""}" title="${b.dataset.p === "products" ? "أصناف قربت تخلص" : "ليهم رصيد"}">${n}</span>`); });
 }
 /* بحث سريع (Ctrl+K أو /): صفحات، إجراءات، أصناف، عملاء */
@@ -756,7 +756,7 @@ function cmdK() {
     out.push(...acts, ...pages);
     if (q) {
       S.products.filter(p => has2(p.name, q) || has2(p.barcode, q)).slice(0, 8).forEach(p => out.push({ g: "أصناف", ic: "📦", t: p.name, s: `${fmt(p.sell)} ${cur()} • ${fmt(p.stock)} ${p.unit || ""}`, run: () => { if (current === "pos" || isCashier()) { go("pos"); addToCart(p); } else productModal(p, () => go(current)); } }));
-      if (has("debts") && !isCashier()) S.customers.filter(c => has2(c.name, q) || has2(c.phone, q)).slice(0, 5).forEach(c => out.push({ g: "عملاء", ic: "👤", t: c.name, s: custBalance(c.id) > 0 ? `عليه ${fmt(custBalance(c.id))} ${cur()}` : "كشف حساب", run: () => statementModal(c.id) }));
+      if (has("debts") && !isCashier()) liveCust().filter(c => has2(c.name, q) || has2(c.phone, q)).slice(0, 5).forEach(c => out.push({ g: "عملاء", ic: "👤", t: c.name, s: custBalance(c.id) > 0 ? `عليه ${fmt(custBalance(c.id))} ${cur()}` : "كشف حساب", run: () => statementModal(c.id) }));
     }
     return out;
   };
@@ -909,7 +909,7 @@ function pPos(el) {
         <div class="total"><span>المطلوب</span><b id="tot" class="money">0</b></div>
         <div class="pay" style="grid-template-columns:repeat(6,1fr)">${["كاش", "فودافون كاش", "إنستاباي", "فيزا", "آجل", "مقسّم"].map(m => `<button class="${m === payMethod ? "on" : ""}" data-pay="${m}">${m === "مقسّم" ? "تقسيم" : m}${m === "آجل" && !has("debts") ? " 🔒" : ""}${m === "مقسّم" && !adv() ? " 🔒" : ""}</button>`).join("")}</div>
         <div id="splitBox" class="hide" style="margin-bottom:8px"></div>
-        <div class="row" style="margin-bottom:8px"><input class="inp" id="cust" list="custl" placeholder="اسم العميل${payMethod === "آجل" ? " *" : ""}"><datalist id="custl">${S.customers.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>
+        <div class="row" style="margin-bottom:8px"><input class="inp" id="cust" list="custl" placeholder="اسم العميل${payMethod === "آجل" ? " *" : ""}"><datalist id="custl">${liveCust().map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>
         <input class="inp" id="cphone" placeholder="موبايل العميل" style="width:130px"><input class="inp" id="paid" type="number" placeholder="${payMethod === "آجل" ? "دفع مقدم" : "المدفوع"}" style="width:110px"></div>
         <div class="change" id="chg"></div>
         <div class="row" style="margin-top:6px"><button class="btn g lg" style="flex:1" id="payPrint">${I("print")} دفع وطباعة <span style="font-size:11px;opacity:.7">F9</span></button>
@@ -938,7 +938,7 @@ function pPos(el) {
     if (payMethod === "مقسّم" && !splitRows.length) splitRows = [{ m: "كاش", a: "" }, { m: "فودافون كاش", a: "" }];
     drawSplit(); drawChange();
   });
-  $("#cust").addEventListener("change", () => { const c = S.customers.find(x => x.name === $("#cust").value.trim()); if (c && c.phone) $("#cphone").value = c.phone; });
+  $("#cust").addEventListener("change", () => { const c = liveCust().find(x => x.name === $("#cust").value.trim()); if (c && c.phone) $("#cphone").value = c.phone; });
   $("#disc").oninput = e => { cartDisc = num(e.target.value); drawCart(); };
   $("#paid").oninput = drawChange; drawSplit();
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
@@ -1093,7 +1093,7 @@ function checkout(print) {
     if (!cname) { $("#cust").focus(); return toast("اكتب اسم العميل للبيع الآجل", "e"); }
   }
   if (cname && (credit || has("debts"))) {
-    let c = S.customers.find(x => x.name === cname);
+    let c = liveCust().find(x => x.name === cname);
     if (!c && credit) { c = { id: uid(), name: cname, phone: cphone, created: new Date().toISOString() }; S.customers.push(c); }
     if (c) { cid = c.id; if (cphone && !c.phone) c.phone = cphone; }
   }
@@ -1284,12 +1284,13 @@ function labelsModal(list) {
   if (!list.length) return toast("مفيش أصناف", "e");
   const m = modal({ title: "طباعة ملصقات الباركود", wide: true,
     body: `<div class="fields" style="margin-bottom:14px"><div><label class="f">مقاس الملصق</label><select class="inp" id="lsz"><option value="38x25">طابعة ملصقات 38×25 مم</option><option value="50x30">طابعة ملصقات 50×30 مم</option><option value="A4">ورق A4 (3×8 ملصقات)</option></select></div>
-      <div><label class="f">اطبع على الملصق</label><label style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="lpr" checked> السعر</label></div></div>
+      <div><label class="f">اطبع على الملصق</label><label style="display:flex;gap:8px;margin-top:10px"><input type="checkbox" id="lpr"${S.settings.lblNoPrice ? "" : " checked"}> السعر</label><div style="font-size:12px;color:var(--muted);margin-top:4px">البرنامج بيفتكر اختيارك المرة الجاية</div></div></div>
       <div style="max-height:320px;overflow:auto"><table class="t"><tr><th>الصنف</th><th>الباركود</th><th>عدد الملصقات</th></tr>
       ${list.map(p => `<tr><td><b>${esc(p.name)}</b></td><td style="font-family:monospace">${esc(p.barcode || "هيتعمل كود تلقائي")}</td><td><input class="inp" type="number" min="0" value="${Math.max(1, Math.min(50, Math.round(p.stock) || 1))}" data-lc="${p.id}" style="width:90px"></td></tr>`).join("")}</table></div>`,
     foot: `<button class="btn p" id="lgo">${I("print")} طباعة</button>` });
+  if (S.settings.lblSize) $("#lsz", m).value = S.settings.lblSize;
   $("#lgo", m).onclick = () => {
-    const size = $("#lsz", m).value, withPrice = $("#lpr", m).checked, items = [];
+    const size = $("#lsz", m).value, withPrice = $("#lpr", m).checked, items = []; S.settings.lblNoPrice = !withPrice; S.settings.lblSize = size; save();
     $$("[data-lc]", m).forEach(i => { const p = prodById(i.dataset.lc); if (!p.barcode) { p.barcode = genBarcode(); save(); } for (let k = 0; k < Math.min(500, num(i.value)); k++) items.push(p); });
     if (!items.length) return toast("اختار عدد", "e");
     const [w, h] = size === "A4" ? [63, 33] : size.split("x").map(Number);
@@ -1721,7 +1722,7 @@ function pExpenses(el) {
 }
 
 /* ================= INVOICES ================= */
-const invBadge = i => { const st = retState(i); return st === "all" ? '<span class="badge b-out">مرتجع</span>' : st === "part" ? '<span class="badge b-low">مرتجع جزئي</span>' : '<span class="badge b-ok">مدفوعة</span>'; };
+const invBadge = i => { const st = retState(i); return i.voided ? '<span class="badge b-gray">ملغاة</span>' : st === "all" ? '<span class="badge b-out">مرتجع</span>' : st === "part" ? '<span class="badge b-low">مرتجع جزئي</span>' : '<span class="badge b-ok">مدفوعة</span>'; };
 const retSummaryHTML = i => { const rs = retsOf(i); return rs.length ? `<div class="banner y" style="margin-top:10px;display:block;line-height:1.9"><b>مرتجعات على الفاتورة دي:</b><br>${rs.map(r => `${dshow(r.date)} ${tshow(r.date)} — ${r.items.map(x => `${esc(x.name)} × ${fmt(x.qty)}`).join("، ")} = <b>${fmt(r.total)}</b>${r.debtCut ? ` (اتخصم من دين العميل ${fmt(r.debtCut)})` : ""}${r.cash ? ` — رُدّ ${fmt(r.cash)} (${esc(r.refundMethod || "كاش")})` : ""}${r.reason ? " — " + esc(r.reason) : ""}${r.cond === "dmg" ? " — تالف" : ""}`).join("<br>")}</div>` : ""; };
 function returnModal(i, after) {
   const sub = num(i.sub) || i.items.reduce((a, x) => a + x.qty * x.price, 0), kd = sub ? 1 - num(i.discount) / sub : 1;
@@ -1762,6 +1763,22 @@ function returnModal(i, after) {
     save(); m.close(); toast(`تم المرتجع ✓ — ${fmt(c.total)}`, "s"); after && after();
   };
 }
+async function voidInvoice(i, after) {
+  if (isCashier()) return toast("إلغاء الفواتير للمدير بس", "e");
+  const sub = num(i.sub) || i.items.reduce((a, x) => a + x.qty * x.price, 0), kd = sub ? 1 - num(i.discount) / sub : 1;
+  const prevCut = retsOf(i).reduce((a, r) => a + num(r.debtCut), 0), outstanding = creditOf(i) > 0 ? Math.max(0, creditOf(i) - prevCut) : 0;
+  const items = []; let total = 0, profit = 0;
+  i.items.forEach((x, k) => { const q = Math.round((x.qty - retQty(i, k)) * 1e6) / 1e6; if (q > 1e-9) { items.push({ idx: k, pid: x.pid, name: x.name, qty: q, price: x.price, cost: x.cost, per: x.per }); total += q * x.price * kd; profit += q * (x.price * kd - num(x.cost)); } });
+  if (!items.length) return toast("الفاتورة دي اترجّعت كلها", "e");
+  total = r2(total); const debtCut = r2(Math.min(total, outstanding)), cash = r2(total - debtCut);
+  const ok = await ask(`تلغي فاتورة <b>#${invLabel(i)}</b>؟<br>• الأصناف (${items.length}) هترجع للمخزون<br>${debtCut ? `• هيتشال <b>${fmt(debtCut)}</b> من حساب ${esc(i.customer || "العميل")} في الآجل<br>` : ""}${cash ? `• ترجّع للعميل <b>${fmt(cash)} ${esc(cur())}</b> (بتتخصم من الدرج)<br>` : ""}<span style="color:var(--muted);font-size:13px">الفاتورة هتفضل ظاهرة في القايمة ومكتوب عليها «ملغاة» عشان الحسابات تفضل مظبوطة.</span>`, "إلغاء الفاتورة");
+  if (!ok) return;
+  const rec = { id: uid(), invId: invKey(i), invNo: String(invLabel(i)), date: new Date().toISOString(), items, total, profit: r2(profit), debtCut, cash, method: i.method, cid: i.cid || "", shiftId: ensureShift().id, user: currentUser.name, dev: S.meta.deviceId, devName: SY ? SY.devName : "", note: "إلغاء الفاتورة", refundMethod: i.method === "آجل" ? "كاش" : i.method, reason: "إلغاء الفاتورة", cond: "ok", void: 1 };
+  items.forEach(it => { const p = prodById(it.pid); if (p) { const q = it.qty * perOf(it); p.stock = r2(p.stock + q); stockMove(p, q, 0, "إلغاء فاتورة", "#" + invLabel(i)); } });
+  (S.returns = S.returns || []).push(rec); i.voided = rec.date;
+  audit("إلغاء فاتورة", `#${invLabel(i)} — ${fmt(total)}${cash ? " (رجوع كاش " + fmt(cash) + ")" : ""}${debtCut ? " (خصم دين " + fmt(debtCut) + ")" : ""}`);
+  save(); toast(`الفاتورة #${invLabel(i)} اتلغت ✓`, "s"); after && after();
+}
 let invQuery = "";
 function pInvoices(el) {
   el.innerHTML = `<div class="tools"><div class="search">${I("search")}<input class="inp" id="iq" placeholder="ابحث برقم الفاتورة أو اسم العميل..." value="${esc(invQuery)}"></div></div>
@@ -1772,13 +1789,14 @@ function pInvoices(el) {
     $("#itable").innerHTML = list.length ? `<table class="t"><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>عدد الأصناف</th><th>الخصم</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr>
       ${list.map(i => `<tr><td><b>#${invLabel(i)}</b></td><td>${dshow(i.date)} — ${tshow(i.date)}</td><td>${esc(i.customer || "—")}</td><td>${i.items.length}</td><td class="money">${fmt(i.discount)}</td><td class="money"><b>${fmt(i.total)}</b></td><td>${esc(i.method)}</td>
       <td>${invBadge(i)}</td>
-      <td style="white-space:nowrap"><button class="icon-btn" data-v="${invKey(i)}" title="عرض">${I("eye")}</button><button class="icon-btn" data-ip="${invKey(i)}" title="طباعة">${I("print")}</button>${i.phone ? `<button class="icon-btn" data-wa="${invKey(i)}" title="واتساب">${I("wa")}</button>` : ""}${retState(i) !== "all" && !isCashier() ? `<button class="icon-btn" data-r="${invKey(i)}" title="مرتجع">${I("undo")}</button>` : ""}</td></tr>`).join("")}</table>`
+      <td style="white-space:nowrap"><button class="icon-btn" data-v="${invKey(i)}" title="عرض">${I("eye")}</button><button class="icon-btn" data-ip="${invKey(i)}" title="طباعة">${I("print")}</button>${i.phone ? `<button class="icon-btn" data-wa="${invKey(i)}" title="واتساب">${I("wa")}</button>` : ""}${retState(i) !== "all" && !isCashier() ? `<button class="icon-btn" data-r="${invKey(i)}" title="مرتجع">${I("undo")}</button><button class="icon-btn" data-x="${invKey(i)}" title="إلغاء الفاتورة" style="color:var(--red)">${I("x")}</button>` : ""}</td></tr>`).join("")}</table>`
       : `<div class="empty">${I("receipt")}<div>مفيش فواتير</div></div>`;
     const find = n => S.invoices.find(i => invKey(i) == n);
     $$("[data-v]", el).forEach(b => b.onclick = () => { const i = find(b.dataset.v); const m = modal({ title: `فاتورة #${invLabel(i)}`, body: `<div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px">${receiptHTML(i)}</div>${retSummaryHTML(i)}`, foot: `<button class="btn p" data-pp>${I("print")} طباعة</button>` }); $("[data-pp]", m).onclick = () => printReceipt(i); });
     $$("[data-ip]", el).forEach(b => b.onclick = () => printReceipt(find(b.dataset.ip)));
     $$("[data-wa]", el).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); window.open(waInvoice(find(b.dataset.wa)), "_blank"); });
     $$("[data-r]", el).forEach(b => b.onclick = () => returnModal(find(b.dataset.r), draw));
+    $$("[data-x]", el).forEach(b => b.onclick = () => voidInvoice(find(b.dataset.x), draw));
   };
   $("#iq").oninput = e => { invQuery = e.target.value.trim(); draw(); };
   draw();
@@ -1858,9 +1876,9 @@ function pDebts(el) {
       <button class="btn y lg" id="buyD">افتح الإضافة دي — ${ADDONS.find(a => a.id === "debts").price} ج.م</button></div>`;
     $("#buyD").onclick = () => upsell("debts"); return;
   }
-  const rows = S.customers.map(c => ({ c, bal: custBalance(c.id) })).filter(x => !debtQuery || x.c.name.includes(debtQuery) || (x.c.phone || "").includes(debtQuery)).sort((a, b) => b.bal - a.bal);
-  const total = S.customers.reduce((a, c) => a + Math.max(0, custBalance(c.id)), 0);
-  const debtors = S.customers.filter(c => custBalance(c.id) > 0).length;
+  const rows = liveCust().map(c => ({ c, bal: custBalance(c.id) })).filter(x => !debtQuery || x.c.name.includes(debtQuery) || (x.c.phone || "").includes(debtQuery)).sort((a, b) => b.bal - a.bal);
+  const total = liveCust().reduce((a, c) => a + Math.max(0, custBalance(c.id)), 0);
+  const debtors = liveCust().filter(c => custBalance(c.id) > 0).length;
   el.innerHTML = `<div class="grid g3" style="margin-bottom:16px">
       ${kpi("إجمالي الفلوس اللي برّه", money(total), "money", "#FEE2E2", "var(--red)")}
       ${kpi("زباين عليهم فلوس", debtors, "users", "#FEF3C7", "var(--orange)")}
@@ -1869,13 +1887,25 @@ function pDebts(el) {
     <div class="card" style="padding:0;overflow:hidden">${rows.length ? `<table class="t"><tr><th>الزبون</th><th>الموبايل</th><th>آخر حركة</th><th>عليه</th><th></th></tr>
       ${rows.map(({ c, bal }) => { const last = lastMove(c.id); return `<tr><td><b>${esc(c.name)}</b></td><td style="font-family:monospace">${esc(c.phone || "—")}</td><td>${last ? dshow(last) : "—"}</td>
       <td>${bal > 0 ? `<span class="badge b-out" style="font-size:13px">${fmt(bal)} ${esc(cur())}</span>` : bal < 0 ? `<span class="badge b-ok">له ${fmt(-bal)}</span>` : '<span class="badge b-gray">خالص ✓</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn g sm" data-pay="${c.id}">تحصيل</button> <button class="btn sm" style="background:#FEE2E2;color:var(--red)" data-adddebt="${c.id}">+ مديونية</button> <button class="btn o sm" data-open="${c.id}">كشف حساب</button></td></tr>`; }).join("")}</table>`
+      <td style="white-space:nowrap"><button class="btn g sm" data-pay="${c.id}">تحصيل</button> <button class="btn sm" style="background:#FEE2E2;color:var(--red)" data-adddebt="${c.id}">+ مديونية</button> <button class="btn o sm" data-open="${c.id}">كشف حساب</button>${isCashier() ? "" : ` <button class="icon-btn" data-delc="${c.id}" title="امسح الزبون">${I("trash")}</button>`}</td></tr>`; }).join("")}</table>`
       : `<div class="empty">${I("users")}<div>لسه مفيش زباين آجل — اختار «آجل» في الكاشير وهيتسجل الزبون لوحده</div></div>`}</div>`;
   $("#dq").oninput = e => { debtQuery = e.target.value.trim(); pDebts(el); $("#dq").focus(); $("#dq").setSelectionRange(99, 99); };
   $("#addC").onclick = () => customerModal(null, () => pDebts(el));
   $$("[data-pay]", el).forEach(b => b.onclick = () => paymentModal(b.dataset.pay, () => pDebts(el)));
   $$("[data-open]", el).forEach(b => b.onclick = () => statementModal(b.dataset.open, () => pDebts(el)));
   $$("[data-adddebt]", el).forEach(b => b.onclick = () => debtModal(b.dataset.adddebt, () => pDebts(el)));
+  $$("[data-delc]", el).forEach(b => b.onclick = () => deleteCustomer(b.dataset.delc, () => pDebts(el)));
+}
+async function deleteCustomer(cid, after) {
+  if (isCashier()) return toast("مسح الزباين للمدير بس", "e");
+  const c = S.customers.find(x => x.id === cid); if (!c) return; const bal = custBalance(cid);
+  const msg = bal > 0 ? `<b>${esc(c.name)}</b> لسه عليه <b style="color:var(--red)">${fmt(bal)} ${esc(cur())}</b>.<br>لو مسحته، الفلوس دي هتتشال من إجمالي الآجل ومش هتظهر تاني.<br><span style="color:var(--muted);font-size:13px">فواتيره القديمة هتفضل موجودة في الفواتير والتقارير.</span>`
+    : bal < 0 ? `<b>${esc(c.name)}</b> ليه عندك <b>${fmt(-bal)} ${esc(cur())}</b>. تمسحه برضه؟<br><span style="color:var(--muted);font-size:13px">فواتيره القديمة هتفضل موجودة في الفواتير والتقارير.</span>`
+    : `تمسح <b>${esc(c.name)}</b> من الآجل؟<br><span style="color:var(--muted);font-size:13px">فواتيره القديمة هتفضل موجودة في الفواتير والتقارير.</span>`;
+  if (!(await ask(msg, "امسح الزبون"))) return;
+  c.del = true; c.delAt = new Date().toISOString(); c.delBal = r2(bal);
+  audit("حذف زبون من الآجل", `${c.name}${bal ? " — كان عليه " + fmt(bal) : ""}`);
+  save(); toast(`اتمسح ${c.name} ✓`, "s"); after && after();
 }
 function debtModal(cid, after) {
   const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
@@ -1906,7 +1936,7 @@ function customerModal(c, after) {
   $("#c_n", m).focus();
   $("#c_s", m).onclick = () => {
     const n = $("#c_n", m).value.trim(); if (!n) return toast("اكتب الاسم", "e");
-    if (S.customers.some(x => x.id !== c.id && x.name === n)) return toast("في زبون بنفس الاسم", "e");
+    if (liveCust().some(x => x.id !== c.id && x.name === n)) return toast("في زبون بنفس الاسم", "e");
     c.name = n; c.phone = $("#c_p", m).value.trim();
     const i = S.customers.findIndex(x => x.id === c.id); if (i >= 0) S.customers[i] = c; else S.customers.push(c);
     S.invoices.forEach(iv => { if (iv.cid === c.id) iv.customer = c.name; });
@@ -1914,6 +1944,21 @@ function customerModal(c, after) {
     if (ob > 0) S.payments.push({ id: uid(), cid: c.id, kind: "debt", date: new Date().toISOString(), amount: r2(ob), note: "رصيد سابق", user: currentUser.name });
     save(); m.close(); after && after();
   };
+}
+function editMoveModal(pid, after) {
+  const px = S.payments.find(x => x.id === pid); if (!px) return; const dbt = isDebt(px), c = S.customers.find(x => x.id === px.cid) || {};
+  const d = new Date(px.date), dv = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const m = modal({ title: dbt ? `تعديل مديونية — ${esc(c.name || "")}` : `تعديل تحصيل — ${esc(c.name || "")}`, body: `<div class="fields">
+      <div><label class="f">المبلغ</label><input class="inp" id="em_a" type="number" min="0" value="${num(px.amount)}" style="font-size:20px"></div>
+      <div><label class="f">التاريخ</label><input class="inp" id="em_d" type="date" value="${dv}"></div>
+      <div class="full"><label class="f">ملاحظة</label><input class="inp" id="em_n" value="${esc(px.note || "")}"></div></div>`,
+    foot: `<button class="btn p" id="em_ok">${I("save")} حفظ التعديل</button>` });
+  $("#em_a", m).focus(); $("#em_a", m).select();
+  $("#em_ok", m).onclick = () => { const a = r2(num($("#em_a", m).value)); if (!(a > 0)) return toast("اكتب مبلغ صحيح", "e");
+    const old = num(px.amount), dd = $("#em_d", m).value; px.amount = a; px.note = $("#em_n", m).value.trim();
+    if (dd && dd !== dv) { const nd = new Date(px.date), [y, mo, da] = dd.split("-").map(Number); nd.setFullYear(y, mo - 1, da); px.date = nd.toISOString(); }
+    px.editedAt = new Date().toISOString(); audit(dbt ? "تعديل مديونية" : "تعديل تحصيل", `${c.name || ""} — من ${fmt(old)} لـ ${fmt(a)}`);
+    save(); m.close(); toast("اتعدّل ✓", "s"); after && after(); };
 }
 function paymentModal(cid, after) {
   const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
@@ -1941,13 +1986,15 @@ function statementModal(cid, after) {
   const m = modal({ title: `كشف حساب: ${esc(c.name)}`, wide: true,
     body: `<div class="banner ${bal > 0 ? "r" : "b"}" style="font-size:16px">الرصيد الحالي: <b>${fmt(bal)} ${esc(cur())}</b></div>
       ${moves.length ? `<table class="t"><tr><th>التاريخ</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th><th></th></tr>
-      ${moves.map(x => { run += x.debit - x.credit; return `<tr><td>${dshow(x.d)}</td><td>${esc(x.t)}</td><td class="money" style="color:var(--red)">${x.debit ? fmt(x.debit) : ""}</td><td class="money" style="color:var(--green)">${x.credit ? fmt(x.credit) : ""}</td><td class="money"><b>${fmt(run)}</b></td><td>${x.pid ? `<button class="icon-btn" data-delp="${x.pid}" data-dbt="${x.dbt || ""}">${I("trash")}</button>` : ""}</td></tr>`; }).join("")}</table>` : `<div class="empty">مفيش حركات</div>`}`,
-    foot: `<button class="btn g" data-pp>تحصيل</button><button class="btn" style="background:#FEE2E2;color:var(--red)" data-ad>+ مديونية</button><button class="btn o" data-prs>${I("print")} طباعة الكشف</button><button class="btn o" data-was>${I("wa")} ابعت الكشف صورة</button>${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
+      ${moves.map(x => { run += x.debit - x.credit; return `<tr><td>${dshow(x.d)}</td><td>${esc(x.t)}</td><td class="money" style="color:var(--red)">${x.debit ? fmt(x.debit) : ""}</td><td class="money" style="color:var(--green)">${x.credit ? fmt(x.credit) : ""}</td><td class="money"><b>${fmt(run)}</b></td><td style="white-space:nowrap">${x.pid ? `<button class="icon-btn" data-edp="${x.pid}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-delp="${x.pid}" data-dbt="${x.dbt || ""}" title="مسح">${I("trash")}</button>` : ""}</td></tr>`; }).join("")}</table>` : `<div class="empty">مفيش حركات</div>`}`,
+    foot: `<button class="btn g" data-pp>تحصيل</button><button class="btn" style="background:#FEE2E2;color:var(--red)" data-ad>+ مديونية</button><button class="btn o" data-prs>${I("print")} طباعة الكشف</button><button class="btn o" data-was>${I("wa")} ابعت الكشف صورة</button>${isCashier() ? "" : `<button class="btn" style="background:#FEE2E2;color:var(--red)" data-delc2>${I("trash")} امسح الزبون</button>`}${remind ? `<a class="btn o" style="text-decoration:none" target="_blank" href="${remind}">${I("wa")} تذكير على واتساب</a>` : ""}<button class="btn o" data-ed>${I("edit")} تعديل البيانات</button>` });
   $("[data-pp]", m).onclick = () => { m.close(); paymentModal(cid, after); };
   $("[data-prs]", m).onclick = () => printStatement(cid);
   $("[data-was]", m).onclick = async () => { const b = $("[data-was]", m); b.disabled = true; try { await shareStatement(cid); } finally { b.disabled = false; } };
   $("[data-ed]", m).onclick = () => { m.close(); customerModal(c, after); };
+  const dc = $("[data-delc2]", m); if (dc) dc.onclick = () => { m.close(); deleteCustomer(cid, after); };
   $("[data-ad]", m).onclick = () => { m.close(); debtModal(cid, () => { after && after(); statementModal(cid, after); }); };
+  $$("[data-edp]", m).forEach(b => b.onclick = () => { m.close(); editMoveModal(b.dataset.edp, () => { after && after(); statementModal(cid, after); }); });
   $$("[data-delp]", m).forEach(b => b.onclick = async () => { if (await ask(b.dataset.dbt ? "تمسح المديونية دي؟" : "تمسح التحصيل ده؟", "امسح")) { const px = S.payments.find(x => x.id === b.dataset.delp); if (px) audit(isDebt(px) ? "حذف مديونية يدوية" : "حذف تحصيل", `${(S.customers.find(c => c.id === px.cid) || {}).name || ""} — ${fmt(px.amount)}`); S.payments = S.payments.filter(x => x.id !== b.dataset.delp); save(); m.close(); statementModal(cid, after); after && after(); } });
 }
 
@@ -1956,6 +2003,7 @@ function statementModal(cid, after) {
 
 /* ================= محلات الموبايلات: شراء الأجهزة المستعملة ================= */
 const isMobileShop = () => S.settings.shopType === "mobile";
+const liveCust = () => S.customers.filter(c => !c.del);
 const addonVisible = a => !a.only || S.settings.shopType === a.only;
 const PH_STORAGE = ["16GB", "32GB", "64GB", "128GB", "256GB", "512GB", "1TB"], PH_RAM = ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"];
 const PH_COND = ["ممتاز (زي الجديد)", "كويس جدًا", "كويس", "فيه خدوش", "فيه عيوب"];
@@ -2003,7 +2051,7 @@ function pPhones(el) {
 }
 function buyPhoneModal(after) {
   const opts = (a, ph) => `<option value="">${ph}</option>` + a.map(x => `<option>${x}</option>`).join("");
-  const sellers = S.customers.filter(c => c.phone);
+  const sellers = liveCust().filter(c => c.phone);
   const m = modal({ title: "📥 شراء جهاز مستعمل من زبون", wide: true, body: `
     <div style="font-weight:800;color:var(--navy);margin-bottom:8px">👤 بيانات البائع</div>
     <div class="fields"><div class="full"><label class="f">زبون موجود قبل كده؟ (اكتب الاسم أو الموبايل)</label><input class="inp" id="ph_find" list="ph_sl" placeholder="سيبها فاضية لو بائع جديد"><datalist id="ph_sl">${sellers.map(c => `<option value="${esc(c.name)} — ${esc(c.phone)}">`).join("")}</datalist></div>
@@ -2039,7 +2087,7 @@ function buyPhoneModal(after) {
     const dup = S.products.find(p => p.ph && phLoc(p) !== "sold" && [p.ph.imei1, p.ph.imei2].includes(imei1));
     if (dup && !(await ask(`الجهاز ده (IMEI ${esc(imei1)}) متسجل عندك وموجود: «${esc(dup.name)}». تسجله تاني برضه؟`, "سجّل", false))) return;
     const cost = num(v("ph_bp")), to = $("#ph_to", m) && $("#ph_to", m).value === "wh" ? "wh" : "shop", fd = $("#ph_dr", m).checked;
-    const sp = v("ph_sp"); let c = S.customers.find(x => x.phone && x.phone.replace(/\D/g, "") === sp.replace(/\D/g, ""));
+    const sp = v("ph_sp"); let c = liveCust().find(x => x.phone && x.phone.replace(/\D/g, "") === sp.replace(/\D/g, ""));
     if (!c) { c = { id: uid(), name: v("ph_sn"), phone: sp, created: new Date().toISOString() }; S.customers.push(c); }
     c.nid = nid; if (!c.name) c.name = v("ph_sn");
     S.meta.phNo = (S.meta.phNo || 0) + 1;
@@ -2077,10 +2125,10 @@ function phoneLabelModal(p) {
   const m = modal({ title: "🏷️ باركود الجهاز", body: `<p style="margin-bottom:12px">الصق الباركود ده على <b>${esc(p.name)}</b>، ولما تبيعه اعمله سكان من الكاشير.</p>
     <div class="fields"><div><label class="f">مقاس الملصق</label><select class="inp" id="pl_sz"><option value="38x25">طابعة ملصقات 38×25 مم</option><option value="50x30">طابعة ملصقات 50×30 مم</option><option value="A4">ورق A4</option></select></div>
     <div><label class="f">عدد النسخ</label><input class="inp" id="pl_n" type="number" min="1" max="10" value="1"></div>
-    <div class="full"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="pl_pr" checked> اطبع السعر على الملصق</label></div></div>`,
+    <div class="full"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="pl_pr"${S.settings.lblNoPrice ? "" : " checked"}> اطبع السعر على الملصق</label></div></div>`,
     foot: `<button class="btn p" id="pl_go">${I("print")} اطبع الباركود</button>` });
   $("#pl_sz", m).value = S.settings.phLbl || "38x25";
-  $("#pl_go", m).onclick = () => { const size = $("#pl_sz", m).value; S.settings.phLbl = size; save(); m.close(); printPhoneLabel(p, size, Math.max(1, Math.min(10, num($("#pl_n", m).value))), $("#pl_pr", m).checked); };
+  $("#pl_go", m).onclick = () => { const size = $("#pl_sz", m).value; S.settings.phLbl = size; S.settings.lblNoPrice = !$("#pl_pr", m).checked; save(); m.close(); printPhoneLabel(p, size, Math.max(1, Math.min(10, num($("#pl_n", m).value))), $("#pl_pr", m).checked); };
 }
 function printPhoneLabel(p, size = "38x25", n = 1, withPrice = true) {
   const [w, h] = size === "A4" ? [63, 33] : size.split("x").map(Number), d = p.ph || {}, small = h < 28;
@@ -2191,7 +2239,7 @@ function notifs() {
   if (has("warehouse")) { const need = S.products.filter(p => p.stock <= num(p.min) && num(p.wh) > 0); if (need.length) L.push({ id: "wh-" + need.map(p => p.id).join("").slice(0, 60), ic: "folder", c: "var(--blue)", t: `📦 ${need.length} صنف موجود في المخزن`, b: `${names(need)} — قربوا يخلصوا في المحل، حوّلهم من المخزن.`, act: ["افتح المخزن", () => go("warehouse")], p: 1 }); }
   const bdays = S.meta.lastBackup ? (now - new Date(S.meta.lastBackup)) / 864e5 : 999;
   if (S.invoices.length >= 5 && bdays > 7) L.push({ id: "bk-" + dkey(new Date()), ic: "save", c: "var(--purple)", t: "💾 اعمل نسخة احتياطية", b: S.meta.lastBackup ? `آخر نسخة من ${Math.floor(bdays)} يوم.` : "لسه معملتش ولا نسخة — لو حصل حاجة للجهاز بياناتك ممكن تضيع.", act: ["فعّل النسخ التلقائي", pickBackupDir], p: 1 });
-  if (has("debts")) { const old = S.customers.filter(c => custBalance(c.id) > 0 && (now - new Date(lastMove(c.id) || 0)) > 30 * 864e5); if (old.length) L.push({ id: "debt-" + dkey(new Date()).slice(0, 7) + old.length, ic: "users", c: "var(--red)", t: `📒 ${old.length} زبون عليهم فلوس من أكتر من شهر`, b: old.slice(0, 3).map(c => `${c.name} (${fmt(custBalance(c.id))})`).join("، "), act: ["افتح الآجل", () => go("debts")], p: 1 }); }
+  if (has("debts")) { const old = liveCust().filter(c => custBalance(c.id) > 0 && (now - new Date(lastMove(c.id) || 0)) > 30 * 864e5); if (old.length) L.push({ id: "debt-" + dkey(new Date()).slice(0, 7) + old.length, ic: "users", c: "var(--red)", t: `📒 ${old.length} زبون عليهم فلوس من أكتر من شهر`, b: old.slice(0, 3).map(c => `${c.name} (${fmt(custBalance(c.id))})`).join("، "), act: ["افتح الآجل", () => go("debts")], p: 1 }); }
   const sh = openShift(); if (sh && now - new Date(sh.openedAt) > 14 * 3600e3) L.push({ id: "shift-" + sh.id, ic: "lock", c: "var(--navy)", t: `🔐 الوردية مفتوحة من ${Math.floor((now - new Date(sh.openedAt)) / 3600e3)} ساعة`, b: "قفّلها وعدّ الدرج عشان حساباتك تفضل مظبوطة.", act: ["قفّل الوردية", closeShiftModal], p: 1 });
   return L;
 }
@@ -2385,7 +2433,7 @@ function finStatement(from, to) {
   const coll = S.payments.filter(x => !isDebt(x) && inR(x.date)).reduce((a, x) => a + num(x.amount), 0), cashRef = rets.reduce((a, r) => a + ((r.refundMethod || "كاش") === "كاش" ? num(r.cash) : 0), 0);
   const credit = real.reduce((a, i) => a + creditOf(i), 0) - rets.reduce((a, r) => a + num(r.debtCut), 0);
   return { gross: r2(gross), disc: r2(disc), retVal: r2(retVal), net: r2(net), cogs: r2(cogs), gp: r2(gp), opx: r2(opx), np: r2(gp - opx), cashIn: r2(cashSales + coll - cashRef), credit: r2(credit),
-    custDebt: r2(S.customers.reduce((a, c) => a + Math.max(0, custBalance(c.id)), 0)), supDebt: r2((S.suppliers || []).reduce((a, c) => a + Math.max(0, supBalance(c.id)), 0)) };
+    custDebt: r2(liveCust().reduce((a, c) => a + Math.max(0, custBalance(c.id)), 0)), supDebt: r2((S.suppliers || []).reduce((a, c) => a + Math.max(0, supBalance(c.id)), 0)) };
 }
 function valuationModal() {
   const rows = S.products.map(p => { const q = Math.max(0, num(p.stock)) + Math.max(0, num(p.wh)), c = costOf(p); return { p, q, c, v: r2(q * c) }; }).sort((a, b) => b.v - a.v), tot = r2(rows.reduce((a, x) => a + x.v, 0));
@@ -3406,7 +3454,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.2";
+  const EMBEDDED = "1.9.3";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
