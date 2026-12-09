@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.0";
+const VERSION = "1.9.1";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -629,7 +629,7 @@ async function verifyLic2(tok) {
 // كود الترشيح = رقم الجهاز + حرفين تحقق (عشان نعرف مين رشّح، ومحدش يألّف كود)
 function refCodeFor(dev) {
   const d = String(dev).replace(/^DF-/, "").toUpperCase(), h = h53(d + "|ref|" + SECRET, 21);
-  return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) % 32];
+  return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) & 31];
 }
 function refValid(code) {
   const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -2480,6 +2480,21 @@ async function checkRevoked() {
     else if (r.status === 404 && S.meta.revoked) { delete S.meta.revoked; audit("اتفعّل التفعيل تاني", ""); save(); topChips(); }
   } catch { /* مفيش نت — نحاول بعدين */ }
 }
+/* ===== تفعيل عن بُعد: الأدمن بيكتب licenses/{deviceId} والبرنامج بيلقطه ===== */
+let licBusy = false;
+async function checkLicense() {
+  if (licBusy || fullBundle() || lockedOut() || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
+  try {
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/licenses/${encodeURIComponent(S.meta.deviceId)}`, { cache: "no-store" });
+    if (!r.ok) return; const k = String(((await r.json()).fields?.key?.stringValue) || "").trim(); if (!k) return;
+    const cur = licMask(); let mask = 0;
+    if (/^DF2\./.test(k)) { if (k === S.meta.key2) return; mask = await verifyLic2(k); if (!(mask & 1) || (mask | cur) === cur) return; S.meta.key2 = k; LIC2 = mask; }
+    else { if (!ACCEPT_LEGACY || k === S.meta.key) return; mask = maskOfKey(k.toUpperCase()); if (!(mask & 1) || (mask | cur) === cur) return; S.meta.key = k.toUpperCase(); }
+    audit("تفعيل عن بُعد من الدعم", "mask " + mask); save(); statsSoon(2000); try { topChips(); } catch {}
+    const names = isFullMask(mask) ? ["الباقة الكاملة (كل الإضافات)"] : ADDONS.filter(x => mask >> x.bit & 1).map(x => x.name);
+    toast(`✅ تم تفعيل دفترك${names.length ? " — الإضافات: " + names.join("، ") : ""}`, "s"); try { go(current); } catch {}
+  } catch {} finally { licBusy = false; }
+}
 async function checkNews() {
   if (!navigator.onLine || !S.meta.onboarded) return;
   try {
@@ -3148,7 +3163,7 @@ async function boot() {
   statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
   setTimeout(checkRevoked, 9000); setInterval(checkRevoked, 3 * 3600e3);
-  setTimeout(checkNews, 6000); S.meta.lastOpenPrev = S.meta.lastOpen; S.meta.lastOpen = new Date().toISOString();
+  setTimeout(checkNews, 6000); setTimeout(checkLicense, 4000); setInterval(checkLicense, 15 * 60e3); addEventListener("focus", () => checkLicense()); addEventListener("online", () => checkLicense()); S.meta.lastOpenPrev = S.meta.lastOpen; S.meta.lastOpen = new Date().toISOString();
   loadVapid().then(() => { if (!pushCapable() || S.meta.pushOff) return; if (nPerm() === "granted") setTimeout(pushSubscribe, 2000); else if (S.meta.onboarded && S.invoices.length) setTimeout(() => pushAsk(), 20000); });
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
@@ -3162,7 +3177,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.0";
+  const EMBEDDED = "1.9.1";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;

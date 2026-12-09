@@ -147,8 +147,8 @@ const L = {
   agoM: "من {0} دقيقة", agoH: "من {0} ساعة", agoD: "من {0} يوم", now: "دلوقتي",
   genH: "توليد كود التفعيل", genP: "اكتب رقم جهاز العميل، واختار اللي دفع تمنه، وانسخ الرسالة", noSecret: "المتصفح ده لسه مش مربوط بالمفتاح السري.<br>افتح ملف <b>Daftarak-Admin-PRIVATE.html</b> اللي على جهازك ودوس «افتح لوحة التحكم» مرة واحدة، وبعدها التوليد هيشتغل هنا على طول.",
   genOwner: "توليد أكواد التفعيل لصاحب الحساب بس.", refPh: "كود الترشيح (لو العميل جاي بترشيح)", baseOnly: "البرنامج بس", fullB: "الباقة الكاملة",
-  shopName: "اسم المحل", custPhone: "رقم واتساب العميل", actType: "نوع النشاط", source: "جه منين؟", total: "الإجمالي: {0} ج", fullNote: " (باقة كاملة، بتشمل أي إضافة جديدة)", afterRef: " بعد خصم الترشيح (بدل {0})",
-  copySave: "نسخ رسالة التفعيل وحفظ العميل", saving: "بيحفظ…", saved: "اتنسخت واتحفظت ✓", refOk: "✓ مرشّح من الجهاز {0}، خصم {1}%. وصاحب الكود ليه خصم {1}% على إضافة أو لايف", refSelf: "⚠ ده كود العميل نفسه", refBad: "✗ كود الترشيح غلط",
+  shopName: "اسم المحل", custPhone: "رقم واتساب العميل", actType: "نوع النشاط", source: "جه منين؟", total: "الإجمالي: {0} ج", fullNote: " (باقة كاملة، بتشمل أي إضافة جديدة)", afterRef: " بعد الخصم (بدل {0})",
+  copySave: "نسخ رسالة التفعيل وحفظ العميل", remote: "📲 فعّل عن بُعد + احفظ", remoting: "بيفعّل…", remoted: "✓ اتفعّل عن بُعد — هيشتغل عند العميل خلال دقايق لما يفتح البرنامج وفيه نت", remoteFail: "✗ مقدرتش أكتب التفعيل — اتأكد إن قواعد Firestore فيها licenses", discPh: "خصم (ج)", extraName: "إضافة خاصة (مثلاً: إضافة محلات موبايل)", extraAmt: "المبلغ", addExtra: "+ بند زيادة", finalPh: "المبلغ النهائي (ج) — سيبه فاضي للحساب التلقائي", calcLine: "الحساب: {0}", actRemote: "فعّل", saving: "بيحفظ…", saved: "اتنسخت واتحفظت ✓", refOk: "✓ مرشّح من الجهاز {0}، خصم {1}%. وصاحب الكود ليه خصم {1}% على إضافة أو لايف", refSelf: "⚠ ده كود العميل نفسه", refBad: "✗ كود الترشيح غلط",
   srcs: ["إعلان فيسبوك", "انستجرام", "تيك توك", "ترشيح", "جروب / بوست", "معرفة شخصية", "تاني"],
   custH: "العملاء اللي اشتروا", custP: "بيتسجلوا تلقائي لما تنسخ رسالة التفعيل", kCust: "عميل اشترى", kRev: "إجمالي المبيعات (ج)", kAvg: "متوسط العميل (ج)", kRef: "جم بترشيح",
   bySrc: "جم منين؟", topRef: "أكتر ناس رشّحوا", topAdd: "الإضافات الأكتر مبيعًا", importOld: "استيراد نسخة احتياطية قديمة",
@@ -192,8 +192,8 @@ const L = {
   agoM: "{0} min ago", agoH: "{0} h ago", agoD: "{0} days ago", now: "just now",
   genH: "Generate a license key", genP: "Enter the customer's device ID, pick what they paid for, and copy the message", noSecret: "This browser isn't linked to the secret key yet.<br>Open <b>Daftarak-Admin-PRIVATE.html</b> on your computer and press \"Open dashboard\" once; key generation will then work here.",
   genOwner: "Only the account owner can generate license keys.", refPh: "Referral code (if referred)", baseOnly: "App only", fullB: "Full bundle",
-  shopName: "Shop name", custPhone: "Customer WhatsApp", actType: "Business type", source: "Lead source", total: "Total: {0} EGP", fullNote: " (full bundle, includes future add-ons)", afterRef: " after referral discount (was {0})",
-  copySave: "Copy activation message & save customer", saving: "Saving…", saved: "Copied & saved ✓", refOk: "✓ Referred by {0}: {1}% off. The referrer also gets {1}% off an add-on or live session", refSelf: "⚠ That's the customer's own code", refBad: "✗ Invalid referral code",
+  shopName: "Shop name", custPhone: "Customer WhatsApp", actType: "Business type", source: "Lead source", total: "Total: {0} EGP", fullNote: " (full bundle, includes future add-ons)", afterRef: " after discount (was {0})",
+  copySave: "Copy activation message & save customer", remote: "📲 Activate remotely + save", remoting: "Activating…", remoted: "✓ Activated remotely — applies within minutes when the customer opens the app online", remoteFail: "✗ Could not write the license — check Firestore rules for licenses", discPh: "Discount (EGP)", extraName: "Custom item (e.g. Mobile shops add-on)", extraAmt: "Amount", addExtra: "+ Extra item", finalPh: "Final amount (EGP) — leave empty for auto", calcLine: "Breakdown: {0}", actRemote: "Activate", saving: "Saving…", saved: "Copied & saved ✓", refOk: "✓ Referred by {0}: {1}% off. The referrer also gets {1}% off an add-on or live session", refSelf: "⚠ That's the customer's own code", refBad: "✗ Invalid referral code",
   srcs: ["Facebook ad", "Instagram", "TikTok", "Referral", "Group / post", "Personal contact", "Other"],
   custH: "Paying customers", custP: "Saved automatically when you copy an activation message", kCust: "Customers", kRev: "Total revenue (EGP)", kAvg: "Avg. per customer (EGP)", kRef: "Referred",
   bySrc: "Lead source", topRef: "Top referrers", topAdd: "Best-selling add-ons", importOld: "Import old backup",
@@ -269,11 +269,11 @@ const ALPH = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 function keyFor(dev, mask = 1) { const S = SECRET(); dev = dev.trim().toUpperCase(); mask = mask | 1; let n1 = h53(dev + "|" + mask + "|" + S, 7), n2 = h53(S + "|" + mask + "|" + dev, 13), s = "";
   for (let i = 0; i < 6; i++) { s += ALPH[n1 % 32]; n1 = Math.floor(n1 / 32); } for (let i = 0; i < 6; i++) { s += ALPH[n2 % 32]; n2 = Math.floor(n2 / 32); }
   return s.slice(0, 4) + "-" + s.slice(4, 8) + "-" + s.slice(8, 12) + "-" + ALPH[mask >> 5 & 31] + ALPH[mask & 31]; }
-function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase(), h = h53(d + "|ref|" + SECRET(), 21); return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) % 32]; }
+function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase(), h = h53(d + "|ref|" + SECRET(), 21); return "R" + d.slice(0, 4) + "-" + d.slice(4, 8) + ALPH[h % 32] + ALPH[(h >> 5) & 31]; }
 function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
 
 /* ================= auth & roles ================= */
-let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {};
+let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "";
 const isOwner = () => role === "owner", canEdit = () => role === "owner" || role === "editor";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = t("loginFail") + e.code);
 $("#out").onclick = () => signOut(auth);
@@ -322,7 +322,7 @@ setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === 
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
 async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
-  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", at: c.at || "", addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
+  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", disc: +c.disc || 0, note: c.note || "", at: c.at || "", addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
 const head = (h, p, extra = "") => `<div class="ph"><div><h1>${h}</h1><p>${p}</p></div><div class="sp"></div>${extra}${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>`;
 const barsHtml = (obj, color = "var(--teal)") => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...e.map(x => x[1]));
   return e.length ? `<div class="bars">${e.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${v / mx * 100}%;background:${color}"></i></div><b>${v}</b></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`; };
@@ -369,7 +369,7 @@ function renderTrack() {
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
+      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
   $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; renderTrack(); });
@@ -384,6 +384,7 @@ function renderTrack() {
       await reload(true);
     } catch { toast(t("rulesFail")); }
   });
+  $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
@@ -399,32 +400,54 @@ function renderGen() {
     <div class="tools" style="justify-content:center;margin-top:6px"><button class="btn" id="none">${t("baseOnly")}</button><button class="btn y" id="all">⭐ ${t("fullB")}</button></div>
     <div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
     <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="0">${t("expPerm")}</option><option value="365">${t("exp1y")}</option><option value="182">${t("exp6m")}</option><option value="31">${t("exp1m")}</option></select></label></div>
+    <div id="extras" style="display:grid;gap:6px"></div>
+    <div class="tools" style="justify-content:center;margin:8px 0"><button class="btn" id="addx">${t("addExtra")}</button></div>
+    <div class="f4" style="grid-template-columns:1fr 2fr;margin-bottom:10px"><input class="inp" id="disc" type="number" min="0" placeholder="${t("discPh")}"><input class="inp" id="final" type="number" min="0" placeholder="${t("finalPh")}"></div>
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
       <select class="inp" id="ctype"><option value="">${t("actType")}</option>${Object.values(L.ar.types).map(x => `<option>${x}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
     <div class="keybox" id="key"></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
-    <div style="text-align:center"><button class="btn y" id="copy" style="margin-top:12px;padding:12px 20px">${t("copySave")}</button></div>
+    <div class="mut" id="brk" style="text-align:center;margin-top:4px"></div>
+    <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="copy" style="margin-top:12px;padding:12px 20px">${t("copySave")}</button><button class="btn" id="remote" style="margin-top:12px;padding:12px 20px;background:var(--teal);color:#fff;border-color:var(--teal)">${t("remote")}</button></div>
     <div class="msg" id="msg"></div></div>`;
   const calc = () => { const d = $("#dev").value.trim().toUpperCase(); let mask = 1, sum = BASE; const names = [];
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
     const all = names.length === ADDONS.length; if (all) mask |= 1 << ALL_BIT;
-    const total = all ? BUNDLE : sum, rd = refDev($("#ref").value.trim()), disc = rd && rd !== d ? Math.round(total * REF / 100) : 0;
-    return { d, mask, names, all, total, rd: rd && rd !== d ? rd : "", disc, rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0 }; };
+    const pkg = all ? BUNDLE : sum, rd = refDev($("#ref").value.trim());
+    const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
+    const xsum = extras.reduce((a, x) => a + x.a, 0), total = pkg + xsum;
+    const refDisc = rd && rd !== d ? Math.round(pkg * REF / 100) : 0, manDisc = Math.max(0, +$("#disc").value || 0), disc = refDisc + manDisc;
+    const fin = $("#final").value.trim() === "" ? Math.max(0, total - disc) : Math.max(0, +$("#final").value || 0);
+    const parts = [(all ? "الباقة الكاملة" : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
+    if (refDisc) parts.push("− ترشيح " + refDisc); if (manDisc) parts.push("− خصم " + manDisc);
+    return { d, mask, names, all, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0 }; };
   const upd = async () => { const c = calc();
     $("#refres").textContent = c.rawRef ? (c.rd ? t("refOk", c.rd, REF) : c.selfRef ? t("refSelf") : t("refBad")) : "";
     $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
-    $("#tot").textContent = t("total", c.total - c.disc) + (c.all ? t("fullNote") : "") + (c.disc ? t("afterRef", c.total) : "");
+    $("#tot").textContent = t("total", c.fin) + (c.all ? t("fullNote") : "") + (c.fin !== c.total ? t("afterRef", c.total) : ""); $("#brk").textContent = t("calcLine", c.brk);
     if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#key").textContent = ""; $("#msg").textContent = ""; return; }
     const k = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask); $("#key").textContent = k; $("#key").style.cssText = LICPRIV() ? "word-break:break-all;font-size:12px;line-height:1.5" : "";
-    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
+    $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}${c.extras.filter(x => x.n).length ? "\nوكمان: " + c.extras.filter(x => x.n).map(x => x.n).join("، ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
   el.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); $$("[data-bit]").forEach(c => c.onchange = upd);
+  const addRow = (n = "", a = "") => { const r = document.createElement("div"); r.className = "xr f4"; r.style.cssText = "grid-template-columns:2fr 1fr auto";
+    r.innerHTML = `<input class="inp xn" placeholder="${t("extraName")}" value="${esc(n)}"><input class="inp xa" type="number" placeholder="${t("extraAmt")}" value="${a}"><button class="btn sm">${ic("trash")}</button>`;
+    r.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); r.querySelector("button").onclick = () => { r.remove(); upd(); }; $("#extras").appendChild(r); };
+  $("#addx").onclick = () => addRow();
+  if (prefillDev) { $("#dev").value = prefillDev; const pr = rows.find(r => r.dev === prefillDev); if (pr) { if (pr.phone) $("#cphone").value = pr.phone; const tn = typeName(pr.shopType); if ([...$("#ctype").options].some(o => o.value === tn)) $("#ctype").value = tn; } prefillDev = ""; }
+  const saveSale = async () => { const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
+    const items = (c.all ? ["الباقة الكاملة"] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
+    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk });
+    await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
+  $("#remote").onclick = async () => { const c = calc(); if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#dev").focus(); return; }
+    const b = $("#remote"); b.disabled = true; b.textContent = t("remoting");
+    try { const key = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask);
+      await setDoc(doc(db, "licenses", c.d), { key, mask: c.mask, at: new Date().toISOString(), by: me || "" });
+      await saveSale(); toast(t("remoted")); b.textContent = "✓"; } catch (e) { console.error(e); toast(t("remoteFail")); b.textContent = t("remote"); }
+    b.disabled = false; setTimeout(() => b.textContent = t("remote"), 2500); };
   $("#none").onclick = () => { $$("[data-bit]").forEach(c => c.checked = false); upd(); };
   $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = true); upd(); };
   $("#copy").onclick = async () => { if (!$("#msg").textContent) return; navigator.clipboard.writeText($("#msg").textContent).catch(() => {});
-    const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
-    $("#copy").textContent = t("saving");
-    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: c.all ? ["الباقة الكاملة"] : c.names, total: Math.max(0, c.total - c.disc - prev), ref: c.rd });
-    await reload(); ["cname", "cphone", "ref"].forEach(i => $("#" + i).value = ""); $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = "";
+    $("#copy").textContent = t("saving"); await saveSale();
     $("#copy").textContent = t("saved"); setTimeout(() => $("#copy").textContent = t("copySave"), 1600); };
   upd();
 }
