@@ -1,10 +1,9 @@
 {
- "version": "1.9.3",
+ "version": "1.9.4",
  "notes": [
-  "🧾 إلغاء الفواتير: الأصناف بترجع للمخزون والفلوس بتتظبط لوحدها",
-  "✏️ تعديل أو مسح المديونية والتحصيل، ومسح زبون من الآجل",
-  "🏷️ الباركود من غير سعر — والبرنامج بيفتكر اختيارك",
-  "🧾 كشف حساب العميل يتطبع زي الفاتورة ويتبعت صورة على واتساب"
+  "💳 المحافظ الإلكترونية لمحلات الموبايلات: فودافون واتصالات وأورنج وإنستاباي — تحويل وسحب بالعمولة ورصيد كل خط",
+  "📱 تعديل ومسح الأجهزة المستعملة، وصورة للجهاز، والرقم القومي بقى اختياري",
+  "🔗 الجهاز المفعّل + جهازين مربوطين معاه بياخدوا التفعيل لوحدهم"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -25,5 +24,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.3.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.4.json"
 }
