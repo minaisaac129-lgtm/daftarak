@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.5";
+const VERSION = "1.9.6";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -470,6 +470,7 @@ const ADDONS = [
   { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
   { id: "phones", bit: 8, name: "محلات الموبايلات (شراء وبيع المستعمل)", price: 300, ic: "phone", only: "mobile", desc: "اشتري موبايل مستعمل من زبون وسجّل بياناته (الرقم القومي) وبيانات الجهاز (السريال، المساحة، الرامات، البطارية)، اطبع إيصال شراء وباركود تلزقه على الجهاز وتبيعه بيه." },
   { id: "wallets", bit: 10, name: "المحافظ الإلكترونية", price: 0, ic: "wallet", only: "mobile", hid: true, desc: "فودافون كاش واتصالات وأورنج وإنستاباي: تحويل وسحب بالعمولة ورصيد كل خط، والتحويل بيتضاف في فاتورة الكاشير." },
+  { id: "owner", bit: 11, name: "تحكم كامل للمالك", price: 900, ic: "shield", hid: true, desc: "تعديل الفاتورة بعد ما تتحفظ، إيداع وسحب من الدرج، تعديل البضاعة الداخلة، إلغاء المرتجع، ومربعات الرئيسية بتتفتح — كله باسم اللي عمله." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
@@ -610,6 +611,7 @@ function maskOfKey(k) {
   const mask = ALPH.indexOf(m[2]) * 32 + ALPH.indexOf(m[3]);
   return keyFor(S.meta.deviceId, mask) === k ? mask : 0;
 }
+let LIC2T = 0, LIC2TX = 0; const trialBit = b => !!LIC2T && LIC2TX * 1000 > Date.now() && (LIC2T >> b & 1) === 1; /* تجربة إضافة بمدة: بتفتح الإضافة بس، ولما تخلص البرنامج يفضل شغال */
 let LIC2 = 0, LIC2X = 0;   // الماسك المتحقق منه من الكود الموقّع رقميًا (بيتحسب مرة عند الفتح ومرة عند التفعيل)
 const licExpiry = () => { try { const pl = String(S.meta.key2 || "").split(".")[1]; if (!pl) return 0; const x = pl.replace(/-/g, "+").replace(/_/g, "/"); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)))).x || 0; } catch { return 0; } };
 const licExpired = () => { const x = licExpiry(); return !!(x && Date.now() / 1000 > x); };
@@ -625,7 +627,7 @@ async function verifyLic2(tok) {
     const key = await crypto.subtle.importKey("spki", Uint8Array.from(atob(LIC_PUBKEY), c => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
     if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, u8(sg), new TextEncoder().encode("DF2." + pl)))) return 0;
     const d = JSON.parse(new TextDecoder().decode(u8(pl)));
-    if (d.v !== 2 || String(d.d).toUpperCase() !== String(S.meta.deviceId).toUpperCase()) return 0;
+    if (d.v !== 2 || d.tr || String(d.d).toUpperCase() !== String(S.meta.deviceId).toUpperCase()) return 0;
     if (d.x && Date.now() / 1000 > d.x) return 0;
     LIC2X = d.x || 0; return ((d.m | 1) & 0xFFFF);
   } catch { return 0; }
@@ -646,7 +648,7 @@ const activated = () => (licMask() & 1) === 1;
 const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
 const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
 const fullBundle = () => isFullMask(licMask());
-const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (a.hid) return !lockedOut() && (m & 1) === 1 && (m >> a.bit & 1) === 1; /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1;   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (a.hid) return !lockedOut() && (((m & 1) === 1 && (m >> a.bit & 1) === 1) || trialBit(a.bit)); /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1 || trialBit(a.bit);   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -884,6 +886,15 @@ function pHome(el) {
       : `<div class="empty">${I("receipt")}<div>لسه مفيش فواتير — ابدأ أول بيعة من الكاشير</div></div>`}
     </div>`;
   $$("[data-go]", el).forEach(b => b.onclick = () => go(b.dataset.go));
+  if (ownerOn()) {
+    const ks = $$(".grid.g4 > .kpi", el), to = [() => { invQuery = ""; go("invoices"); }, () => go("reports"), () => { invQuery = ""; go("invoices"); }, () => go("products")];
+    ks.forEach((k, n) => { if (!to[n]) return; k.style.cursor = "pointer"; k.title = "افتح التفاصيل"; k.onclick = to[n]; });
+    const sh0 = ensureShift(), cash0 = shiftSummary(sh0).expected, g4 = $(".grid.g4", el);
+    if (g4) { g4.insertAdjacentHTML("afterend", `<div class="card kpi" id="drawerCard" style="margin-top:14px;cursor:pointer;border:2px dashed #FACC15" title="دوس عشان تعدّل الرصيد"><div class="l">💵 الكاش في الدرج دلوقتي — دوس عشان تعدّله</div><div class="v money">${money(cash0)}</div><div class="ic" style="background:#FEF3C7;color:var(--orange)">${I("edit")}</div></div>`);
+      $("#drawerCard", el).onclick = () => setDrawerModal(sh0, () => pHome(el)); }
+    $$("table.t tr", el).forEach(tr => { const b = tr.querySelector("td b"); const mm = b && /^#(.+)$/.exec(b.textContent.trim()); if (!mm) return; const inv = S.invoices.find(i => String(invLabel(i)) === mm[1]); if (!inv) return; tr.style.cursor = "pointer"; tr.onclick = () => viewInvoice(inv, () => pHome(el)); });
+  }
+  if (LIC2T && LIC2TX * 1000 > Date.now()) { const tn = ADDONS.filter(x => LIC2T >> x.bit & 1).map(x => x.name).join("، "), h = Math.max(1, Math.round((LIC2TX * 1000 - Date.now()) / 36e5)); el.insertAdjacentHTML("afterbegin", `<div class="banner y" style="display:block;margin-bottom:14px;font-weight:700">🎁 بتجرّب «${esc(tn)}» — فاضل ${h > 48 ? Math.round(h / 24) + " يوم" : h + " ساعة"}. عجبتك؟ كلّمنا عشان تفعّلها على طول.</div>`); }
   bindBanner(el); bindWaCard(); bindPushCard();
 }
 const kpi = (l, v, ic, bg, c) => `<div class="card kpi"><div class="l">${l}</div><div class="v money">${v}</div><div class="ic" style="background:${bg};color:${c}">${I(ic)}</div></div>`;
@@ -1469,8 +1480,9 @@ function pPurchases(el) {
   const draw = () => {
     const list = [...S.purchases].reverse().slice(0, 300);
     $("#putable").innerHTML = list.length ? `<table class="t"><tr><th>التاريخ</th><th>الصنف</th><th>الكمية</th><th>سعر الوحدة</th><th>الإجمالي</th><th>المورد</th><th></th></tr>
-      ${list.map(x => `<tr><td>${dshow(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)}</td><td class="money">${fmt(x.cost)}</td><td class="money"><b>${fmt(x.qty * x.cost)}</b></td><td>${esc(x.supplier || "—")}${x.pay === "آجل" ? ' <span class="badge b-low">آجل</span>' : ""}${x.invNo ? ` <span class="badge b-gray">فاتورة ${esc(x.invNo)}</span>` : ""}</td><td><button class="icon-btn" data-d="${x.id}">${I("trash")}</button></td></tr>`).join("")}</table>`
+      ${list.map(x => `<tr><td>${dshow(x.date)}</td><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)}</td><td class="money">${fmt(x.cost)}</td><td class="money"><b>${fmt(x.qty * x.cost)}</b></td><td>${esc(x.supplier || "—")}${x.pay === "آجل" ? ' <span class="badge b-low">آجل</span>' : ""}${x.invNo ? ` <span class="badge b-gray">فاتورة ${esc(x.invNo)}</span>` : ""}</td><td style="white-space:nowrap">${ownerOn() && !x.inv ? `<button class="icon-btn" data-pe="${x.id}" title="تعديل">${I("edit")}</button>` : ""}<button class="icon-btn" data-d="${x.id}">${I("trash")}</button></td></tr>`).join("")}</table>`
       : `<div class="empty">${I("in")}<div>لسه مفيش بضاعة داخلة متسجلة</div></div>`;
+    $$("[data-pe]").forEach(b => b.onclick = () => editPurchaseModal(S.purchases.find(y => y.id === b.dataset.pe), draw));
     $$("[data-d]").forEach(b => b.onclick = async () => {
       const x = S.purchases.find(y => y.id === b.dataset.d);
       if (x.inv) return toast("الصنف ده جزء من فاتورة شراء — امسح الفاتورة كلها من «فواتير الشراء»", "e");
@@ -1785,6 +1797,126 @@ async function voidInvoice(i, after) {
   audit("إلغاء فاتورة", `#${invLabel(i)} — ${fmt(total)}${cash ? " (رجوع كاش " + fmt(cash) + ")" : ""}${debtCut ? " (خصم دين " + fmt(debtCut) + ")" : ""}`);
   save(); toast(`الفاتورة #${invLabel(i)} اتلغت ✓`, "s"); after && after();
 }
+/* ===== إضافة «تحكم كامل للمالك» (مخفية — bit 11): تعديل الفاتورة، حركات الدرج، تعديل المشتريات، إلغاء المرتجع، مربعات الرئيسية ===== */
+const ownerOn = () => has("owner") && !isCashier();
+function viewInvoice(i, after) {
+  const rs = retsOf(i), canEd = ownerOn() && !i.voided && !rs.length && !i.pays;
+  const m = modal({ title: `فاتورة #${invLabel(i)}`, body: `<div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px">${receiptHTML(i)}</div>${retSummaryHTML(i)}
+      ${ownerOn() && rs.length ? `<div style="margin-top:10px"><b style="color:var(--navy)">إلغاء مرتجع:</b>${rs.map(r => `<div class="row" style="justify-content:space-between;margin-top:6px;background:var(--soft);border-radius:10px;padding:8px 10px"><span>${dshow(r.date)} ${tshow(r.date)} — ${fmt(r.total)}${i.voided === r.date ? " (إلغاء الفاتورة)" : ""}</span><button class="btn o sm" data-ur="${r.id}">${I("undo")} الغيه</button></div>`).join("")}</div>` : ""}`,
+    foot: `<button class="btn p" data-pp>${I("print")} طباعة</button>${canEd ? `<button class="btn o" data-ei>${I("edit")} تعديل الفاتورة</button>` : ""}` });
+  $("[data-pp]", m).onclick = () => printReceipt(i);
+  if ($("[data-ei]", m)) $("[data-ei]", m).onclick = () => { m.close(); editInvoiceModal(i, after); };
+  $$("[data-ur]", m).forEach(b => b.onclick = async () => { if (await undoReturn(S.returns.find(r => r.id === b.dataset.ur), i)) { m.close(); after && after(); } });
+}
+function editInvoiceModal(i, after) {
+  if (!ownerOn()) return;
+  if (i.voided || retsOf(i).length) return toast("الفاتورة دي عليها مرتجع أو ملغاة — الغي المرتجع الأول", "e");
+  if (i.pays) return toast("الفاتورة دي مدفوعة بكذا طريقة — الغيها واعملها من جديد", "e");
+  const L = i.items.map(x => ({ ...x, del: false })), credit = i.method === "آجل";
+  const methods = credit ? ["آجل"] : PAY_METHODS;
+  const m = modal({ title: `✏️ تعديل فاتورة #${invLabel(i)}`, wide: true, body: `
+    <p style="color:var(--muted);line-height:1.8;margin-bottom:10px">غيّر الكمية أو السعر أو شيل صنف. المخزون والحسابات بيتظبطوا لوحدهم، والتعديل بيتسجل باسمك في سجل التغييرات.</p>
+    <table class="t"><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr>
+    ${L.map((x, k) => { const fixed = x.wop || (prodById(x.pid) || {}).ph; return `<tr data-row="${k}"><td><b>${esc(x.name)}</b></td>
+      <td>${fixed ? fmt(x.qty) : `<input class="inp" type="number" min="0" step="any" data-eq="${k}" value="${x.qty}" style="width:90px">`}</td>
+      <td>${x.wop ? fmt(x.price) : `<input class="inp" type="number" min="0" step="any" data-ep="${k}" value="${x.price}" style="width:100px">`}</td>
+      <td class="money" data-et="${k}">${fmt(x.qty * x.price)}</td><td><button class="icon-btn" data-ex="${k}" title="شيل الصنف">${I("trash")}</button></td></tr>`; }).join("")}</table>
+    <div class="fields" style="margin-top:12px"><div><label class="f">الخصم</label><input class="inp" id="ei_disc" type="number" min="0" value="${num(i.discount) || ""}"></div>
+      <div><label class="f">طريقة الدفع</label><select class="inp" id="ei_m">${methods.map(x => `<option${x === i.method ? " selected" : ""}>${x}</option>`).join("")}</select></div>
+      <div><label class="f">اسم العميل</label><input class="inp" id="ei_c" value="${esc(i.customer || "")}" ${credit ? "disabled" : ""}></div>
+      <div><label class="f">سبب التعديل *</label><input class="inp" id="ei_r" placeholder="مثلاً: الكاشير كتب سعر غلط"></div></div>
+    <div id="ei_sum" class="banner b" style="margin-top:12px;display:block;font-weight:700"></div>`,
+    foot: `<button class="btn p" id="ei_ok">${I("save")} حفظ التعديل</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  const tot = () => { const sub = r2(L.filter(x => !x.del).reduce((a, x) => a + num(x.qty) * num(x.price), 0)); return { sub, total: r2(sub - num($("#ei_disc", m).value)) }; };
+  const calc = () => { L.forEach((x, k) => { const c = $(`[data-et="${k}"]`, m); if (c) c.textContent = x.del ? "—" : fmt(num(x.qty) * num(x.price)); const r = $(`[data-row="${k}"]`, m); if (r) r.style.opacity = x.del ? .35 : 1; });
+    const t = tot(); $("#ei_sum", m).innerHTML = `الإجمالي كان <b>${fmt(i.total)}</b> ← بقى <b>${fmt(t.total)}</b>${t.total !== i.total ? ` (${t.total > i.total ? "+" : "−"}${fmt(Math.abs(t.total - i.total))})` : ""}${credit ? `<br>على حساب ${esc(i.customer || "العميل")}: ${fmt(Math.max(0, t.total - num(i.paid)))}` : ""}`; };
+  $$("[data-eq]", m).forEach(e => e.oninput = () => { L[e.dataset.eq].qty = Math.max(0, num(e.value)); calc(); });
+  $$("[data-ep]", m).forEach(e => e.oninput = () => { L[e.dataset.ep].price = Math.max(0, num(e.value)); calc(); });
+  $$("[data-ex]", m).forEach(b => b.onclick = () => { const x = L[b.dataset.ex]; x.del = !x.del; calc(); });
+  $("#ei_disc", m).oninput = calc; calc();
+  $("#ei_ok", m).onclick = async () => {
+    const reason = $("#ei_r", m).value.trim(); if (!reason) { $("#ei_r", m).focus(); return toast("اكتب سبب التعديل", "e"); }
+    const keep = L.filter(x => !x.del && num(x.qty) > 0); if (!keep.length) return toast("مينفعش الفاتورة تبقى فاضية — لو عايز تلغيها استخدم «إلغاء الفاتورة»", "e");
+    const t = tot(); if (t.total < 0) return toast("الخصم أكبر من الإجمالي", "e");
+    if (credit && t.total < num(i.paid)) return toast(`الإجمالي الجديد أقل من اللي العميل دفعه (${fmt(i.paid)})`, "e");
+    const before = `${i.items.map(x => `${x.name}×${fmt(x.qty)}@${fmt(x.price)}`).join("، ")} = ${fmt(i.total)}`;
+    // المخزون: الفرق بين القديم والجديد
+    i.items.forEach((x, k) => { const nx = L[k], nq = nx.del ? 0 : num(nx.qty), d = r2((x.qty - nq) * perOf(x)); const p = prodById(x.pid); if (p && d) { p.stock = r2(p.stock + d); stockMove(p, d, 0, "تعديل فاتورة", "#" + invLabel(i)); } });
+    // تحويلات المحافظ اللي اتشالت من الفاتورة
+    L.filter(x => x.del && x.wop).forEach(x => { S.wops = (S.wops || []).filter(o => o.id !== x.wop.id); });
+    i.items = keep.map(({ del, ...x }) => ({ ...x, qty: num(x.qty), price: num(x.price) }));
+    i.sub = t.sub; i.discount = r2(num($("#ei_disc", m).value)); i.total = t.total; i.method = $("#ei_m", m).value;
+    if (!credit) { i.customer = $("#ei_c", m).value.trim(); if (num(i.paid) < i.total) i.paid = i.total; }
+    i.edited = (i.edited || []).concat([{ at: new Date().toISOString(), by: currentUser.name, reason, before }]);
+    audit("تعديل فاتورة", `#${invLabel(i)} — ${reason} — كانت: ${before} — بقت: ${fmt(i.total)}`);
+    save(); m.close(); toast("الفاتورة اتعدّلت ✓", "s"); after && after();
+  };
+}
+async function undoReturn(r, i) {
+  if (!r || !ownerOn()) return false;
+  const isVoid = i && i.voided && i.voided === r.date;
+  if (isVoid && i.items.some(x => x.wop)) { toast("الفاتورة دي فيها تحويل محفظة — اعمل فاتورة جديدة بدل ما ترجّعها", "e"); return false; }
+  if (!(await ask(`تلغي ${isVoid ? "إلغاء الفاتورة" : "المرتجع"} ده (${fmt(r.total)})؟<br><span style="font-size:13px;color:var(--muted)">الأصناف هتتخصم من المخزون تاني${r.cash ? `، والـ ${fmt(r.cash)} اللي اترجعت هتتحسب في الدرج تاني` : ""}${r.debtCut ? `، والـ ${fmt(r.debtCut)} هترجع على حساب العميل` : ""}.</span>`, "الغيه"))) return false;
+  if (r.cond !== "dmg") r.items.forEach(it => { const p = prodById(it.pid); if (p) { const q = it.qty * perOf(it); p.stock = r2(p.stock - q); stockMove(p, -q, 0, "إلغاء مرتجع", "#" + r.invNo); } });
+  S.returns = S.returns.filter(x => x !== r); if (isVoid) delete i.voided;
+  audit(isVoid ? "إلغاء إلغاء فاتورة" : "إلغاء مرتجع", `#${r.invNo} — ${fmt(r.total)}`);
+  save(); toast("اتلغى ✓", "s"); return true;
+}
+function editPurchaseModal(x, after) {
+  if (!ownerOn() || !x) return;
+  if (x.phone) { const p = prodById(x.pid); return p ? buyPhoneModal(after, p) : toast("الجهاز ده مش موجود", "e"); }
+  if (x.inv) return toast("الصنف ده جزء من فاتورة شراء — عدّلها من «فواتير الشراء»", "e");
+  const m = modal({ title: `✏️ تعديل حركة بضاعة — ${esc(x.name)}`, body: `<div class="fields">
+      <div><label class="f">الكمية</label><input class="inp" id="pe_q" type="number" step="any" value="${x.qty}"></div>
+      <div><label class="f">سعر الوحدة</label><input class="inp" id="pe_c" type="number" step="any" value="${x.cost}"></div>
+      <div class="full"><label class="f">المورد</label><input class="inp" id="pe_s" value="${esc(x.supplier || "")}"></div></div>`,
+    foot: `<button class="btn p" id="pe_ok">${I("save")} حفظ</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  $("#pe_ok", m).onclick = () => {
+    const q = num($("#pe_q", m).value), c = num($("#pe_c", m).value); if (q <= 0) return toast("اكتب الكمية", "e");
+    const d = r2(q - x.qty), p = prodById(x.pid);
+    if (p && d) { if (x.to === "wh") p.wh = r2(num(p.wh) + d); else p.stock = r2(p.stock + d); stockMove(p, x.to === "wh" ? 0 : d, x.to === "wh" ? d : 0, "تعديل بضاعة داخلة"); }
+    audit("تعديل حركة بضاعة", `${x.name}: ${fmt(x.qty)}×${fmt(x.cost)} ← ${fmt(q)}×${fmt(c)}`);
+    x.qty = q; x.cost = c; x.supplier = $("#pe_s", m).value.trim();
+    save(); m.close(); toast("اتعدّلت ✓", "s"); after && after();
+  };
+}
+function drawerMoveModal(sh, after) {
+  if (!ownerOn()) return;
+  let t = "in";
+  const m = modal({ title: "💵 حركة على الدرج", body: `<div class="row" style="gap:8px;margin-bottom:12px"><button class="btn p" data-t="in" style="flex:1">➕ إيداع في الدرج</button><button class="btn o" data-t="out" style="flex:1">➖ سحب من الدرج</button></div>
+    <div class="fields"><div><label class="f">المبلغ</label><input class="inp" id="dm_a" type="number" style="font-size:22px"></div><div><label class="f">السبب *</label><input class="inp" id="dm_n" placeholder="مثلاً: فكّة، سحب المالك، إيداع بنك"></div></div>`,
+    foot: `<button class="btn p" id="dm_ok">${I("save")} سجّل</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  $$("[data-t]", m).forEach(b => b.onclick = () => { t = b.dataset.t; $$("[data-t]", m).forEach(x => x.className = "btn " + (x === b ? "p" : "o")); });
+  $("#dm_a", m).focus();
+  $("#dm_ok", m).onclick = () => {
+    const a = num($("#dm_a", m).value), n = $("#dm_n", m).value.trim(); if (a <= 0) return toast("اكتب المبلغ", "e"); if (!n) return toast("اكتب السبب", "e");
+    (sh.moves = sh.moves || []).push({ id: uid(), type: t, amount: r2(a), note: n, at: new Date().toISOString(), by: currentUser.name });
+    audit(t === "in" ? "إيداع في الدرج" : "سحب من الدرج", `${fmt(a)} — ${n} — وردية #${sh.no}`);
+    save(); m.close(); toast("اتسجلت ✓", "s"); after && after();
+  };
+}
+function setDrawerModal(sh, after) {
+  if (!ownerOn()) return;
+  const exp = shiftSummary(sh).expected;
+  const m = modal({ title: "💵 تعديل رصيد الدرج", body: `<div class="card" style="background:var(--soft);box-shadow:none;text-align:center;margin-bottom:12px"><div style="color:var(--muted);font-weight:700">الكاش في الدرج دلوقتي (حسب البرنامج)</div><div style="font-size:30px;font-weight:900;color:var(--navy)">${fmt(exp)} ${esc(cur())}</div></div>
+    <div class="fields"><div><label class="f">الرصيد الصح كام؟</label><input class="inp" id="sd_a" type="number" style="font-size:24px;text-align:center" value="${exp}"></div><div><label class="f">السبب *</label><input class="inp" id="sd_n" placeholder="مثلاً: عدّيت الدرج ولقيته كده"></div></div>
+    <div id="sd_d" style="margin-top:10px;font-weight:800;min-height:22px"></div>`,
+    foot: `<button class="btn p" id="sd_ok">${I("save")} حفظ الرصيد</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  const diff = () => r2(num($("#sd_a", m).value) - exp);
+  $("#sd_a", m).oninput = () => { const d = diff(); $("#sd_d", m).style.color = d > 0 ? "var(--green)" : d < 0 ? "var(--red)" : "var(--muted)"; $("#sd_d", m).textContent = d ? `هيتسجل ${d > 0 ? "إيداع" : "سحب"} ${fmt(Math.abs(d))} عشان الدرج يبقى ${fmt(num($("#sd_a", m).value))}` : "مفيش فرق"; };
+  $("#sd_a", m).select();
+  $("#sd_ok", m).onclick = () => {
+    const d = diff(), n = $("#sd_n", m).value.trim(); if (!d) return m.close(); if (!n) { $("#sd_n", m).focus(); return toast("اكتب السبب", "e"); }
+    (sh.moves = sh.moves || []).push({ id: uid(), type: d > 0 ? "in" : "out", amount: Math.abs(d), note: "تعديل رصيد الدرج: " + n, at: new Date().toISOString(), by: currentUser.name, set: num($("#sd_a", m).value) });
+    audit("تعديل رصيد الدرج", `من ${fmt(exp)} إلى ${fmt(num($("#sd_a", m).value))} — ${n} — وردية #${sh.no}`);
+    save(); m.close(); toast("رصيد الدرج اتعدّل ✓", "s"); after && after();
+  };
+}
+
 let invQuery = "";
 function pInvoices(el) {
   el.innerHTML = `<div class="tools"><div class="search">${I("search")}<input class="inp" id="iq" placeholder="ابحث برقم الفاتورة أو اسم العميل..." value="${esc(invQuery)}"></div></div>
@@ -1795,10 +1927,11 @@ function pInvoices(el) {
     $("#itable").innerHTML = list.length ? `<table class="t"><tr><th>رقم</th><th>التاريخ</th><th>العميل</th><th>عدد الأصناف</th><th>الخصم</th><th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th></tr>
       ${list.map(i => `<tr><td><b>#${invLabel(i)}</b></td><td>${dshow(i.date)} — ${tshow(i.date)}</td><td>${esc(i.customer || "—")}</td><td>${i.items.length}</td><td class="money">${fmt(i.discount)}</td><td class="money"><b>${fmt(i.total)}</b></td><td>${esc(i.method)}</td>
       <td>${invBadge(i)}</td>
-      <td style="white-space:nowrap"><button class="icon-btn" data-v="${invKey(i)}" title="عرض">${I("eye")}</button><button class="icon-btn" data-ip="${invKey(i)}" title="طباعة">${I("print")}</button>${i.phone ? `<button class="icon-btn" data-wa="${invKey(i)}" title="واتساب">${I("wa")}</button>` : ""}${retState(i) !== "all" && !isCashier() ? `<button class="icon-btn" data-r="${invKey(i)}" title="مرتجع">${I("undo")}</button><button class="icon-btn" data-x="${invKey(i)}" title="إلغاء الفاتورة" style="color:var(--red)">${I("x")}</button>` : ""}</td></tr>`).join("")}</table>`
+      <td style="white-space:nowrap"><button class="icon-btn" data-v="${invKey(i)}" title="عرض">${I("eye")}</button><button class="icon-btn" data-ip="${invKey(i)}" title="طباعة">${I("print")}</button>${ownerOn() && !i.voided && !retsOf(i).length && !i.pays ? `<button class="icon-btn" data-ed="${invKey(i)}" title="تعديل الفاتورة">${I("edit")}</button>` : ""}${i.phone ? `<button class="icon-btn" data-wa="${invKey(i)}" title="واتساب">${I("wa")}</button>` : ""}${retState(i) !== "all" && !isCashier() ? `<button class="icon-btn" data-r="${invKey(i)}" title="مرتجع">${I("undo")}</button><button class="icon-btn" data-x="${invKey(i)}" title="إلغاء الفاتورة" style="color:var(--red)">${I("x")}</button>` : ""}</td></tr>`).join("")}</table>`
       : `<div class="empty">${I("receipt")}<div>مفيش فواتير</div></div>`;
     const find = n => S.invoices.find(i => invKey(i) == n);
-    $$("[data-v]", el).forEach(b => b.onclick = () => { const i = find(b.dataset.v); const m = modal({ title: `فاتورة #${invLabel(i)}`, body: `<div style="background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px">${receiptHTML(i)}</div>${retSummaryHTML(i)}`, foot: `<button class="btn p" data-pp>${I("print")} طباعة</button>` }); $("[data-pp]", m).onclick = () => printReceipt(i); });
+    $$("[data-v]", el).forEach(b => b.onclick = () => viewInvoice(find(b.dataset.v), draw));
+    $$("[data-ed]", el).forEach(b => b.onclick = () => editInvoiceModal(find(b.dataset.ed), draw));
     $$("[data-ip]", el).forEach(b => b.onclick = () => printReceipt(find(b.dataset.ip)));
     $$("[data-wa]", el).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); window.open(waInvoice(find(b.dataset.wa)), "_blank"); });
     $$("[data-r]", el).forEach(b => b.onclick = () => returnModal(find(b.dataset.r), draw));
@@ -2546,9 +2679,10 @@ function shiftSummary(sh) {
   const phPaid = (S.purchases || []).filter(x => x.phone && x.fromDrawer && x.shiftId === sh.id).reduce((a, x) => a + num(x.cost) * num(x.qty || 1), 0);
   const wo = (S.wops || []).filter(x => x.shiftId === sh.id), wCash = r2(wo.reduce((a, x) => a + wopCash(x), 0)), wFee = r2(wo.reduce((a, x) => a + (WOP[x.type] && WOP[x.type].fee ? num(x.fee) : 0), 0));
   const cashSales = byM["كاش"] || 0;
-  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid - phPaid + prCash + wCash);
+  const dIn = r2((sh.moves || []).filter(x => x.type === "in").reduce((a, x) => a + num(x.amount), 0)), dOut = r2((sh.moves || []).filter(x => x.type === "out").reduce((a, x) => a + num(x.amount), 0));
+  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid - phPaid + prCash + wCash + dIn - dOut);
   const profit = valid.reduce((a, i) => a + invProfit(i), 0) - rPr + wFee;
-  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), phPaid: r2(phPaid), wCash, wFee, wOps: wo.length, purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
+  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), phPaid: r2(phPaid), wCash, wFee, wOps: wo.length, dIn, dOut, purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
 }
 function closeShiftModal() {
   const sh = ensureShift(); const sm = shiftSummary(sh);
@@ -2561,16 +2695,17 @@ function closeShiftModal() {
         ${sm.credit ? line("آجل على الزباين", fmt(sm.credit), "color:var(--orange)") : ""}
         ${sm.returns ? line(`مرتجعات (${sm.returns})`, "− " + fmt(sm.retCash), "color:var(--red)") : ""}
         ${sm.coll ? line("تحصيل ديون (كاش)", "+ " + fmt(sm.coll), "color:var(--green)") : ""}
-        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.wOps ? line(`المحافظ الإلكترونية (${sm.wOps} عملية — عمولة ${fmt(sm.wFee)})`, (sm.wCash < 0 ? "− " : "+ ") + fmt(Math.abs(sm.wCash)), sm.wCash < 0 ? "color:var(--red)" : "color:var(--green)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
+        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.dIn ? line("إيداع في الدرج", "+ " + fmt(sm.dIn), "color:var(--green)") : ""}${sm.dOut ? line("سحب من الدرج", "− " + fmt(sm.dOut), "color:var(--red)") : ""}${sm.wOps ? line(`المحافظ الإلكترونية (${sm.wOps} عملية — عمولة ${fmt(sm.wFee)})`, (sm.wCash < 0 ? "− " : "+ ") + fmt(Math.abs(sm.wCash)), sm.wCash < 0 ? "color:var(--red)" : "color:var(--green)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
         ${isCashier() ? "" : line("ربح الوردية", fmt(sm.profit), "color:var(--green)")}</table></div>
       <div>
         <div class="card" style="background:var(--soft);box-shadow:none;margin-bottom:12px">
           <div class="row" style="justify-content:space-between"><span style="font-weight:700">رصيد الدرج أول الوردية</span><input class="inp" id="sh_open" type="number" value="${sh.openingCash}" style="width:120px"></div>
-          <div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:800;color:var(--navy)">المفروض في الدرج كاش</span><b id="sh_exp" style="font-size:22px;color:var(--navy)">${fmt(sm.expected)}</b></div></div>
+          <div class="row" style="justify-content:space-between;margin-top:10px"><span style="font-weight:800;color:var(--navy)">المفروض في الدرج كاش</span><b id="sh_exp" style="font-size:22px;color:var(--navy)${ownerOn() ? ";cursor:pointer;border-bottom:2px dashed #FACC15" : ""}" ${ownerOn() ? 'title="دوس عشان تعدّل الرصيد"' : ""}>${fmt(sm.expected)}</b></div></div>
         <label class="f">عدّيت الفلوس اللي في الدرج — كام؟</label><input class="inp" id="sh_count" type="number" style="font-size:22px;text-align:center" placeholder="0">
         <div id="sh_diff" style="margin-top:8px;font-weight:800;font-size:16px;min-height:24px"></div>
         <div style="margin-top:12px"><label class="f">مصروف من الدرج (شاي، مواصلات…)</label><div class="row"><input class="inp" id="ex_a" type="number" placeholder="المبلغ" style="width:110px"><input class="inp" id="ex_n" placeholder="البيان"><button class="btn o" id="ex_add">${I("plus")}</button></div>
-        ${(sh.expenses || []).length ? `<div style="font-size:13px;color:var(--muted);margin-top:6px">${sh.expenses.map(x => `${fmt(x.amount)} — ${esc(x.note || "")}`).join(" • ")}</div>` : ""}</div>
+        ${(sh.expenses || []).length ? `<div style="font-size:13px;color:var(--muted);margin-top:6px">${sh.expenses.map((x, k) => `${fmt(x.amount)} — ${esc(x.note || "")}${ownerOn() ? ` <a href="#" data-dx="${k}" style="color:var(--red)">✕</a>` : ""}`).join(" • ")}</div>` : ""}</div>
+        ${ownerOn() ? `<div style="margin-top:12px"><button class="btn o sm" id="dm_btn">💵 إيداع / سحب من الدرج</button>${(sh.moves || []).length ? `<div style="font-size:13px;color:var(--muted);margin-top:6px">${sh.moves.map(x => `${x.type === "in" ? "+" : "−"}${fmt(x.amount)} — ${esc(x.note)} (${esc(x.by || "")}) <a href="#" data-dmx="${x.id}" style="color:var(--red)">✕</a>`).join(" • ")}</div>` : ""}</div>` : ""}
         <div style="margin-top:12px"><label class="f">ملاحظة</label><input class="inp" id="sh_note" placeholder="اختياري"></div>
       </div></div>`,
     foot: `<button class="btn p" id="sh_close">${I("lock")} قفّل الوردية واطبع التقرير</button><button class="btn o" id="sh_print">${I("print")} طباعة بدون تقفيل</button>` });
@@ -2585,6 +2720,10 @@ function closeShiftModal() {
   $("#sh_open", m).oninput = recalc; $("#sh_count", m).oninput = recalc; $("#sh_count", m).focus();
   $("#ex_add", m).onclick = () => { const a = num($("#ex_a", m).value); if (a <= 0) return toast("اكتب المبلغ", "e"); sh.expenses.push({ amount: r2(a), note: $("#ex_n", m).value.trim(), at: new Date().toISOString(), by: currentUser.name }); save(); m.close(); closeShiftModal(); };
   $("#sh_print", m).onclick = () => { sh.openingCash = num($("#sh_open", m).value); printShift(sh, null); };
+  if (ownerOn()) $("#sh_exp", m).onclick = () => { sh.openingCash = num($("#sh_open", m).value); m.close(); setDrawerModal(sh, () => closeShiftModal()); };
+  if ($("#dm_btn", m)) $("#dm_btn", m).onclick = () => { sh.openingCash = num($("#sh_open", m).value); m.close(); drawerMoveModal(sh, () => closeShiftModal()); };
+  $$("[data-dx]", m).forEach(a => a.onclick = async e => { e.preventDefault(); const x = sh.expenses[+a.dataset.dx]; if (x && await ask(`تمسح مصروف الدرج ${fmt(x.amount)} — ${esc(x.note || "")}؟`, "امسح")) { sh.expenses.splice(+a.dataset.dx, 1); audit("حذف مصروف درج", `${fmt(x.amount)} — ${x.note || ""}`); save(); m.close(); closeShiftModal(); } });
+  $$("[data-dmx]", m).forEach(a => a.onclick = async e => { e.preventDefault(); const x = (sh.moves || []).find(y => y.id === a.dataset.dmx); if (x && await ask(`تمسح ${x.type === "in" ? "الإيداع" : "السحب"} ده (${fmt(x.amount)})؟`, "امسح")) { sh.moves = sh.moves.filter(y => y !== x); audit("حذف حركة درج", `${x.type === "in" ? "إيداع" : "سحب"} ${fmt(x.amount)} — ${x.note}`); save(); m.close(); closeShiftModal(); } });
   $("#sh_close", m).onclick = async () => {
     if ($("#sh_count", m).value === "") { $("#sh_count", m).focus(); return toast("اكتب الفلوس اللي في الدرج", "e"); }
     sh.openingCash = num($("#sh_open", m).value);
@@ -2603,7 +2742,7 @@ function printShift(sh, counted) {
     ${row("من", dshow(sh.openedAt) + " " + tshow(sh.openedAt))}${row("إلى", dshow(sh.closedAt || new Date()) + " " + tshow(sh.closedAt || new Date()))}
     ${row("فتحها", esc(sh.openedBy || ""))}${sh.closedBy ? row("قفلها", esc(sh.closedBy)) : ""}<hr>
     ${row("عدد الفواتير", sm.count)}${row("إجمالي المبيعات", fmt(sm.sales))}${Object.entries(sm.byM).map(([k, v]) => row("• " + esc(k), fmt(v))).join("")}
-    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}${sm.wOps ? row("المحافظ", (sm.wCash < 0 ? "-" : "+") + fmt(Math.abs(sm.wCash))) : ""}<hr>
+    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}${sm.dIn ? row("إيداع في الدرج", "+" + fmt(sm.dIn)) : ""}${sm.dOut ? row("سحب من الدرج", "-" + fmt(sm.dOut)) : ""}${sm.wOps ? row("المحافظ", (sm.wCash < 0 ? "-" : "+") + fmt(Math.abs(sm.wCash))) : ""}<hr>
     ${row("رصيد أول الوردية", fmt(sh.openingCash))}<div class="tot big"><span>المفروض في الدرج</span><span>${fmt(sm.expected)}</span></div>
     ${counted !== null && counted !== undefined ? row("الموجود فعلاً", fmt(counted)) + `<div class="tot big"><span>${sh.diff < 0 ? "عجز" : sh.diff > 0 ? "زيادة" : "الفرق"}</span><span>${fmt(Math.abs(sh.diff || 0))}</span></div>` : ""}
     ${sh.note ? `<div class="ft">ملاحظة: ${esc(sh.note)}</div>` : ""}<div class="by">برنامج دفترك للكاشير</div></div>`;
@@ -2970,11 +3109,23 @@ async function checkRevoked() {
 }
 /* ===== تفعيل عن بُعد: الأدمن بيكتب licenses/{deviceId} والبرنامج بيلقطه ===== */
 let licBusy = false;
+async function applyTrialTok(tok) {
+  const i = await licTokInfo(tok);
+  if (!i || !i.tr || !i.x || i.d !== String(S.meta.deviceId).toUpperCase()) return false;
+  LIC2T = i.rm & ~1; LIC2TX = i.x; return true;
+}
 async function checkLicense() {
-  if (licBusy || (fullBundle() && (!isMobileShop() || ADDONS.filter(a => a.only === "mobile").every(a => (licMask() >> a.bit & 1) === 1))) || lockedOut() || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
+  if (licBusy || lockedOut() || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
   try {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/licenses/${encodeURIComponent(S.meta.deviceId)}`, { cache: "no-store" });
-    if (!r.ok) return; const k = String(((await r.json()).fields?.key?.stringValue) || "").trim(); if (!k) return;
+    if (!r.ok) return; const F = (await r.json()).fields || {};
+    const tk = String(F.tkey?.stringValue || "").trim();
+    if (tk && tk !== S.meta.key2t && (await applyTrialTok(tk))) {
+      S.meta.key2t = tk; save(); const tn = ADDONS.filter(x => LIC2T >> x.bit & 1).map(x => x.name).join("، ");
+      audit("تجربة إضافة عن بُعد", `${tn} — لحد ${new Date(LIC2TX * 1000).toLocaleString("ar-EG")}`);
+      toast(`🎁 اتفتحتلك تجربة: ${tn} — لحد ${dshow(new Date(LIC2TX * 1000).toISOString())} ${tshow(new Date(LIC2TX * 1000).toISOString())}`, "s"); try { topChips(); go(current); } catch { }
+    }
+    const k = String(F.key?.stringValue || "").trim(); if (!k) return;
     const cur = licMask(); let mask = 0;
     if (/^DF2\./.test(k)) { if (k === S.meta.key2) return; mask = await verifyLic2(k); if (!(mask & 1) || (mask | cur) === cur) return; S.meta.key2 = k; LIC2 = mask; }
     else { if (!ACCEPT_LEGACY || k === S.meta.key) return; mask = maskOfKey(k.toUpperCase()); if (!(mask & 1) || (mask | cur) === cur) return; S.meta.key = k.toUpperCase(); }
@@ -3047,6 +3198,8 @@ async function sendStats() {
     window._fbt = t; f.open = { booleanValue: true };
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
+    f.link = { stringValue: SY && SY.shopId && !SY.denied ? "L" + h53(String(SY.shopId) + "|link", 7).toString(36).toUpperCase().slice(0, 8) : "" };
+    if (SY && SY.devName) f.linkName = { stringValue: String(SY.devName).slice(0, 40) };
     if (pushCapable() || devInfo().plat === "mobile") f.push = { stringValue: pushOn() ? S.meta.push : (S.meta.push && S.meta.push.startsWith("ERR") ? S.meta.push : pushDiag()).slice(0, 400) };
     await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/installs/${t.uid}`,
       { keepalive: true, method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
@@ -3383,7 +3536,7 @@ async function licTokInfo(tok) {
     if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, u8(sg), new TextEncoder().encode("DF2." + pl)))) return null;
     const d = JSON.parse(new TextDecoder().decode(u8(pl)));
     if (d.v !== 2 || (d.x && Date.now() / 1000 > d.x)) return null;
-    return { d: String(d.d).toUpperCase(), m: (d.m | 1) & 0xFFFF, x: d.x || 0 };
+    return { d: String(d.d).toUpperCase(), m: (d.m | 1) & 0xFFFF, x: d.x || 0, tr: d.tr ? 1 : 0, rm: (d.m | 0) & 0xFFFF };
   } catch { return null; }
 }
 const ownLic = async () => { const k = S.meta.key2; if (!k) return 0; const i = await licTokInfo(k); return i && i.d === String(S.meta.deviceId).toUpperCase() ? i.m : 0; };
@@ -3391,7 +3544,7 @@ async function syLicBest() {
   let best = null; const bits = n => n.toString(2).replace(/0/g, "").length;
   for (const [dev, v] of Object.entries((SY && SY.lic) || {})) {
     if (!v.tok || dev === String(myDev()).toUpperCase()) continue;
-    const i = await licTokInfo(v.tok); if (!i || i.d !== dev) continue;
+    const i = await licTokInfo(v.tok); if (!i || i.tr || i.d !== dev) continue;
     if (!best || bits(i.m) > bits(best.m)) best = { from: dev, m: i.m, x: i.x };
   }
   return best;
@@ -3700,6 +3853,8 @@ async function boot() {
   if (SY) syEnsureIds();
   try { LIC2 = await verifyLic2(S.meta.key2); } catch { LIC2 = 0; }
   if (SY && !(LIC2 & 1)) { try { await syLicApply(); } catch { } }
+  try { if (S.meta.key2t) await applyTrialTok(S.meta.key2t); } catch { }
+  setInterval(() => { if (LIC2T && LIC2TX * 1000 <= Date.now()) { const tn = ADDONS.filter(x => LIC2T >> x.bit & 1).map(x => x.name).join("، "); LIC2T = 0; toast(`خلصت تجربة «${tn}» — كلّمنا عشان تفعّلها`, "e"); try { topChips(); go(current); } catch { } } }, 60e3);
   applyTheme();
   save();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
@@ -3734,7 +3889,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.5";
+  const EMBEDDED = "1.9.6";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
