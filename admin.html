@@ -405,7 +405,7 @@ function renderGen() {
   const el = $("#p-gen");
   if (!isOwner()) { el.innerHTML = head(t("genH"), "") + `<div class="warn">${t("genOwner")}</div>`; return; }
   if (!SECRET() && !LICPRIV()) { el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen"><div class="warn">${t("noSecret")}</div></div>`; return; }
-  el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen">
+  el.innerHTML = head(t("genH"), t("genP"), LICPRIV() && innerWidth > 700 ? `<button class="btn" id="toPhone" style="background:#fff;border:1.5px solid #E2E8F0;font-weight:800">📱 افتح التوليد على موبايلك</button>` : "") + `<div class="card gen">
     <input class="inp devin" id="dev" placeholder="DF-XXXXXXXX" autofocus>
     <div id="curinfo" style="display:none;margin-top:10px;background:#ECFDF5;border:1.5px solid #10B981;border-radius:12px;padding:10px 12px;font-weight:700;line-height:1.8;text-align:center"></div>
     <input class="inp" id="ref" placeholder="${t("refPh")}" style="width:100%;margin-top:10px;text-align:center">
@@ -469,6 +469,17 @@ function renderGen() {
     const items = (c.all ? ["الباقة الكاملة", ...c.ex.map(a => a.name)] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
     await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk });
     await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
+  if ($("#toPhone")) $("#toPhone").onclick = async () => {
+    const link = location.origin + location.pathname + "#k=" + encodeURIComponent(SECRET()) + "&l=" + encodeURIComponent(LICPRIV());
+    const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;display:grid;place-items:center";
+    ov.innerHTML = `<div style="background:#fff;border-radius:20px;padding:24px;max-width:380px;text-align:center;direction:rtl"><h3 style="margin:0 0 6px">📱 افتح التوليد على موبايلك</h3>
+      <p style="color:#64748B;font-size:13px;line-height:1.8;margin:0 0 12px">صوّر الكود ده بكاميرا موبايلك وافتح الرابط، وبعدين سجّل دخول بنفس الإيميل. المفتاح بيتحفظ على موبايلك وبعد كده تفتح الداشبورد عادي.</p>
+      <div id="qrbox" style="display:grid;place-items:center;min-height:260px">جاري التحميل...</div>
+      <p style="color:#B91C1C;font-size:12px;font-weight:700;margin:10px 0">⚠️ الكود ده فيه مفتاح التفعيل بتاعك — ماتصوّرهوش سكرين شوت وماتبعتهوش لحد.</p><button class="btn" id="qrx">قفل</button></div>`;
+    document.body.appendChild(ov); ov.querySelector("#qrx").onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove(); };
+    try { const Q = (await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm")).default; ov.querySelector("#qrbox").innerHTML = `<img alt="" src="${await Q.toDataURL(link, { width: 260, margin: 1, errorCorrectionLevel: "L" })}">`; }
+    catch { ov.querySelector("#qrbox").textContent = "مقدرتش أحمّل الكود — جرّب تاني"; }
+  };
   $("#remote").onclick = async () => { const c = calc(); if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#dev").focus(); return; }
     const b = $("#remote");
     if (c.trial) { if (!LICPRIV()) return toast("محتاج المفتاح الخاص"); if (!(c.mask & ~1 & ~(1 << ALL_BIT))) return toast("علّم الإضافة اللي عايز تجرّبها"); b.disabled = true; b.textContent = t("remoting");
