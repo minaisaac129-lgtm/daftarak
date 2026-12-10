@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.3";
+const VERSION = "1.9.4";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -534,6 +534,7 @@ const P = {
   scale: '<path d="M12 3v18M5 7h14M5 7l-3 7a3 3 0 0 0 6 0zM19 7l-3 7a3 3 0 0 0 6 0zM8 21h8"/>',
   refresh: '<path d="M20 11a8 8 0 0 0-14.9-3M4 13a8 8 0 0 0 14.9 3"/><path d="M4 4v4h4M20 20v-4h-4"/>',
   play: '<circle cx="12" cy="12" r="10"/><path d="m10 8 6 4-6 4z" fill="currentColor"/>',
+  wallet: '<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-4a2 2 0 0 0 0 4h4v3a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V5"/><path d="M17 14h.01"/>',
   phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
   cart: '<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12h11.6L22 7H6"/>',
 };
@@ -2036,64 +2037,88 @@ function pPhones(el) {
       <select class="inp" id="phf" style="width:auto"><option value="in">الموجود</option><option value="sold">اللي اتباع</option><option value="all">الكل</option></select>
       <button class="btn y" id="phBuy">${I("plus")} شراء جهاز من زبون</button></div>
     <div class="card" style="padding:0;overflow:auto">${list.length ? `<table class="t"><tr><th>الجهاز</th><th>السريال (IMEI)</th><th>البطارية</th><th>البائع</th><th>اشتريناه بـ</th><th>هيتباع بـ</th><th>المكان</th><th></th></tr>
-      ${list.map(p => `<tr><td><b>${esc(p.ph.model)}</b><div style="font-size:12px;color:var(--muted)">${esc([p.ph.storage, p.ph.ram && "رام " + p.ph.ram, p.ph.color].filter(Boolean).join(" • "))}</div></td>
+      ${list.map(p => `<tr><td><div style="display:flex;gap:10px;align-items:center">${p.image ? `<div style="width:44px;height:44px;border-radius:10px;background:url(${p.image}) center/cover;flex:none;cursor:zoom-in" data-phi="${p.id}"></div>` : ""}<div><b>${esc(p.ph.model)}</b><div style="font-size:12px;color:var(--muted)">${esc([p.ph.storage, p.ph.ram && "رام " + p.ph.ram, p.ph.color].filter(Boolean).join(" • "))}</div></div></div></td>
         <td style="font-family:monospace;font-size:12px">${esc(p.ph.imei1)}${p.ph.imei2 ? `<br>${esc(p.ph.imei2)}` : ""}</td><td>${p.ph.battery ? esc(p.ph.battery) + "%" : "—"}</td>
         <td>${esc(p.ph.seller?.name || "")}<div style="font-size:12px;color:var(--muted)">${dshow(p.ph.at)}</div></td><td class="money">${fmt(p.buy)}</td><td class="money"><b>${fmt(p.sell)}</b></td><td>${locB(p)}</td>
-        <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button><button class="icon-btn" data-phe="${p.id}" title="تعديل السعر">${I("edit")}</button></td></tr>`).join("")}</table>`
-      : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>`;
+        <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button><button class="icon-btn" data-phe="${p.id}" title="تعديل الجهاز">${I("edit")}</button>${isCashier() ? "" : `<button class="icon-btn" data-phd="${p.id}" title="مسح الجهاز">${I("trash")}</button>`}</td></tr>`).join("")}</table>`
+      : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>
+    <div id="walletsBox">${walletsHTML()}</div>`;
   $("#phf").value = phFilter;
   $("#phq").oninput = e => { phQuery = e.target.value.trim(); pPhones(el); $("#phq").focus(); $("#phq").setSelectionRange(99, 99); };
   $("#phf").onchange = e => { phFilter = e.target.value; pPhones(el); };
   $("#phBuy").onclick = () => buyPhoneModal(() => pPhones(el));
   $$("[data-phr]", el).forEach(b => b.onclick = () => printPhoneReceipt(prodById(b.dataset.phr)));
   $$("[data-phl]", el).forEach(b => b.onclick = () => phoneLabelModal(prodById(b.dataset.phl)));
-  $$("[data-phe]", el).forEach(b => b.onclick = () => productModal(prodById(b.dataset.phe), "", () => pPhones(el)));
+  $$("[data-phe]", el).forEach(b => b.onclick = () => buyPhoneModal(() => pPhones(el), prodById(b.dataset.phe)));
+  $$("[data-phd]", el).forEach(b => b.onclick = () => delPhone(prodById(b.dataset.phd), () => pPhones(el)));
+  $$("[data-phi]", el).forEach(b => b.onclick = () => { const p = prodById(b.dataset.phi); modal({ title: esc(p.name), body: `<img src="${p.image}" style="width:100%;border-radius:14px">` }); });
+  const wb = $("#walletsBox", el), wr = () => { const y = scrollY; wb.innerHTML = walletsHTML(); bindWallets(wb, wr); scrollTo(0, y); }; bindWallets(wb, wr);
 }
-function buyPhoneModal(after) {
-  const opts = (a, ph) => `<option value="">${ph}</option>` + a.map(x => `<option>${x}</option>`).join("");
-  const sellers = liveCust().filter(c => c.phone);
-  const m = modal({ title: "📥 شراء جهاز مستعمل من زبون", wide: true, body: `
+function buyPhoneModal(after, ep) {
+  const E = ep ? ep.ph : null, isE = !!ep;
+  let img = ep ? (ep.image || "") : "";
+  const opts = (a, ph, cur) => `<option value="">${ph}</option>` + [...(cur && !a.includes(cur) ? [cur] : []), ...a].map(x => `<option${x === cur ? " selected" : ""}>${esc(x)}</option>`).join("");
+  const val = k => E ? esc(String(E[k] ?? "")) : "";
+  const sv = k => E && E.seller ? esc(String(E.seller[k] ?? "")) : "";
+  const sellers = S.customers.filter(c => c.phone && !c.del);
+  const m = modal({ title: isE ? `✏️ تعديل جهاز — إيصال #${E.no}` : "📥 شراء جهاز مستعمل من زبون", wide: true, body: `
+    <div style="display:flex;gap:14px;align-items:center;margin-bottom:14px;flex-wrap:wrap"><div id="ph_img" style="width:104px;height:104px;border-radius:16px;border:2px dashed var(--line);background:#F8FAFC center/cover no-repeat;display:grid;place-items:center;cursor:pointer;font-size:13px;color:var(--muted);text-align:center;flex:none;${img ? `background-image:url(${img});` : ""}">${img ? "" : "📷<br>صورة الجهاز"}</div>
+      <div style="flex:1;min-width:180px"><b style="color:var(--navy)">صورة الجهاز</b> <span style="font-size:12px;color:var(--muted)">(اختياري)</span><div style="font-size:13px;color:var(--muted);line-height:1.8">صوّر الجهاز عشان حالته وشكله يفضلوا متسجلين.</div>
+      <div class="row" style="margin-top:6px"><button class="btn o sm" id="ph_pick">📷 اختار / صوّر</button><button class="btn o sm" id="ph_rmi">شيل الصورة</button></div></div><input type="file" id="ph_if" accept="image/*" class="hide"></div>
     <div style="font-weight:800;color:var(--navy);margin-bottom:8px">👤 بيانات البائع</div>
-    <div class="fields"><div class="full"><label class="f">زبون موجود قبل كده؟ (اكتب الاسم أو الموبايل)</label><input class="inp" id="ph_find" list="ph_sl" placeholder="سيبها فاضية لو بائع جديد"><datalist id="ph_sl">${sellers.map(c => `<option value="${esc(c.name)} — ${esc(c.phone)}">`).join("")}</datalist></div>
-      <div><label class="f">اسم البائع *</label><input class="inp" id="ph_sn"></div><div><label class="f">موبايل البائع *</label><input class="inp" id="ph_sp" inputmode="tel"></div>
-      <div class="full"><label class="f">الرقم القومي (14 رقم) *</label><input class="inp" id="ph_nid" inputmode="numeric" maxlength="14" style="font-family:monospace;letter-spacing:1px"></div></div>
+    <div class="fields">${isE ? "" : `<div class="full"><label class="f">زبون موجود قبل كده؟ (اكتب الاسم أو الموبايل)</label><input class="inp" id="ph_find" list="ph_sl" placeholder="سيبها فاضية لو بائع جديد"><datalist id="ph_sl">${sellers.map(c => `<option value="${esc(c.name)} — ${esc(c.phone)}">`).join("")}</datalist></div>`}
+      <div><label class="f">اسم البائع *</label><input class="inp" id="ph_sn" value="${sv("name")}"></div><div><label class="f">موبايل البائع *</label><input class="inp" id="ph_sp" inputmode="tel" value="${sv("phone")}"></div>
+      <div class="full"><label class="f">الرقم القومي (14 رقم) <span style="color:var(--muted);font-weight:600">— اختياري</span></label><input class="inp" id="ph_nid" inputmode="numeric" maxlength="14" style="font-family:monospace;letter-spacing:1px" value="${sv("nid")}"></div></div>
     <div style="font-weight:800;color:var(--navy);margin:16px 0 8px">📱 بيانات الجهاز</div>
-    <div class="fields"><div class="full"><label class="f">النوع والموديل *</label><input class="inp" id="ph_md" placeholder="مثلاً: iPhone 13 Pro أو Samsung A54"></div>
-      <div><label class="f">اللون</label><input class="inp" id="ph_cl" placeholder="أسود، أزرق..."></div>
-      <div><label class="f">المساحة</label><select class="inp" id="ph_st">${opts(PH_STORAGE, "اختار")}</select></div>
-      <div><label class="f">الرامات</label><select class="inp" id="ph_rm">${opts(PH_RAM, "اختار")}</select></div>
-      <div><label class="f">نسبة البطارية %</label><input class="inp" id="ph_bt" type="number" min="1" max="100" placeholder="مثلاً 87"></div>
-      <div><label class="f">السريال 1 (IMEI 1) *</label><input class="inp" id="ph_i1" inputmode="numeric" style="font-family:monospace"></div>
-      <div><label class="f">السريال 2 (IMEI 2)</label><input class="inp" id="ph_i2" inputmode="numeric" style="font-family:monospace"></div>
-      <div><label class="f">حالة الجهاز</label><select class="inp" id="ph_cd">${opts(PH_COND, "اختار")}</select></div>
-      <div><label class="f">الملحقات</label><input class="inp" id="ph_ac" placeholder="علبة، شاحن، جراب..."></div>
-      <div class="full"><label class="f">ملاحظات</label><input class="inp" id="ph_nt" placeholder="أي عيوب أو تفاصيل"></div></div>
-    <div style="font-weight:800;color:var(--navy);margin:16px 0 8px">💵 السعر والمكان</div>
-    <div class="fields"><div><label class="f">اشتريناه بكام؟ *</label><input class="inp" id="ph_bp" type="number" style="font-size:20px"></div>
-      <div><label class="f">هيتباع بكام؟</label><input class="inp" id="ph_sl2" type="number" style="font-size:20px"></div>
-      ${has("warehouse") ? `<div><label class="f">الجهاز هيتحط فين؟</label><select class="inp" id="ph_to"><option value="shop">في المحل</option><option value="wh">في المخزن</option></select></div>` : ""}
+    <div class="fields"><div class="full"><label class="f">النوع والموديل *</label><input class="inp" id="ph_md" placeholder="مثلاً: iPhone 13 Pro أو Samsung A54" value="${val("model")}"></div>
+      <div><label class="f">اللون</label><input class="inp" id="ph_cl" placeholder="أسود، أزرق..." value="${val("color")}"></div>
+      <div><label class="f">المساحة</label><select class="inp" id="ph_st">${opts(PH_STORAGE, "اختار", E && E.storage)}</select></div>
+      <div><label class="f">الرامات</label><select class="inp" id="ph_rm">${opts(PH_RAM, "اختار", E && E.ram)}</select></div>
+      <div><label class="f">نسبة البطارية %</label><input class="inp" id="ph_bt" type="number" min="1" max="100" placeholder="مثلاً 87" value="${val("battery")}"></div>
+      <div><label class="f">السريال 1 (IMEI 1) *</label><input class="inp" id="ph_i1" inputmode="numeric" style="font-family:monospace" value="${val("imei1")}"></div>
+      <div><label class="f">السريال 2 (IMEI 2)</label><input class="inp" id="ph_i2" inputmode="numeric" style="font-family:monospace" value="${val("imei2")}"></div>
+      <div><label class="f">حالة الجهاز</label><select class="inp" id="ph_cd">${opts(PH_COND, "اختار", E && E.cond)}</select></div>
+      <div><label class="f">الملحقات</label><input class="inp" id="ph_ac" placeholder="علبة، شاحن، جراب..." value="${val("acc")}"></div>
+      <div class="full"><label class="f">ملاحظات</label><input class="inp" id="ph_nt" placeholder="أي عيوب أو تفاصيل" value="${val("notes")}"></div></div>
+    <div style="font-weight:800;color:var(--navy);margin:16px 0 8px">💵 السعر${isE ? "" : " والمكان"}</div>
+    <div class="fields"><div><label class="f">اشتريناه بكام؟ *</label><input class="inp" id="ph_bp" type="number" style="font-size:20px" value="${isE ? num(E.cost) : ""}"></div>
+      <div><label class="f">هيتباع بكام؟</label><input class="inp" id="ph_sl2" type="number" style="font-size:20px" value="${isE ? num(ep.sell) : ""}"></div>
+      ${isE ? "" : `${has("warehouse") ? `<div><label class="f">الجهاز هيتحط فين؟</label><select class="inp" id="ph_to"><option value="shop">في المحل</option><option value="wh">في المخزن</option></select></div>` : ""}
       <div><label class="f">&nbsp;</label><label style="display:flex;gap:8px;margin-top:10px;font-weight:700"><input type="checkbox" id="ph_dr" checked> الفلوس اتدفعت من درج الكاشير</label></div>
-      <div class="full" style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pr" checked> اطبع إيصال الشراء</label><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pl" checked> اطبع باركود للجهاز</label></div></div>`,
-    foot: `<button class="btn p" id="ph_ok">${I("save")} سجّل الجهاز</button>` });
+      <div class="full" style="display:flex;gap:18px;flex-wrap:wrap"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pr" checked> اطبع إيصال الشراء</label><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="ph_pl" checked> اطبع باركود للجهاز</label></div>`}</div>`,
+    foot: `<button class="btn p" id="ph_ok">${I("save")} ${isE ? "حفظ التعديل" : "سجّل الجهاز"}</button>${isE ? `<button class="btn o" data-cancel>إلغاء</button>` : ""}` });
   const v = id => $("#" + id, m).value.trim();
-  $("#ph_find", m).oninput = e => { const c = sellers.find(c => `${c.name} — ${c.phone}` === e.target.value); if (!c) return; $("#ph_sn", m).value = c.name; $("#ph_sp", m).value = c.phone; $("#ph_nid", m).value = c.nid || ""; $("#ph_md", m).focus(); };
+  const showImg = () => { const b = $("#ph_img", m); b.style.backgroundImage = img ? `url(${img})` : ""; b.innerHTML = img ? "" : "📷<br>صورة الجهاز"; };
+  $("#ph_img", m).onclick = $("#ph_pick", m).onclick = () => $("#ph_if", m).click();
+  $("#ph_if", m).onchange = e => { const f = e.target.files[0]; if (f) resizeImg(f, 480).then(d => { img = d; showImg(); }); };
+  $("#ph_rmi", m).onclick = () => { img = ""; showImg(); };
+  if ($("[data-cancel]", m)) $("[data-cancel]", m).onclick = () => m.close();
+  if ($("#ph_find", m)) $("#ph_find", m).oninput = e => { const c = sellers.find(c => `${c.name} — ${c.phone}` === e.target.value); if (!c) return; $("#ph_sn", m).value = c.name; $("#ph_sp", m).value = c.phone; $("#ph_nid", m).value = c.nid || ""; $("#ph_md", m).focus(); };
   $("#ph_sn", m).focus();
   $("#ph_ok", m).onclick = async () => {
     const need = [["ph_sn", "اكتب اسم البائع"], ["ph_sp", "اكتب موبايل البائع"], ["ph_md", "اكتب نوع الجهاز"], ["ph_i1", "اكتب السريال (IMEI)"], ["ph_bp", "اكتب سعر الشراء"]];
     for (const [id, msg] of need) if (!v(id)) { $("#" + id, m).focus(); return toast(msg, "e"); }
     const nid = v("ph_nid").replace(/\D/g, "");
-    if (nid.length !== 14) { $("#ph_nid", m).focus(); return toast("الرقم القومي لازم يكون 14 رقم", "e"); }
+    if (nid && nid.length !== 14) { $("#ph_nid", m).focus(); return toast("الرقم القومي لازم يكون 14 رقم (أو سيبه فاضي)", "e"); }
     const imei1 = v("ph_i1").replace(/\s/g, ""), imei2 = v("ph_i2").replace(/\s/g, "");
-    const dup = S.products.find(p => p.ph && phLoc(p) !== "sold" && [p.ph.imei1, p.ph.imei2].includes(imei1));
+    const dup = S.products.find(p => p.ph && p !== ep && phLoc(p) !== "sold" && [p.ph.imei1, p.ph.imei2].includes(imei1));
     if (dup && !(await ask(`الجهاز ده (IMEI ${esc(imei1)}) متسجل عندك وموجود: «${esc(dup.name)}». تسجله تاني برضه؟`, "سجّل", false))) return;
-    const cost = num(v("ph_bp")), to = $("#ph_to", m) && $("#ph_to", m).value === "wh" ? "wh" : "shop", fd = $("#ph_dr", m).checked;
-    const sp = v("ph_sp"); let c = liveCust().find(x => x.phone && x.phone.replace(/\D/g, "") === sp.replace(/\D/g, ""));
+    const cost = num(v("ph_bp")), sp = v("ph_sp");
+    let c = S.customers.find(x => !x.del && x.phone && x.phone.replace(/\D/g, "") === sp.replace(/\D/g, ""));
     if (!c) { c = { id: uid(), name: v("ph_sn"), phone: sp, created: new Date().toISOString() }; S.customers.push(c); }
-    c.nid = nid; if (!c.name) c.name = v("ph_sn");
+    if (nid) c.nid = nid; if (!c.name) c.name = v("ph_sn");
+    const fields = { model: v("ph_md"), color: v("ph_cl"), storage: $("#ph_st", m).value, ram: $("#ph_rm", m).value, battery: v("ph_bt"), imei1, imei2, cond: $("#ph_cd", m).value, acc: v("ph_ac"), notes: v("ph_nt"), seller: { cid: c.id, name: v("ph_sn"), phone: sp, nid } };
+    if (isE) {
+      const old = ep.name;
+      Object.assign(ep.ph, fields, { cost }); ep.name = phName(ep.ph); ep.image = img; ep.buy = cost; ep.avg = cost; ep.sell = num(v("ph_sl2")) || cost;
+      const pr = S.purchases.find(x => x.phone && x.pid === ep.id); if (pr) { pr.cost = cost; pr.name = ep.name; pr.supplier = fields.seller.name; }
+      audit("تعديل جهاز مستعمل", `${old} → ${ep.name} — IMEI ${imei1} — شراء ${fmt(cost)} / بيع ${fmt(ep.sell)}`);
+      save(); m.close(); toast("اتعدّل ✓", "s"); after && after(); return;
+    }
+    const to = $("#ph_to", m) && $("#ph_to", m).value === "wh" ? "wh" : "shop", fd = $("#ph_dr", m).checked;
     S.meta.phNo = (S.meta.phNo || 0) + 1;
-    const d = { no: S.meta.phNo, model: v("ph_md"), color: v("ph_cl"), storage: $("#ph_st", m).value, ram: $("#ph_rm", m).value, battery: v("ph_bt"), imei1, imei2, cond: $("#ph_cd", m).value, acc: v("ph_ac"), notes: v("ph_nt"),
-      seller: { cid: c.id, name: v("ph_sn"), phone: sp, nid }, at: new Date().toISOString(), cost, by: currentUser.name, fromDrawer: fd };
-    const p = { id: uid(), barcode: genBarcode(), name: phName(d), category: "موبايلات مستعملة", unit: "جهاز", buy: cost, avg: cost, sell: num(v("ph_sl2")) || cost, stock: to === "shop" ? 1 : 0, wh: to === "wh" ? 1 : 0, min: 0, image: "", ph: d };
+    const d = { no: S.meta.phNo, ...fields, at: new Date().toISOString(), cost, by: currentUser.name, fromDrawer: fd };
+    const p = { id: uid(), barcode: genBarcode(), name: phName(d), category: "موبايلات مستعملة", unit: "جهاز", buy: cost, avg: cost, sell: num(v("ph_sl2")) || cost, stock: to === "shop" ? 1 : 0, wh: to === "wh" ? 1 : 0, min: 0, image: img, ph: d };
     S.products.push(p);
     stockMove(p, to === "shop" ? 1 : 0, to === "wh" ? 1 : 0, "شراء جهاز مستعمل", d.seller.name);
     S.purchases.push({ id: uid(), date: d.at, pid: p.id, name: p.name, qty: 1, cost, supplier: d.seller.name, sid: "", pay: "كاش", to, phone: 1, fromDrawer: fd, shiftId: fd ? ensureShift().id : "" });
@@ -2103,6 +2128,171 @@ function buyPhoneModal(after) {
     if ($("#ph_pr", m).checked) { printPhoneReceipt(p); if (lbl) afterPrint(() => phoneLabelModal(p)); } else if (lbl) phoneLabelModal(p);
   };
 }
+async function delPhone(p, after) {
+  if (!p) return;
+  if (phLoc(p) === "sold") return toast("الجهاز ده اتباع في فاتورة — لو عايز تلغيه، الغي الفاتورة أو اعمل مرتجع الأول", "e");
+  const pr = S.purchases.find(x => x.phone && x.pid === p.id);
+  if (!(await ask(`تمسح الجهاز «${esc(p.name)}» (إيصال #${p.ph.no})؟<br><span style="font-size:13px;color:var(--muted)">هيتشال من الأجهزة والمخزون${pr && pr.fromDrawer ? "، وفلوس شراه هترجع في حساب درج الوردية" : ""}.</span>`, "امسح"))) return;
+  stockMove(p, -num(p.stock), -num(p.wh), "حذف جهاز مستعمل");
+  S.products = S.products.filter(x => x !== p);
+  S.purchases = S.purchases.filter(x => !(x.phone && x.pid === p.id));
+  audit("حذف جهاز مستعمل", `${p.name} — IMEI ${p.ph.imei1} — كان متشال بـ ${fmt(p.buy)}`);
+  save(); toast("الجهاز اتمسح", "s"); after && after();
+}
+
+/* ===== المحافظ الإلكترونية (جوه إضافة محلات الموبايلات) ===== */
+const W_TYPES = ["فودافون كاش", "اتصالات كاش", "أورنج كاش", "وي باي", "إنستاباي", "محفظة بنك", "أخرى"];
+const W_COL = { "فودافون كاش": ["#FEE2E2", "#B91C1C"], "اتصالات كاش": ["#DCFCE7", "#15803D"], "أورنج كاش": ["#FFEDD5", "#C2410C"], "وي باي": ["#EDE9FE", "#6D28D9"], "إنستاباي": ["#E0E7FF", "#4338CA"] };
+// w = أثر العملية على رصيد المحفظة، c = أثرها على الدرج (من غير العمولة)
+const WOP = {
+  send: { n: "تحويل لزبون", s: "الزبون بيدفع كاش وانت بتحوّله", w: -1, c: 1, fee: true, ic: "⬆️" },
+  recv: { n: "سحب لزبون", s: "الزبون بيحوّلك وانت بتديله كاش", w: 1, c: -1, fee: true, ic: "⬇️" },
+  fund: { n: "شحن رصيد المحفظة", s: "زوّدت رصيد المحفظة", w: 1, c: -1, ic: "➕" },
+  out: { n: "سحب من المحفظة للمحل", s: "سحبت من رصيد المحفظة", w: -1, c: 1, ic: "➖" },
+};
+let wopRange = "today";
+const liveWallets = () => (S.wallets || []).filter(w => !w.del);
+const wopCash = o => o.drawer ? r2(WOP[o.type].c * num(o.amount) + (WOP[o.type].fee ? num(o.fee) : 0)) : 0;
+const walletBal = w => r2(num(w.open) + (S.wops || []).filter(o => o.wid === w.id).reduce((a, o) => a + WOP[o.type].w * num(o.amount), 0));
+const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
+const walletToday = w => (S.wops || []).filter(o => o.wid === w.id && (o.type === "send" || o.type === "recv") && sameDay(o.date, Date.now())).reduce((a, o) => a + num(o.amount), 0);
+function walletsHTML() {
+  const ws = liveWallets(), now = Date.now();
+  const inR = o => wopRange === "all" ? true : wopRange === "today" ? sameDay(o.date, now) : now - new Date(o.date).getTime() < 7 * 864e5;
+  const ops = (S.wops || []).filter(inR).sort((a, b) => b.date.localeCompare(a.date));
+  const tops = (S.wops || []).filter(o => sameDay(o.date, now));
+  const sum = (a, t) => a.filter(o => o.type === t).reduce((s, o) => s + num(o.amount), 0);
+  const wn = id => { const w = (S.wallets || []).find(x => x.id === id); return w ? w.name : "—"; };
+  const adm = !isCashier();
+  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px">
+      <h2 style="color:var(--navy);font-size:20px;display:flex;gap:8px;align-items:center">${I("wallet")} المحافظ الإلكترونية</h2>
+      <div class="row">${ws.length ? `<button class="btn y" id="wNewOp">${I("plus")} عملية جديدة</button>` : ""}${adm ? `<button class="btn o" id="wNew">${I("plus")} محفظة جديدة</button>` : ""}</div></div>
+    ${!ws.length ? `<div class="card" style="text-align:center;padding:26px"><div style="font-size:34px">💳</div><b style="color:var(--navy)">سجّل محافظ المحل (فودافون كاش، اتصالات كاش، إنستاباي...)</b>
+      <p style="color:var(--muted);line-height:1.9;margin:6px 0 12px">وكل تحويل أو سحب للزبون يتسجّل بعمولته: تعرف رصيد كل خط، وكسبت كام عمولة النهارده، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
+      ${adm ? `<button class="btn p" id="wNew2">${I("plus")} ضيف أول محفظة</button>` : `<div style="color:var(--muted)">صاحب المحل يضيف المحافظ من هنا.</div>`}</div>` : `
+    <div class="grid g4" style="margin-bottom:14px">
+      ${kpi("عمليات النهارده", tops.length, "receipt", "#F1F5F9", "var(--navy)")}
+      ${kpi("تحويلات النهارده", money(sum(tops, "send")), "trend", "#FEE2E2", "var(--red)")}
+      ${kpi("سحب النهارده", money(sum(tops, "recv")), "in", "#E0F2FE", "#0369A1")}
+      ${kpi("عمولة النهارده", money(tops.reduce((a, o) => a + (WOP[o.type].fee ? num(o.fee) : 0), 0)), "money", "#DCFCE7", "var(--green)")}</div>
+    <div class="grid g3" style="margin-bottom:14px;align-items:start">${ws.map(w => { const [bg, fg] = W_COL[w.type] || ["#F1F5F9", "var(--navy)"], b = walletBal(w), lim = num(w.limit), used = walletToday(w);
+      return `<div class="card" style="border-top:5px solid ${fg};padding:16px">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><span class="badge" style="background:${bg};color:${fg}">${esc(w.type)}</span>
+          <div style="font-weight:800;color:var(--navy);font-size:17px;margin-top:6px">${esc(w.name)}</div><div style="font-family:monospace;color:var(--muted);font-size:13px;direction:ltr;text-align:right">${esc(w.number || "")}</div></div>
+          ${adm ? `<div style="white-space:nowrap"><button class="icon-btn" data-we="${w.id}" title="تعديل المحفظة">${I("edit")}</button><button class="icon-btn" data-wd="${w.id}" title="مسح المحفظة">${I("trash")}</button></div>` : ""}</div>
+        <div style="color:var(--muted);font-size:13px;margin-top:10px">الرصيد دلوقتي</div><div class="money" style="font-size:26px;font-weight:900;color:${b < 0 ? "var(--red)" : "var(--navy)"}">${money(b)}</div>
+        ${lim ? `<div style="font-size:12px;color:${used > lim ? "var(--red)" : "var(--muted)"};margin-top:4px">اتعمل النهارده ${fmt(used)} من حد ${fmt(lim)}${used > lim ? " ⚠️ عدّيت الحد" : ""}</div><div style="height:6px;border-radius:9px;background:#EEF2F7;margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100, used / lim * 100)}%;background:${used > lim ? "var(--red)" : fg}"></div></div>` : ""}
+        <div class="row" style="margin-top:12px"><button class="btn o sm" data-wq="${w.id}|send" style="flex:1">⬆️ تحويل</button><button class="btn o sm" data-wq="${w.id}|recv" style="flex:1">⬇️ سحب</button></div></div>`; }).join("")}</div>
+    <div class="tools"><b style="color:var(--navy)">سجل العمليات</b><select class="inp" id="wRange" style="width:auto"><option value="today">النهارده</option><option value="week">آخر 7 أيام</option><option value="all">الكل</option></select></div>
+    <div class="card" style="padding:0;overflow:auto">${ops.length ? `<table class="t"><tr><th>الوقت</th><th>المحفظة</th><th>العملية</th><th>رقم الزبون</th><th>المبلغ</th><th>العمولة</th><th>الدرج</th><th>بواسطة</th>${adm ? "<th></th>" : ""}</tr>
+      ${ops.map(o => { const c = wopCash(o); return `<tr><td style="white-space:nowrap">${dshow(o.date)}<div style="font-size:12px;color:var(--muted)">${tshow(o.date)}</div></td><td>${esc(wn(o.wid))}</td>
+        <td>${WOP[o.type].ic} ${WOP[o.type].n}${o.note ? `<div style="font-size:12px;color:var(--muted)">${esc(o.note)}</div>` : ""}</td><td style="font-family:monospace;direction:ltr;text-align:right">${esc(o.phone || "—")}</td>
+        <td class="money"><b>${fmt(o.amount)}</b></td><td class="money" style="color:var(--green)">${WOP[o.type].fee && num(o.fee) ? "+" + fmt(o.fee) : "—"}</td>
+        <td class="money" style="color:${c > 0 ? "var(--green)" : c < 0 ? "var(--red)" : "var(--muted)"}">${o.drawer ? (c > 0 ? "+" : c < 0 ? "−" : "") + fmt(Math.abs(c)) : "مش من الدرج"}</td><td>${esc(o.by || "")}</td>
+        ${adm ? `<td style="white-space:nowrap"><button class="icon-btn" data-oe="${o.id}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-od="${o.id}" title="مسح">${I("trash")}</button></td>` : ""}</tr>`; }).join("")}</table>`
+      : `<div class="empty">${I("wallet")}<div>مفيش عمليات ${wopRange === "today" ? "النهارده" : "في الفترة دي"}</div></div>`}</div>`}`;
+}
+function bindWallets(el, redraw) {
+  const b = (s, f) => { const x = $(s, el); if (x) x.onclick = f; };
+  b("#wNew", () => walletModal(null, redraw)); b("#wNew2", () => walletModal(null, redraw)); b("#wNewOp", () => wopModal(null, "", "", redraw));
+  if ($("#wRange", el)) { $("#wRange", el).value = wopRange; $("#wRange", el).onchange = e => { wopRange = e.target.value; redraw(); }; }
+  $$("[data-we]", el).forEach(x => x.onclick = () => walletModal(S.wallets.find(w => w.id === x.dataset.we), redraw));
+  $$("[data-wd]", el).forEach(x => x.onclick = () => delWallet(S.wallets.find(w => w.id === x.dataset.wd), redraw));
+  $$("[data-wq]", el).forEach(x => x.onclick = () => { const [wid, t] = x.dataset.wq.split("|"); wopModal(null, wid, t, redraw); });
+  $$("[data-oe]", el).forEach(x => x.onclick = () => wopModal(S.wops.find(o => o.id === x.dataset.oe), "", "", redraw));
+  $$("[data-od]", el).forEach(x => x.onclick = () => delWop(S.wops.find(o => o.id === x.dataset.od), redraw));
+}
+function walletModal(w, after) {
+  const isE = !!w; w = w || { type: "فودافون كاش", fee: 10 };
+  const m = modal({ title: isE ? "✏️ تعديل المحفظة" : "💳 محفظة جديدة", body: `<div class="fields">
+      <div><label class="f">نوع المحفظة</label><select class="inp" id="w_t">${W_TYPES.map(t => `<option${t === w.type ? " selected" : ""}>${t}</option>`).join("")}</select></div>
+      <div><label class="f">اسم المحفظة *</label><input class="inp" id="w_n" value="${esc(w.name || "")}" placeholder="مثلاً: فودافون كاش الخط الأساسي"></div>
+      <div><label class="f">رقم المحفظة</label><input class="inp" id="w_no" inputmode="tel" value="${esc(w.number || "")}" placeholder="010..." style="font-family:monospace"></div>
+      <div><label class="f">${isE ? "الرصيد الافتتاحي" : "رصيدها دلوقتي كام؟"}</label><input class="inp" id="w_o" type="number" value="${isE ? num(w.open) : ""}" placeholder="0"></div>
+      <div><label class="f">العمولة لكل 1000 ج (بتتحسب لوحدها)</label><input class="inp" id="w_f" type="number" value="${w.fee ?? ""}" placeholder="مثلاً 10"></div>
+      <div><label class="f">الحد اليومي (اختياري)</label><input class="inp" id="w_l" type="number" value="${w.limit || ""}" placeholder="عشان ينبهك لو قرّبت"></div></div>
+      ${isE ? `<div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8">الرصيد دلوقتي = الرصيد الافتتاحي + كل العمليات. لو الرصيد مش مظبوط، عدّل الافتتاحي.</div>` : ""}`,
+    foot: `<button class="btn p" id="w_ok">${I("save")} حفظ</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  $("#w_t", m).onchange = e => { if (!$("#w_n", m).value.trim() || W_TYPES.includes($("#w_n", m).value.trim())) $("#w_n", m).value = e.target.value; };
+  if (!isE) $("#w_n", m).value = w.type;
+  $("#w_ok", m).onclick = () => {
+    const name = $("#w_n", m).value.trim(); if (!name) return toast("اكتب اسم المحفظة", "e");
+    const d = { type: $("#w_t", m).value, name, number: $("#w_no", m).value.trim(), open: num($("#w_o", m).value), fee: num($("#w_f", m).value), limit: num($("#w_l", m).value) };
+    S.wallets = S.wallets || [];
+    if (isE) { Object.assign(w, d); audit("تعديل محفظة", `${name} — افتتاحي ${fmt(d.open)}`); }
+    else { S.wallets.push({ id: uid(), created: new Date().toISOString(), ...d }); audit("إضافة محفظة", `${name} (${d.type}) — رصيد ${fmt(d.open)}`); }
+    save(); m.close(); toast("اتحفظت ✓", "s"); after && after();
+  };
+}
+async function delWallet(w, after) {
+  if (!w) return;
+  const n = (S.wops || []).filter(o => o.wid === w.id).length;
+  if (!(await ask(`تمسح محفظة «${esc(w.name)}»؟${n ? `<br><span style="font-size:13px;color:var(--muted)">عملياتها القديمة (${n}) هتفضل في السجل وفي حسابات الورديات.</span>` : ""}`, "امسح"))) return;
+  w.del = true; w.delAt = new Date().toISOString(); audit("حذف محفظة", `${w.name} — رصيدها كان ${fmt(walletBal(w))}`);
+  save(); toast("المحفظة اتمسحت", "s"); after && after();
+}
+async function delWop(o, after) {
+  if (!o) return;
+  if (!(await ask(`تمسح العملية دي؟<br><b>${WOP[o.type].n} — ${fmt(o.amount)} ج</b><br><span style="font-size:13px;color:var(--muted)">رصيد المحفظة${o.drawer ? " وحساب الدرج" : ""} هيرجعوا زي ما كانوا قبلها.</span>`, "امسح"))) return;
+  S.wops = S.wops.filter(x => x !== o);
+  audit("حذف عملية محفظة", `${WOP[o.type].n} ${fmt(o.amount)} — عمولة ${fmt(o.fee)} — ${o.phone || ""}`);
+  save(); toast("العملية اتمسحت", "s"); after && after();
+}
+function wopModal(o, wid, type, after) {
+  const ws = liveWallets(); if (!ws.length) return toast("ضيف محفظة الأول", "e");
+  const isE = !!o; let t = o ? o.type : (type || "send");
+  const cur = o ? o.wid : (wid || ws[0].id);
+  const wl = [...ws]; if (o && !ws.find(w => w.id === o.wid)) { const ow = S.wallets.find(w => w.id === o.wid); if (ow) wl.push(ow); }
+  const m = modal({ title: isE ? "✏️ تعديل عملية محفظة" : "💳 عملية محفظة جديدة", body: `
+    <div id="wo_ts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">${Object.entries(WOP).map(([k, x]) => `<button class="btn o" data-t="${k}" style="flex-direction:column;height:auto;padding:10px;gap:2px"><b>${x.ic} ${x.n}</b><span style="font-size:11px;font-weight:600;color:var(--muted)">${x.s}</span></button>`).join("")}</div>
+    <div class="fields"><div><label class="f">المحفظة</label><select class="inp" id="wo_w">${wl.map(w => `<option value="${w.id}"${w.id === cur ? " selected" : ""}>${esc(w.name)} — ${fmt(walletBal(w))} ج</option>`).join("")}</select></div>
+      <div><label class="f">المبلغ *</label><input class="inp" id="wo_a" type="number" style="font-size:22px" value="${o ? num(o.amount) : ""}"></div>
+      <div class="wo_fee"><label class="f">العمولة</label><input class="inp" id="wo_f" type="number" value="${o ? num(o.fee) : ""}"></div>
+      <div class="wo_fee"><label class="f">رقم الزبون</label><input class="inp" id="wo_p" inputmode="tel" value="${esc(o ? o.phone || "" : "")}" placeholder="010..." style="font-family:monospace"></div>
+      <div class="full"><label class="f">ملاحظة</label><input class="inp" id="wo_n" value="${esc(o ? o.note || "" : "")}" placeholder="اختياري"></div>
+      <div class="full"><label style="display:flex;gap:8px;font-weight:700"><input type="checkbox" id="wo_d" ${!o || o.drawer ? "checked" : ""}> <span id="wo_dl"></span></label></div></div>
+    <div id="wo_sum" style="margin-top:12px;background:var(--soft);border-radius:14px;padding:12px 14px;line-height:2;font-weight:700"></div>`,
+    foot: `<button class="btn p" id="wo_ok">${I("save")} ${isE ? "حفظ التعديل" : "سجّل العملية"}</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  let feeTouched = isE;
+  const W = () => S.wallets.find(w => w.id === $("#wo_w", m).value);
+  const calc = () => {
+    const x = WOP[t], a = num($("#wo_a", m).value);
+    $$("[data-t]", m).forEach(b => { const on = b.dataset.t === t; b.classList.toggle("p", on); b.classList.toggle("o", !on); });
+    $$(".wo_fee", m).forEach(e => e.classList.toggle("hide", !x.fee));
+    if (x.fee && !feeTouched) { const w = W(); $("#wo_f", m).value = a && w && num(w.fee) ? Math.ceil(a / 1000 * num(w.fee)) : ""; }
+    const f = x.fee ? num($("#wo_f", m).value) : 0, w = W(), bal = w ? walletBal(w) - (o && o.wid === w.id ? WOP[o.type].w * num(o.amount) : 0) : 0, nb = r2(bal + x.w * a);
+    $("#wo_dl", m).textContent = x.fee ? "الفلوس اتحطت / اتصرفت من درج الكاشير" : t === "fund" ? "فلوس الشحن اتدفعت من درج الكاشير" : "الفلوس اللي اتسحبت اتحطت في درج الكاشير";
+    const lines = [];
+    if (t === "send") lines.push(`💵 الزبون يدفعلك: <span style="color:var(--green)">${fmt(a + f)} ج</span> <span style="color:var(--muted);font-weight:600">(${fmt(a)} + عمولة ${fmt(f)})</span>`);
+    if (t === "recv") lines.push(`💵 تدّي الزبون كاش: <span style="color:var(--red)">${fmt(Math.max(0, a - f))} ج</span> <span style="color:var(--muted);font-weight:600">(${fmt(a)} − عمولة ${fmt(f)})</span>`);
+    lines.push(`💳 رصيد المحفظة: ${fmt(bal)} ← <span style="color:${nb < 0 ? "var(--red)" : "var(--navy)"}">${fmt(nb)} ج</span>${nb < 0 ? " ⚠️ الرصيد مش مكفي" : ""}`);
+    if (x.fee && a) lines.push(`✅ مكسبك: <span style="color:var(--green)">${fmt(f)} ج</span>`);
+    $("#wo_sum", m).innerHTML = lines.join("<br>");
+  };
+  $$("[data-t]", m).forEach(b => b.onclick = () => { t = b.dataset.t; calc(); });
+  $("#wo_a", m).oninput = calc; $("#wo_w", m).onchange = calc; $("#wo_f", m).oninput = () => { feeTouched = true; calc(); };
+  calc(); $("#wo_a", m).focus();
+  $("#wo_ok", m).onclick = async () => {
+    const a = num($("#wo_a", m).value); if (!(a > 0)) { $("#wo_a", m).focus(); return toast("اكتب المبلغ", "e"); }
+    const w = W(), x = WOP[t], bal = walletBal(w) - (o && o.wid === w.id ? WOP[o.type].w * num(o.amount) : 0);
+    if (x.w < 0 && a > bal && !(await ask(`رصيد «${esc(w.name)}» (${fmt(bal)} ج) أقل من المبلغ. تسجّل العملية برضه؟`, "سجّل", false))) return;
+    const d = { wid: w.id, type: t, amount: a, fee: x.fee ? num($("#wo_f", m).value) : 0, phone: x.fee ? $("#wo_p", m).value.trim() : "", note: $("#wo_n", m).value.trim(), drawer: $("#wo_d", m).checked };
+    S.wops = S.wops || [];
+    if (isE) {
+      if (d.drawer && !o.shiftId) d.shiftId = ensureShift().id;
+      const before = `${WOP[o.type].n} ${fmt(o.amount)} (عمولة ${fmt(o.fee)})`;
+      Object.assign(o, d, { editedAt: new Date().toISOString(), editedBy: currentUser.name });
+      audit("تعديل عملية محفظة", `${before} → ${x.n} ${fmt(a)} (عمولة ${fmt(d.fee)})`);
+    } else {
+      S.wops.push({ id: uid(), date: new Date().toISOString(), by: currentUser.name, shiftId: d.drawer ? ensureShift().id : "", ...d });
+      audit("عملية محفظة", `${x.n} — ${w.name} — ${fmt(a)}${d.fee ? " + عمولة " + fmt(d.fee) : ""}${d.phone ? " — " + d.phone : ""}`);
+    }
+    save(); m.close(); toast(isE ? "اتعدّلت ✓" : "العملية اتسجلت ✓", "s"); after && after();
+  };
+}
+
 function afterPrint(fn) { let done = false; const go2 = () => { if (done) return; done = true; removeEventListener("afterprint", go2); setTimeout(fn, 300); }; addEventListener("afterprint", go2); setTimeout(go2, 4000); }
 function printPhoneReceipt(p) {
   const st = S.settings, d = p.ph, row = (l, v) => v ? `<tr><td style="width:38%;color:#333">${l}</td><td><b>${esc(v)}</b></td></tr>` : "";
@@ -2334,10 +2524,11 @@ function shiftSummary(sh) {
   const coll = S.payments.filter(x => !isDebt(x) && x.shiftId === sh.id).reduce((a, x) => a + num(x.amount), 0);
   const exp = (sh.expenses || []).reduce((a, x) => a + num(x.amount), 0);
   const phPaid = (S.purchases || []).filter(x => x.phone && x.fromDrawer && x.shiftId === sh.id).reduce((a, x) => a + num(x.cost) * num(x.qty || 1), 0);
+  const wo = (S.wops || []).filter(x => x.shiftId === sh.id), wCash = r2(wo.reduce((a, x) => a + wopCash(x), 0)), wFee = r2(wo.reduce((a, x) => a + (WOP[x.type] && WOP[x.type].fee ? num(x.fee) : 0), 0));
   const cashSales = byM["كاش"] || 0;
-  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid - phPaid + prCash);
-  const profit = valid.reduce((a, i) => a + invProfit(i), 0) - rPr;
-  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), phPaid: r2(phPaid), purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
+  const expected = r2(num(sh.openingCash) + cashSales - retCash - rCash + coll - exp - sPaid - phPaid + prCash + wCash);
+  const profit = valid.reduce((a, i) => a + invProfit(i), 0) - rPr + wFee;
+  return { count: valid.length, sales: r2(valid.reduce((a, i) => a + i.total, 0) - rTot), byM, credit: r2(credit), supPaid: r2(sPaid), phPaid: r2(phPaid), wCash, wFee, wOps: wo.length, purRetCash: r2(prCash), returns: ret.length + rets.length, retCash: r2(retCash + rCash), coll: r2(coll), exp: r2(exp), expected, profit: r2(profit), cashSales: r2(cashSales) };
 }
 function closeShiftModal() {
   const sh = ensureShift(); const sm = shiftSummary(sh);
@@ -2350,7 +2541,7 @@ function closeShiftModal() {
         ${sm.credit ? line("آجل على الزباين", fmt(sm.credit), "color:var(--orange)") : ""}
         ${sm.returns ? line(`مرتجعات (${sm.returns})`, "− " + fmt(sm.retCash), "color:var(--red)") : ""}
         ${sm.coll ? line("تحصيل ديون (كاش)", "+ " + fmt(sm.coll), "color:var(--green)") : ""}
-        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
+        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.wOps ? line(`المحافظ الإلكترونية (${sm.wOps} عملية — عمولة ${fmt(sm.wFee)})`, (sm.wCash < 0 ? "− " : "+ ") + fmt(Math.abs(sm.wCash)), sm.wCash < 0 ? "color:var(--red)" : "color:var(--green)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
         ${isCashier() ? "" : line("ربح الوردية", fmt(sm.profit), "color:var(--green)")}</table></div>
       <div>
         <div class="card" style="background:var(--soft);box-shadow:none;margin-bottom:12px">
@@ -2392,7 +2583,7 @@ function printShift(sh, counted) {
     ${row("من", dshow(sh.openedAt) + " " + tshow(sh.openedAt))}${row("إلى", dshow(sh.closedAt || new Date()) + " " + tshow(sh.closedAt || new Date()))}
     ${row("فتحها", esc(sh.openedBy || ""))}${sh.closedBy ? row("قفلها", esc(sh.closedBy)) : ""}<hr>
     ${row("عدد الفواتير", sm.count)}${row("إجمالي المبيعات", fmt(sm.sales))}${Object.entries(sm.byM).map(([k, v]) => row("• " + esc(k), fmt(v))).join("")}
-    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}<hr>
+    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}${sm.wOps ? row("المحافظ", (sm.wCash < 0 ? "-" : "+") + fmt(Math.abs(sm.wCash))) : ""}<hr>
     ${row("رصيد أول الوردية", fmt(sh.openingCash))}<div class="tot big"><span>المفروض في الدرج</span><span>${fmt(sm.expected)}</span></div>
     ${counted !== null && counted !== undefined ? row("الموجود فعلاً", fmt(counted)) + `<div class="tot big"><span>${sh.diff < 0 ? "عجز" : sh.diff > 0 ? "زيادة" : "الفرق"}</span><span>${fmt(Math.abs(sh.diff || 0))}</span></div>` : ""}
     ${sh.note ? `<div class="ft">ملاحظة: ${esc(sh.note)}</div>` : ""}<div class="by">برنامج دفترك للكاشير</div></div>`;
@@ -3092,7 +3283,7 @@ function loginScreen() {
 /* ================= boot ================= */
 
 /* ---------- ربط الأجهزة (مزامنة أونلاين عن طريق Firebase) ---------- */
-const SYNC_COLS = ["products", "customers", "invoices", "payments", "purchases", "transfers", "shifts", "users", "expenses", "returns", "suppliers", "supPayments", "purInvoices", "purOrders", "purReturns"];
+const SYNC_COLS = ["products", "customers", "invoices", "payments", "purchases", "transfers", "shifts", "users", "expenses", "returns", "suppliers", "supPayments", "purInvoices", "purOrders", "purReturns", "wallets", "wops"];
 const SET_KEYS = ["storeName", "address", "phone", "footer", "currency", "logo", "showLogo", "taxNo", "crNo", "shopType", "paper"];
 let syDevUnsub = null, SY = null, fdb = null, fbReady = null, syUnsubs = [], syPushing = false, syAgain = false, syTimer = null, syState = "off", syDevTimer = null;
 const myDev = () => S.meta.deviceId;
@@ -3105,7 +3296,8 @@ function fbInit() {
     const b = "https://www.gstatic.com/firebasejs/10.12.2/";
     if (!window.firebase || !firebase.firestore) { await loadScript(b + "firebase-app-compat.js"); await loadScript(b + "firebase-auth-compat.js"); await loadScript(b + "firebase-firestore-compat.js"); }
     const app = firebase.apps.length ? firebase.app() : firebase.initializeApp(FB);
-    if (!/^https?:/.test(location.protocol)) { try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE); } catch { } }
+    // 1.9.4: كان NONE — فالكمبيوتر (ملف HTML) كان بياخد هوية جديدة كل ما يتفتح، والمحل المتأمّن يرفضه («مشكلة في الربط»)
+    if (!/^https?:/.test(location.protocol)) { try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL); } catch { try { await firebase.auth().setPersistence(firebase.auth.Auth.Persistence.NONE); } catch { } } }
     if (!firebase.auth().currentUser) await firebase.auth().signInAnonymously();
     fdb = firebase.firestore(app); return fdb;
   })().catch(e => { fbReady = null; throw e; });
@@ -3155,9 +3347,73 @@ async function syPush() {
     for (const p in m) SY.stk[p] = r2((SY.stk[p] || 0) + m[p]);
     for (const p in w) SY.wh[p] = r2((SY.wh[p] || 0) + w[p]);
     if (hasD) SY.seq = seq;
-    await sySave(); syChip("ok");
+    await sySave(); syChip("ok"); syLicSync();
   } catch (e) { console.warn("sync push", e); syChip(navigator.onLine ? "err" : "off"); }
   finally { syPushing = false; if (syAgain) { syAgain = false; syncSoon(500); } }
+}
+
+/* تفعيل مشترك (1.9.4): الجهاز المفعّل + جهازين مربوطين معاه في نفس المحل بياخدوا نفس التفعيل لوحدهم */
+const LIC_SEATS = 2;
+async function licTokInfo(tok) {
+  try {
+    if (!LIC_PUBKEY || !tok || !(window.crypto && crypto.subtle)) return null;
+    const [pre, pl, sg] = String(tok).trim().split("."); if (pre !== "DF2" || !pl || !sg) return null;
+    const u8 = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
+    const key = await crypto.subtle.importKey("spki", Uint8Array.from(atob(LIC_PUBKEY), c => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, u8(sg), new TextEncoder().encode("DF2." + pl)))) return null;
+    const d = JSON.parse(new TextDecoder().decode(u8(pl)));
+    if (d.v !== 2 || (d.x && Date.now() / 1000 > d.x)) return null;
+    return { d: String(d.d).toUpperCase(), m: (d.m | 1) & 0xFFFF, x: d.x || 0 };
+  } catch { return null; }
+}
+const ownLic = async () => { const k = S.meta.key2; if (!k) return 0; const i = await licTokInfo(k); return i && i.d === String(S.meta.deviceId).toUpperCase() ? i.m : 0; };
+async function syLicBest() {
+  let best = null; const bits = n => n.toString(2).replace(/0/g, "").length;
+  for (const [dev, v] of Object.entries((SY && SY.lic) || {})) {
+    if (!v.tok || dev === String(myDev()).toUpperCase()) continue;
+    const i = await licTokInfo(v.tok); if (!i || i.d !== dev) continue;
+    if (!best || bits(i.m) > bits(best.m)) best = { from: dev, m: i.m, x: i.x };
+  }
+  return best;
+}
+async function syLicApply() {
+  if (!SY || !SY.lic) return;
+  if ((await ownLic()) & 1) return;
+  const me = String(myDev()).toUpperCase(), best = await syLicBest(), mine = SY.lic[me];
+  let ok = false;
+  if (best && mine && mine.seat === best.from) {
+    const seats = Object.entries(SY.lic).filter(([, v]) => v.seat === best.from).sort((a, b) => (a[1].at || 9e15) - (b[1].at || 9e15)).slice(0, LIC_SEATS).map(x => x[0]);
+    ok = seats.includes(me);
+  }
+  const nm = ok ? best.m : 0;
+  if (nm !== LIC2 || (ok ? best.from : "") !== (S.meta.licFrom || "")) {
+    LIC2 = nm; LIC2X = ok ? best.x : 0; S.meta.licFrom = ok ? best.from : ""; save();
+    if (ok) audit("تفعيل مشترك من جهاز مربوط", best.from);
+    try { topChips(); if (typeof current !== "undefined" && current) go(current); } catch { }
+  }
+}
+let syLicBusy = false;
+async function syLicSync() {
+  if (!SY || !fdb || SY.denied || syLicBusy || !navigator.onLine) return;
+  syLicBusy = true;
+  try {
+    SY.lic = SY.lic || {}; const me = String(myDev()).toUpperCase(), ref = syBase().collection("recs").doc("lic__" + me);
+    if ((await ownLic()) & 1) {
+      if (SY.licPub !== S.meta.key2) { await ref.set({ col: "lic", id: me, data: JSON.stringify({ tok: S.meta.key2 }), dev: myDev(), at: syTS() }); SY.licPub = S.meta.key2; sySave(); }
+      return;
+    }
+    const best = await syLicBest(); if (!best) return;
+    const mine = SY.lic[me]; if (mine && mine.seat === best.from) return;
+    if (Object.entries(SY.lic).filter(([k, v]) => v.seat === best.from && k !== me).length >= LIC_SEATS) return;
+    await ref.set({ col: "lic", id: me, data: JSON.stringify({ seat: best.from }), dev: myDev(), at: syTS() });
+    SY.lic[me] = { seat: best.from }; sySave(); syLicApply();
+  } catch (e) { console.warn("lic sync", e); }
+  finally { syLicBusy = false; }
+}
+function syLicRec(d) {
+  let v = {}; try { v = JSON.parse(d.data || "{}"); } catch { }
+  SY.lic = SY.lic || {}; SY.lic[String(d.id).toUpperCase()] = { ...v, at: d.at && d.at.toMillis ? d.at.toMillis() : Date.now() };
+  sySave(); syLicApply().then(() => setTimeout(syLicSync, 1500));
 }
 function syApplyRec(d) {
   if (d.col === "settings") { try { Object.assign(S.settings, JSON.parse(d.data)); SY.snap["settings/shop"] = hh(d.data); } catch { } return; }
@@ -3196,6 +3452,7 @@ function syListen() {
     q.docChanges().forEach(c => {
       if (c.type === "removed") return; const d = c.doc.data(); if (!d.at) return;
       SY.recAt = Math.max(SY.recAt || 0, d.at.toMillis());
+      if (d.col === "lic") { syLicRec(d); return; }
       if (d.dev === mine && !SY.loadAll) return;
       syApplyRec(d); ch = true;
     });
@@ -3223,7 +3480,7 @@ async function syHeartbeat() {
 async function syStart() {
   if (!SY) return;
   if (!navigator.onLine) { syChip("off"); return; }
-  try { await fbInit(); await syCheckMembership(); if (SY.denied) { syChip("err"); return; } syListen(); syPush(); syHeartbeat(); clearInterval(syDevTimer); syDevTimer = setInterval(syHeartbeat, 5 * 60e3); }
+  try { await fbInit(); await syCheckMembership(); if (SY.denied) { syChip("err"); return; } syListen(); syPush(); syHeartbeat(); setTimeout(syLicSync, 8000); clearInterval(syDevTimer); syDevTimer = setInterval(syHeartbeat, 5 * 60e3); }
   catch (e) { console.warn("sync start", e); syChip("err"); }
 }
 function syNewState(id, devName) { return { shopId: id, devName, snap: {}, stk: {}, wh: {}, seq: 0, applied: {}, recAt: 0, delAt: 0, v: 1, role: "member", codes: [] }; }
@@ -3285,7 +3542,9 @@ async function sySecure() {
   const b = fdb.batch(); b.update(base, { v: 2, ownerUid: uid }); b.update(base.collection("members").doc(uid), { role: "owner" }); await b.commit();
   SY.v = 2; SY.role = "owner"; await sySave(); try { await syNewInvite(); } catch (e) { console.warn("invite", e); }
 }
-async function syLeave() { syUnsubs.forEach(u => u()); syUnsubs = []; clearInterval(syDevTimer); SY = null; try { await DB.set("sync", null); } catch { } topChips(); }
+async function syLeave() { try { if (SY && fdb && SY.lic && SY.lic[String(myDev()).toUpperCase()]) await syBase().collection("recs").doc("lic__" + String(myDev()).toUpperCase()).set({ col: "lic", id: String(myDev()).toUpperCase(), data: "{}", dev: myDev(), at: syTS() }); } catch { }
+  if (S.meta.licFrom) { S.meta.licFrom = ""; LIC2 = await ownLic(); try { await verifyLic2(S.meta.key2); } catch { } save(); }
+  syUnsubs.forEach(u => u()); syUnsubs = []; clearInterval(syDevTimer); SY = null; try { await DB.set("sync", null); } catch { } topChips(); }
 function syncCardHTML() {
   if (isCashier()) return "";
   if (!SY) return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة <span class="badge b-ok">مجاني</span></h3>
@@ -3413,13 +3672,14 @@ async function boot() {
   catch (e) { toast("المتصفح مانع الحفظ — افتح البرنامج بـ Chrome", "e"); }
   // restore meta from localStorage if IndexedDB was cleared (keeps trial/device id)
   try { const lm = JSON.parse(localStorage.getItem("df_meta") || "null"); if (lm && !S.meta.deviceId) S.meta = { ...S.meta, ...lm, onboarded: S.meta.onboarded }; } catch { }
-  S.users = S.users || []; S.shifts = S.shifts || []; S.nextShift = S.nextShift || 1;
+  S.users = S.users || []; S.shifts = S.shifts || []; S.wallets = S.wallets || []; S.wops = S.wops || []; S.nextShift = S.nextShift || 1;
   if (S.settings.cashierPin && !S.users.length) { S.users.push({ id: uid(), name: "كاشير", role: "cashier", pin: S.settings.cashierPin }); S.settings.cashierPin = ""; }
   if (!S.meta.deviceId) S.meta.deviceId = "DF-" + Array.from({ length: 8 }, () => ALPH[Math.floor(Math.random() * 32)]).join("");
   if (!S.meta.firstRun) S.meta.firstRun = new Date().toISOString();
   try { SY = (await DB.get("sync")) || null; } catch { SY = null; }
   if (SY) syEnsureIds();
   try { LIC2 = await verifyLic2(S.meta.key2); } catch { LIC2 = 0; }
+  if (SY && !(LIC2 & 1)) { try { await syLicApply(); } catch { } }
   applyTheme();
   save();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
@@ -3454,7 +3714,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.3";
+  const EMBEDDED = "1.9.4";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
