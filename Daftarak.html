@@ -454,7 +454,7 @@ body{-webkit-font-smoothing:antialiased}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.9.4";
+const VERSION = "1.9.5";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -469,6 +469,7 @@ const ADDONS = [
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
   { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
   { id: "phones", bit: 8, name: "محلات الموبايلات (شراء وبيع المستعمل)", price: 300, ic: "phone", only: "mobile", desc: "اشتري موبايل مستعمل من زبون وسجّل بياناته (الرقم القومي) وبيانات الجهاز (السريال، المساحة، الرامات، البطارية)، اطبع إيصال شراء وباركود تلزقه على الجهاز وتبيعه بيه." },
+  { id: "wallets", bit: 10, name: "المحافظ الإلكترونية", price: 0, ic: "wallet", only: "mobile", hid: true, desc: "فودافون كاش واتصالات وأورنج وإنستاباي: تحويل وسحب بالعمولة ورصيد كل خط، والتحويل بيتضاف في فاتورة الكاشير." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
@@ -645,7 +646,7 @@ const activated = () => (licMask() & 1) === 1;
 const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
 const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
 const fullBundle = () => isFullMask(licMask());
-const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1;   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (a.hid) return !lockedOut() && (m & 1) === 1 && (m >> a.bit & 1) === 1; /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1;   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -733,7 +734,7 @@ const thumbHTML = (p, cls = "thumb") => safeImg(p.image) ? `<img class="${cls}" 
 
 /* ---------- navigation ---------- */
 const PAGES = [
-  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["phones", "الموبايلات المستعملة", "phone"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
+  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["phones", "الموبايلات المستعملة", "phone"], ["wallets", "المحافظ الإلكترونية", "wallet"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
   ["invoices", "الفواتير", "receipt"], ["warehouse", "المخزن", "folder"], ["debts", "الآجل والديون", "users"], ["expenses", "المصروفات", "money"], ["reports", "التقارير", "chart"], ["settings", "الإعدادات", "gear"], ["help", "المساعدة", "help"],
 ];
 const CASHIER_HIDDEN = ["phones", "purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
@@ -749,10 +750,10 @@ function cmdK() {
   ov.innerHTML = `<div class="cmdk"><div class="cmd-in">🔍<input id="cmdq" placeholder="ابحث عن صنف أو عميل أو صفحة…" autocomplete="off"><kbd>Esc</kbd></div><div class="cmd-list" id="cmdl"></div></div>`;
   document.body.appendChild(ov);
   const close = () => ov.remove(); ov.close = close; let items = [], sel = 0;   // ov.close: نفس عُرف النوافذ التانية (زرار Esc العام بينادي o.close())
-  const E = [["home", "🏠"], ["pos", "🛒"], ["products", "📦"], ["phones", "📱"], ["purchases", "📥"], ["suppliers", "🏭"], ["invoices", "🧾"], ["warehouse", "🏬"], ["debts", "👥"], ["expenses", "💸"], ["reports", "📊"], ["settings", "⚙️"], ["help", "❓"]];
+  const E = [["home", "🏠"], ["pos", "🛒"], ["products", "📦"], ["phones", "📱"], ["wallets", "💳"], ["purchases", "📥"], ["suppliers", "🏭"], ["invoices", "🧾"], ["warehouse", "🏬"], ["debts", "👥"], ["expenses", "💸"], ["reports", "📊"], ["settings", "⚙️"], ["help", "❓"]];
   const build = q => {
     q = q.trim(); const has2 = (t, x) => String(t || "").toLowerCase().includes(x.toLowerCase()), out = [];
-    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (p[0] !== "phones" || isMobileShop()) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
+    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (p[0] !== "phones" || isMobileShop()) && (p[0] !== "wallets" || (isMobileShop() && has("wallets"))) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
     const acts = [{ t: "بيع جديد", ic: "🛒", run: () => go("pos") }, { t: "تقفيل الوردية", ic: "🔒", run: closeShiftModal }, ...(isCashier() ? [] : [{ t: "إضافة صنف جديد", ic: "➕", run: () => { go("products"); productModal(null); } }])].filter(a => !q || has2(a.t, q)).map(a => ({ g: "إجراءات", s: "", ...a }));
     out.push(...acts, ...pages);
     if (q) {
@@ -781,13 +782,13 @@ document.addEventListener("keydown", e => {
 function go(p) {
   $(".app")?.classList.remove("menu-on");
   if (isCashier() && CASHIER_HIDDEN.includes(p)) p = "pos";
-  if (p === "phones" && !isMobileShop()) p = "home";
+  if (p === "phones" && !isMobileShop()) p = "home"; if (p === "wallets" && !(isMobileShop() && has("wallets"))) p = "home";
   current = p;
-  $$(".nav button").forEach(b => b.classList.toggle("hide", (isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)) || (b.dataset.p === "phones" && !isMobileShop())));
+  $$(".nav button").forEach(b => b.classList.toggle("hide", (isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)) || (b.dataset.p === "phones" && !isMobileShop()) || (b.dataset.p === "wallets" && !(isMobileShop() && has("wallets")))));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   navBadges();
   $("#title").textContent = PAGES.find(x => x[0] === p)[1];
-  const fn = { home: pHome, pos: pPos, products: pProducts, phones: pPhones, purchases: pPurchases, suppliers: pSuppliers, invoices: pInvoices, warehouse: pWarehouse, debts: pDebts, expenses: pExpenses, reports: pReports, settings: pSettings, help: pHelp }[p];
+  const fn = { home: pHome, pos: pPos, products: pProducts, phones: pPhones, wallets: pWallets, purchases: pPurchases, suppliers: pSuppliers, invoices: pInvoices, warehouse: pWarehouse, debts: pDebts, expenses: pExpenses, reports: pReports, settings: pSettings, help: pHelp }[p];
   $("#page").innerHTML = ""; $("#page").style.padding = p === "pos" ? "16px" : "";
   fn($("#page"));
   topChips(); drawMCart();
@@ -897,6 +898,7 @@ function pPos(el) {
       <div class="scan">
         <input class="inp" id="scan" placeholder="📷 اعمل سكان للباركود أو اكتب اسم الصنف..." autocomplete="off">
         <button class="btn o" id="camBtn" title="سكان بالكاميرا">${I("cam")}</button>
+        ${isMobileShop() && has("wallets") ? `<button class="btn y" id="walBtn" title="تحويل أو سحب محفظة" style="white-space:nowrap">💳 محفظة</button>` : ""}
       </div>
       <div class="cats">${cats.map(c => `<button class="${c === posCat ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
       <div class="pgrid" id="pgrid"></div>
@@ -945,6 +947,7 @@ function pPos(el) {
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
   $("#payPrint").onclick = () => checkout(true);
   $("#payOnly").onclick = () => checkout(false);
+  if ($("#walBtn", el)) $("#walBtn", el).onclick = () => liveWallets().length ? wopModal(null, "", "send", () => { }, true) : toast("ضيف محفظة الأول من صفحة «المحافظ الإلكترونية»", "e");
   $("#camBtn").onclick = () => camScan(code => { scan.value = code; scan.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); });
   const a = $("[data-act]", el); if (a) a.onclick = activationModal;
   drawGrid(); drawCart(); setTimeout(() => scan.focus(), 50);
@@ -1022,8 +1025,8 @@ function addToCart(p, qty, big) {
 function drawCart() {
   const box = $("#cartItems"); if (!box) return;
   box.innerHTML = cart.length ? cart.map((c, i) => `<div class="ci">
-      <div><div class="n">${esc(c.name)}</div><div class="u">سعر: <input type="number" value="${c.price}" data-pr="${i}"></div></div>
-      <div class="qty"><button data-q="${i}" data-d="1">+</button><input value="${c.qty}" data-qi="${i}"><button data-q="${i}" data-d="-1">−</button></div>
+      <div><div class="n">${esc(c.name)}</div>${c.wop ? `<div class="u">${fmt(c.wop.amount)} + عمولة ${fmt(c.wop.fee)}</div>` : `<div class="u">سعر: <input type="number" value="${c.price}" data-pr="${i}"></div>`}</div>
+      ${c.wop ? `<div class="qty" style="justify-content:center;font-weight:800">1</div>` : `<div class="qty"><button data-q="${i}" data-d="1">+</button><input value="${c.qty}" data-qi="${i}"><button data-q="${i}" data-d="-1">−</button></div>`}
       <div class="lt money">${fmt(c.qty * c.price)}</div>
       <button class="icon-btn" data-rm="${i}">${I("x")}</button></div>`).join("")
     : `<div class="empty">${I("barcode")}<div>اعمل سكان أو دوس على صنف عشان يتضاف</div></div>`;
@@ -1104,6 +1107,7 @@ function checkout(print) {
   if (payMethod === "آجل") inv.paid = Math.min(inv.paid, inv.total);
   if (sp) { inv.pays = sp.pays; inv.paid = r2(sp.pays.reduce((a, x) => a + x.a, 0)); if (sp.change > 0) inv.cashIn = sp.cashIn; }
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
+  inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
@@ -1734,7 +1738,7 @@ function returnModal(i, after) {
   const m = modal({ title: `مرتجع من فاتورة #${invLabel(i)}`, wide: true,
     body: `<p style="color:var(--muted);margin-bottom:10px;line-height:1.8">اكتب الكمية الراجعة من كل صنف. الأصناف بترجع للمخزون، والمبلغ بيتحسب بسعر البيع بعد نصيب الخصم.</p>
       <table class="t"><tr><th>الصنف</th><th>اتباع</th><th>اترجّع قبل كده</th><th>الكمية الراجعة</th><th>القيمة</th></tr>
-      ${rows.map(({ x, k, left }) => `<tr><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)}</td><td>${fmt(x.qty - left)}</td><td>${left > 1e-9 ? `<input class="inp" type="number" min="0" max="${left}" step="any" data-rq="${k}" value="${left}" style="width:90px">` : "—"}</td><td class="money" data-rv="${k}">0</td></tr>`).join("")}</table>
+      ${rows.map(({ x, k, left }) => `<tr><td><b>${esc(x.name)}</b></td><td>${fmt(x.qty)}</td><td>${fmt(x.qty - left)}</td><td>${left > 1e-9 && !x.wop ? `<input class="inp" type="number" min="0" max="${left}" step="any" data-rq="${k}" value="${left}" style="width:90px">` : x.wop ? `<span style="font-size:12px;color:var(--muted)">التحويل مايترجعش — الغي الفاتورة</span>` : "—"}</td><td class="money" data-rv="${k}">0</td></tr>`).join("")}</table>
       <div id="rsum" class="banner b" style="margin-top:12px;display:block"></div>
       <div class="fields" style="margin-top:10px"><div><label class="f">طريقة رد المبلغ</label><select class="inp" id="rmeth">${PAY_METHODS.map(m => `<option>${m}</option>`).join("")}</select></div>
         <div><label class="f">حالة الصنف الراجع</label><select class="inp" id="rcond"><option value="ok">سليم — يرجع للمخزون</option><option value="dmg">تالف — ما يرجعش للمخزون</option></select></div>
@@ -1777,6 +1781,7 @@ async function voidInvoice(i, after) {
   const rec = { id: uid(), invId: invKey(i), invNo: String(invLabel(i)), date: new Date().toISOString(), items, total, profit: r2(profit), debtCut, cash, method: i.method, cid: i.cid || "", shiftId: ensureShift().id, user: currentUser.name, dev: S.meta.deviceId, devName: SY ? SY.devName : "", note: "إلغاء الفاتورة", refundMethod: i.method === "آجل" ? "كاش" : i.method, reason: "إلغاء الفاتورة", cond: "ok", void: 1 };
   items.forEach(it => { const p = prodById(it.pid); if (p) { const q = it.qty * perOf(it); p.stock = r2(p.stock + q); stockMove(p, q, 0, "إلغاء فاتورة", "#" + invLabel(i)); } });
   (S.returns = S.returns || []).push(rec); i.voided = rec.date;
+  if (i.id && (S.wops || []).some(o => o.invId === i.id)) S.wops = S.wops.filter(o => o.invId !== i.id);
   audit("إلغاء فاتورة", `#${invLabel(i)} — ${fmt(total)}${cash ? " (رجوع كاش " + fmt(cash) + ")" : ""}${debtCut ? " (خصم دين " + fmt(debtCut) + ")" : ""}`);
   save(); toast(`الفاتورة #${invLabel(i)} اتلغت ✓`, "s"); after && after();
 }
@@ -2005,7 +2010,7 @@ function statementModal(cid, after) {
 /* ================= محلات الموبايلات: شراء الأجهزة المستعملة ================= */
 const isMobileShop = () => S.settings.shopType === "mobile";
 const liveCust = () => S.customers.filter(c => !c.del);
-const addonVisible = a => !a.only || S.settings.shopType === a.only;
+const addonVisible = a => (!a.only || S.settings.shopType === a.only) && (!a.hid || has(a.id));
 const PH_STORAGE = ["16GB", "32GB", "64GB", "128GB", "256GB", "512GB", "1TB"], PH_RAM = ["2GB", "3GB", "4GB", "6GB", "8GB", "12GB", "16GB"];
 const PH_COND = ["ممتاز (زي الجديد)", "كويس جدًا", "كويس", "فيه خدوش", "فيه عيوب"];
 const phName = d => [d.model, d.storage, d.color].filter(Boolean).join(" — ");
@@ -2041,8 +2046,7 @@ function pPhones(el) {
         <td style="font-family:monospace;font-size:12px">${esc(p.ph.imei1)}${p.ph.imei2 ? `<br>${esc(p.ph.imei2)}` : ""}</td><td>${p.ph.battery ? esc(p.ph.battery) + "%" : "—"}</td>
         <td>${esc(p.ph.seller?.name || "")}<div style="font-size:12px;color:var(--muted)">${dshow(p.ph.at)}</div></td><td class="money">${fmt(p.buy)}</td><td class="money"><b>${fmt(p.sell)}</b></td><td>${locB(p)}</td>
         <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button><button class="icon-btn" data-phe="${p.id}" title="تعديل الجهاز">${I("edit")}</button>${isCashier() ? "" : `<button class="icon-btn" data-phd="${p.id}" title="مسح الجهاز">${I("trash")}</button>`}</td></tr>`).join("")}</table>`
-      : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>
-    <div id="walletsBox">${walletsHTML()}</div>`;
+      : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>`;
   $("#phf").value = phFilter;
   $("#phq").oninput = e => { phQuery = e.target.value.trim(); pPhones(el); $("#phq").focus(); $("#phq").setSelectionRange(99, 99); };
   $("#phf").onchange = e => { phFilter = e.target.value; pPhones(el); };
@@ -2052,7 +2056,6 @@ function pPhones(el) {
   $$("[data-phe]", el).forEach(b => b.onclick = () => buyPhoneModal(() => pPhones(el), prodById(b.dataset.phe)));
   $$("[data-phd]", el).forEach(b => b.onclick = () => delPhone(prodById(b.dataset.phd), () => pPhones(el)));
   $$("[data-phi]", el).forEach(b => b.onclick = () => { const p = prodById(b.dataset.phi); modal({ title: esc(p.name), body: `<img src="${p.image}" style="width:100%;border-radius:14px">` }); });
-  const wb = $("#walletsBox", el), wr = () => { const y = scrollY; wb.innerHTML = walletsHTML(); bindWallets(wb, wr); scrollTo(0, y); }; bindWallets(wb, wr);
 }
 function buyPhoneModal(after, ep) {
   const E = ep ? ep.ph : null, isE = !!ep;
@@ -2156,6 +2159,16 @@ const wopCash = o => o.drawer ? r2(WOP[o.type].c * num(o.amount) + (WOP[o.type].
 const walletBal = w => r2(num(w.open) + (S.wops || []).filter(o => o.wid === w.id).reduce((a, o) => a + WOP[o.type].w * num(o.amount), 0));
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 const walletToday = w => (S.wops || []).filter(o => o.wid === w.id && (o.type === "send" || o.type === "recv") && sameDay(o.date, Date.now())).reduce((a, o) => a + num(o.amount), 0);
+function pWallets(el) {
+  if (!isMobileShop() || !has("wallets")) return go("home");
+  if (false) {
+    el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><div style="font-size:46px">💳</div>
+      <h2 style="color:var(--navy);margin:8px 0">المحافظ الإلكترونية</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">فودافون كاش واتصالات وأورنج وإنستاباي: سجّل كل تحويل وسحب بعمولته، واعرف رصيد كل خط. موجودة في إضافة محلات الموبايلات.</p>
+      <button class="btn y lg" id="buyPh">افتح الإضافة — ${ADDONS.find(a => a.id === "phones").price} ج.م</button></div>`;
+    $("#buyPh").onclick = () => upsell("phones"); return;
+  }
+  el.innerHTML = walletsHTML(); bindWallets(el, () => { const y = scrollY; pWallets(el); scrollTo(0, y); });
+}
 function walletsHTML() {
   const ws = liveWallets(), now = Date.now();
   const inR = o => wopRange === "all" ? true : wopRange === "today" ? sameDay(o.date, now) : now - new Date(o.date).getTime() < 7 * 864e5;
@@ -2164,7 +2177,7 @@ function walletsHTML() {
   const sum = (a, t) => a.filter(o => o.type === t).reduce((s, o) => s + num(o.amount), 0);
   const wn = id => { const w = (S.wallets || []).find(x => x.id === id); return w ? w.name : "—"; };
   const adm = !isCashier();
-  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:26px 0 12px">
+  return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px">
       <h2 style="color:var(--navy);font-size:20px;display:flex;gap:8px;align-items:center">${I("wallet")} المحافظ الإلكترونية</h2>
       <div class="row">${ws.length ? `<button class="btn y" id="wNewOp">${I("plus")} عملية جديدة</button>` : ""}${adm ? `<button class="btn o" id="wNew">${I("plus")} محفظة جديدة</button>` : ""}</div></div>
     ${!ws.length ? `<div class="card" style="text-align:center;padding:26px"><div style="font-size:34px">💳</div><b style="color:var(--navy)">سجّل محافظ المحل (فودافون كاش، اتصالات كاش، إنستاباي...)</b>
@@ -2188,8 +2201,8 @@ function walletsHTML() {
       ${ops.map(o => { const c = wopCash(o); return `<tr><td style="white-space:nowrap">${dshow(o.date)}<div style="font-size:12px;color:var(--muted)">${tshow(o.date)}</div></td><td>${esc(wn(o.wid))}</td>
         <td>${WOP[o.type].ic} ${WOP[o.type].n}${o.note ? `<div style="font-size:12px;color:var(--muted)">${esc(o.note)}</div>` : ""}</td><td style="font-family:monospace;direction:ltr;text-align:right">${esc(o.phone || "—")}</td>
         <td class="money"><b>${fmt(o.amount)}</b></td><td class="money" style="color:var(--green)">${WOP[o.type].fee && num(o.fee) ? "+" + fmt(o.fee) : "—"}</td>
-        <td class="money" style="color:${c > 0 ? "var(--green)" : c < 0 ? "var(--red)" : "var(--muted)"}">${o.drawer ? (c > 0 ? "+" : c < 0 ? "−" : "") + fmt(Math.abs(c)) : "مش من الدرج"}</td><td>${esc(o.by || "")}</td>
-        ${adm ? `<td style="white-space:nowrap"><button class="icon-btn" data-oe="${o.id}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-od="${o.id}" title="مسح">${I("trash")}</button></td>` : ""}</tr>`; }).join("")}</table>`
+        <td class="money" style="color:${c > 0 ? "var(--green)" : c < 0 ? "var(--red)" : "var(--muted)"}">${o.invNo ? `في فاتورة #${o.invNo}` : o.drawer ? (c > 0 ? "+" : c < 0 ? "−" : "") + fmt(Math.abs(c)) : "مش من الدرج"}</td><td>${esc(o.by || "")}</td>
+        ${adm ? o.invNo ? `<td style="font-size:12px;color:var(--muted)">من الكاشير</td>` : `<td style="white-space:nowrap"><button class="icon-btn" data-oe="${o.id}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-od="${o.id}" title="مسح">${I("trash")}</button></td>` : ""}</tr>`; }).join("")}</table>`
       : `<div class="empty">${I("wallet")}<div>مفيش عمليات ${wopRange === "today" ? "النهارده" : "في الفترة دي"}</div></div>`}</div>`}`;
 }
 function bindWallets(el, redraw) {
@@ -2239,12 +2252,12 @@ async function delWop(o, after) {
   audit("حذف عملية محفظة", `${WOP[o.type].n} ${fmt(o.amount)} — عمولة ${fmt(o.fee)} — ${o.phone || ""}`);
   save(); toast("العملية اتمسحت", "s"); after && after();
 }
-function wopModal(o, wid, type, after) {
+function wopModal(o, wid, type, after, toCart) {
   const ws = liveWallets(); if (!ws.length) return toast("ضيف محفظة الأول", "e");
   const isE = !!o; let t = o ? o.type : (type || "send");
   const cur = o ? o.wid : (wid || ws[0].id);
   const wl = [...ws]; if (o && !ws.find(w => w.id === o.wid)) { const ow = S.wallets.find(w => w.id === o.wid); if (ow) wl.push(ow); }
-  const m = modal({ title: isE ? "✏️ تعديل عملية محفظة" : "💳 عملية محفظة جديدة", body: `
+  const m = modal({ title: isE ? "✏️ تعديل عملية محفظة" : toCart ? "💳 تحويل أو سحب محفظة" : "💳 عملية محفظة جديدة", body: `
     <div id="wo_ts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">${Object.entries(WOP).map(([k, x]) => `<button class="btn o" data-t="${k}" style="flex-direction:column;height:auto;padding:10px;gap:2px"><b>${x.ic} ${x.n}</b><span style="font-size:11px;font-weight:600;color:var(--muted)">${x.s}</span></button>`).join("")}</div>
     <div class="fields"><div><label class="f">المحفظة</label><select class="inp" id="wo_w">${wl.map(w => `<option value="${w.id}"${w.id === cur ? " selected" : ""}>${esc(w.name)} — ${fmt(walletBal(w))} ج</option>`).join("")}</select></div>
       <div><label class="f">المبلغ *</label><input class="inp" id="wo_a" type="number" style="font-size:22px" value="${o ? num(o.amount) : ""}"></div>
@@ -2269,7 +2282,8 @@ function wopModal(o, wid, type, after) {
     if (t === "recv") lines.push(`💵 تدّي الزبون كاش: <span style="color:var(--red)">${fmt(Math.max(0, a - f))} ج</span> <span style="color:var(--muted);font-weight:600">(${fmt(a)} − عمولة ${fmt(f)})</span>`);
     lines.push(`💳 رصيد المحفظة: ${fmt(bal)} ← <span style="color:${nb < 0 ? "var(--red)" : "var(--navy)"}">${fmt(nb)} ج</span>${nb < 0 ? " ⚠️ الرصيد مش مكفي" : ""}`);
     if (x.fee && a) lines.push(`✅ مكسبك: <span style="color:var(--green)">${fmt(f)} ج</span>`);
-    $("#wo_sum", m).innerHTML = lines.join("<br>");
+    if (toCart) { $("#wo_d", m).closest("label").parentElement.classList.toggle("hide", t === "send"); $("#wo_ok", m).innerHTML = t === "send" ? `${I("plus")} ضيف للفاتورة` : `${I("save")} سجّل العملية`; }
+    $("#wo_sum", m).innerHTML = lines.join("<br>") + (toCart && t === "send" ? `<div style="color:var(--muted);font-weight:600;font-size:13px">هيتضاف كسطر في الفاتورة بـ ${fmt(a + f)} ج، ورصيد المحفظة بيتخصم لما تدفع الفاتورة.</div>` : "");
   };
   $$("[data-t]", m).forEach(b => b.onclick = () => { t = b.dataset.t; calc(); });
   $("#wo_a", m).oninput = calc; $("#wo_w", m).onchange = calc; $("#wo_f", m).oninput = () => { feeTouched = true; calc(); };
@@ -2279,6 +2293,12 @@ function wopModal(o, wid, type, after) {
     const w = W(), x = WOP[t], bal = walletBal(w) - (o && o.wid === w.id ? WOP[o.type].w * num(o.amount) : 0);
     if (x.w < 0 && a > bal && !(await ask(`رصيد «${esc(w.name)}» (${fmt(bal)} ج) أقل من المبلغ. تسجّل العملية برضه؟`, "سجّل", false))) return;
     const d = { wid: w.id, type: t, amount: a, fee: x.fee ? num($("#wo_f", m).value) : 0, phone: x.fee ? $("#wo_p", m).value.trim() : "", note: $("#wo_n", m).value.trim(), drawer: $("#wo_d", m).checked };
+    if (toCart && t === "send") {
+      const cw = cart.filter(c => c.wop && c.wop.wid === w.id && c.wop.type === "send").reduce((s2, c) => s2 + num(c.wop.amount), 0);
+      if (cw && a + cw > bal && !(await ask(`رصيد «${esc(w.name)}» مش هيكفي كل التحويلات اللي في الفاتورة. تضيفها برضه؟`, "ضيف", false))) return;
+      cart.push({ wop: { id: uid(), ...d, drawer: false }, name: `⬆️ تحويل ${w.name}${d.phone ? " — " + d.phone : ""}`, qty: 1, price: r2(a + d.fee), cost: a, unit: "تحويل" });
+      m.close(); drawCart(); toast("التحويل اتضاف للفاتورة", "s"); return;
+    }
     S.wops = S.wops || [];
     if (isE) {
       if (d.drawer && !o.shiftId) d.shiftId = ensureShift().id;
@@ -2951,7 +2971,7 @@ async function checkRevoked() {
 /* ===== تفعيل عن بُعد: الأدمن بيكتب licenses/{deviceId} والبرنامج بيلقطه ===== */
 let licBusy = false;
 async function checkLicense() {
-  if (licBusy || fullBundle() || lockedOut() || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
+  if (licBusy || (fullBundle() && (!isMobileShop() || ADDONS.filter(a => a.only === "mobile").every(a => (licMask() >> a.bit & 1) === 1))) || lockedOut() || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
   try {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/licenses/${encodeURIComponent(S.meta.deviceId)}`, { cache: "no-store" });
     if (!r.ok) return; const k = String(((await r.json()).fields?.key?.stringValue) || "").trim(); if (!k) return;
@@ -3714,7 +3734,7 @@ boot();
 </script>
 <script>(async () => {
   // Bootloader: runs the newest signed update saved on this device, otherwise the code embedded in this file.
-  const EMBEDDED = "1.9.4";
+  const EMBEDDED = "1.9.5";
   const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
   const run = (css, js) => { if (css) document.getElementById("df-css").textContent = css; const s = document.createElement("script"); s.textContent = js; document.body.appendChild(s); };
   let b = null;
