@@ -537,7 +537,7 @@ body{-webkit-font-smoothing:antialiased}
 }
 .wpick{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px}.wpick .wl{font-weight:800;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .wst{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wst .btn{width:46px;height:42px;font-size:22px;padding:0;justify-content:center}.wst b{font-size:24px;min-width:34px;text-align:center}
-.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ci .wn{font-size:12px;color:var(--teal);font-weight:800;margin-top:2px}
 </style>
 </head>
@@ -1102,22 +1102,30 @@ const FRACS = [[0, "مفيش"], [0.25, "ربع"], [1 / 3, "تلت"], [0.5, "نص
 const fmt3 = n => (Math.round(num(n) * 1000) / 1000).toLocaleString("en-US", { maximumFractionDigits: 3 });
 const isWU = u => WEIGHT_UNITS.includes((u || "").trim());
 function parseQty(v) {
-  let s = String(v ?? "").trim().replace(/[,،]/g, "."); if (!s) return 0;
-  const words = [["تلت ارباع", 0.75], ["تلت أرباع", 0.75], ["تلاتة ارباع", 0.75], ["تلتين", 2 / 3], ["ربع", 0.25], ["تلت", 1 / 3], ["نص", 0.5], ["نصف", 0.5]];
-  let add = 0, hit = false;
-  for (const [w, f] of words) if (s.includes(w)) { add = f; hit = true; s = s.replace(w, " "); break; }
-  if (!hit) return num(s);
-  const unitWord = /(كيلو|كجم|متر|لتر|طن)/.test(s);
-  s = s.replace(/(كيلو|كجم|متر|لتر|طن)/g, " ").replace(/و/g, " ").trim();
-  const base = s ? num(s) : (unitWord && /^\s*(كيلو|كجم|متر|لتر|طن)/.test(String(v).trim()) ? 1 : 0);
-  return Math.round((base + add) * 1e6) / 1e6;
+  let s = String(v ?? "").trim().replace(/[٠-٩]/g, d => d.charCodeAt(0) - 1632).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 1776).replace(/[,،٫]/g, ".").replace(/أ/g, "ا"); if (!s) return 0;
+  let tot = 0;
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(جرامات|جرام|جم|غرام)/g, (_, n) => { tot += num(n) / 1000; return " "; });
+  s = s.replace(/(\d+(?:\.\d+)?)\s*(سنتيمتر|سنتي|سم)/g, (_, n) => { tot += num(n) / 100; return " "; });
+  s = s.replace(/(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/g, (_, x, y) => { if (num(y)) tot += num(x) / num(y); return " "; });
+  const words = [["تلت ارباع", 0.75], ["تلاتة ارباع", 0.75], ["تلتين", 2 / 3], ["ربع", 0.25], ["تلت", 1 / 3], ["نصف", 0.5], ["نص", 0.5]];
+  for (const [w, f] of words) if (s.includes(w)) { tot += f; s = s.replace(w, " "); break; }
+  const lead = /^\s*(كيلو|كجم|متر|لتر|طن)/.test(s);
+  s = s.replace(/(متر مربع|كيلو|كجم|متر|لتر|طن)/g, " ").replace(/و/g, " ").trim();
+  const nums = s.match(/\d+(?:\.\d+)?/g) || [];
+  let base = nums.reduce((x, n) => x + num(n), 0);
+  if (!nums.length && lead) base = 1;
+  return Math.round((base + tot) * 1e6) / 1e6;
 }
 function qtyName(k, u) {
   u = (u || "").trim(); k = num(k);
   if (!FRAC_UNITS.includes(u)) return `${fmt3(k)} ${u}`;
   const w = Math.floor(k + 1e-6), f = k - w, fr = FRACS.find(([x]) => Math.abs(x - f) < 0.002);
-  if (!fr) return `${fmt3(k)} ${u}`;
   const wn = w === 0 ? "" : w === 1 ? u : `${w} ${u}`;
+  if (!fr) {
+    const sub = (u === "كيلو" || u === "كجم") ? [1000, "جرام"] : u === "متر" ? [100, "سم"] : null;
+    if (sub && f > 0.0005) { const n = Math.round(f * sub[0]); return wn ? `${wn} و${n} ${sub[1]}` : `${n} ${sub[1]}`; }
+    return `${fmt3(k)} ${u}`;
+  }
   if (!fr[0]) return wn || `0 ${u}`;
   return wn ? `${wn} و${fr[1]}` : `${fr[1]} ${u}`;
 }
@@ -1138,25 +1146,28 @@ function bindUnitSelect(m, id, after) {
 function weightModal(p) {
   const u = (p.unit || "").trim(), fr = FRAC_UNITS.includes(u);
   let whole = fr ? 1 : 0, frac = 0, exact = fr ? 1 : null;
+  const sh = u === "كيلو" || u === "كجم" ? "، 750 جرام" : u === "متر" ? "، متر و20 سم" : "";
   const m = modal({ title: `${esc(p.name)} — ${fmt(p.sell)} ${esc(cur())} / ${esc(u)}`,
-    body: `${fr ? `<div class="wpick"><div class="wl">كام ${esc(u)} كامل؟</div><div class="wst"><button class="btn o" id="wmn" type="button">−</button><b id="wwh">1</b><button class="btn o" id="wpl" type="button">+</button></div>
-      <div class="wl">وكسر؟</div><div class="wfr">${FRACS.map(([f, n], k) => `<button class="btn o sm${k ? "" : " on"}" type="button" data-f="${k}">${n}</button>`).join("")}</div></div>` : ""}
-      <div class="fields"><div><label class="f">الكمية (${esc(u)})</label><input class="inp" id="wq" inputmode="decimal" autocomplete="off" placeholder="مثلاً 1.25 أو 1 وربع" style="font-size:20px" value="${fr ? 1 : ""}"></div>
-      <div><label class="f">أو بمبلغ (${esc(cur())})</label><input class="inp" id="wm" inputmode="decimal" autocomplete="off" style="font-size:20px"></div></div>
-      <div id="wres" style="margin-top:12px;font-weight:800;color:var(--teal);font-size:16px"></div>`,
+    body: `<div class="fields"><div><label class="f">اكتب الكمية (${esc(u)})</label><input class="inp" id="wq" inputmode="text" autocomplete="off" placeholder="مثلاً 1.25 أو 1 وربع" style="font-size:22px;font-weight:800" value="${fr ? 1 : ""}">
+      <div class="whint">اكتبها زي ما تحب: 1.25، 1 وربع، 3/4${fr ? "، " + esc(u) + " وتلت" : ""}${sh}</div></div>
+      <div><label class="f">أو بمبلغ (${esc(cur())})</label><input class="inp" id="wm" inputmode="decimal" autocomplete="off" style="font-size:22px;font-weight:800"></div></div>
+      <div id="wres" style="margin:10px 0 6px;font-weight:800;color:var(--teal);font-size:17px"></div>
+      ${fr ? `<div class="wpick"><div class="wl">أو اختار بسرعة</div><div class="wst"><span class="wl">${esc(u)} كامل</span><button class="btn o" id="wmn" type="button">−</button><b id="wwh">1</b><button class="btn o" id="wpl" type="button">+</button></div>
+      <div class="wfr">${FRACS.map(([f, n], k) => `<button class="btn o sm${k ? "" : " on"}" type="button" data-f="${k}">${k ? "+ " + n : "من غير كسر"}</button>`).join("")}</div></div>` : ""}`,
     foot: `<button class="btn g" id="wok">${I("plus")} إضافة للفاتورة</button>` });
   const q = $("#wq", m), mo = $("#wm", m), res = $("#wres", m);
   const cur_k = () => exact !== null ? exact : parseQty(q.value);
-  const show = () => { const k = cur_k(); res.textContent = k ? `${qtyName(k, u)} = ${fmt(k * p.sell)} ${cur()}` : ""; };
+  const show = () => { const k = cur_k(); res.textContent = k ? `${qtyName(k, u)} = ${fmt(k * p.sell)} ${cur()}` : (q.value.trim() ? "مش فاهم الكمية دي، اكتبها رقم زي 1.25" : ""); };
   const setMo = () => { const k = cur_k(); mo.value = k ? r2(k * p.sell) : ""; };
+  const syncPick = k => { if (!fr) return; whole = Math.floor(k + 1e-6); const f = k - whole, hit = FRACS.findIndex(([x]) => Math.abs(x - f) < 0.002); frac = hit >= 0 ? FRACS[hit][0] : 0; const wh = $("#wwh", m); if (wh) wh.textContent = whole; $$("[data-f]", m).forEach((x, i) => x.classList.toggle("on", i === hit)); };
   const pick = () => { exact = Math.round((whole + frac) * 1e6) / 1e6; q.value = exact ? fmt3(exact) : ""; const wh = $("#wwh", m); if (wh) wh.textContent = whole; setMo(); show(); };
   if (fr) {
     $("#wmn", m).onclick = () => { whole = Math.max(0, whole - 1); pick(); };
     $("#wpl", m).onclick = () => { whole++; pick(); };
     $$("[data-f]", m).forEach(b => b.onclick = () => { frac = FRACS[b.dataset.f][0]; $$("[data-f]", m).forEach(x => x.classList.toggle("on", x === b)); pick(); });
   }
-  q.oninput = () => { exact = null; setMo(); show(); };
-  mo.oninput = () => { exact = null; q.value = p.sell ? fmt3(num(mo.value) / p.sell) : ""; show(); };
+  q.oninput = () => { exact = null; setMo(); show(); syncPick(cur_k()); };
+  mo.oninput = () => { exact = null; q.value = p.sell ? fmt3(num(mo.value) / p.sell) : ""; show(); syncPick(cur_k()); };
   const ok = () => { const byMoney = document.activeElement === mo || (mo.value && Math.abs(num(mo.value) - cur_k() * p.sell) > 0.01); const k = byMoney && p.sell ? num(mo.value) / p.sell : cur_k(); if (!(k > 0)) return toast("اكتب الكمية", "e"); m.close(); addToCart(p, k); };
   $("#wok", m).onclick = ok; q.onkeydown = mo.onkeydown = e => { if (e.key === "Enter") ok(); }; setMo(); show(); q.focus(); q.select();
 }
