@@ -537,7 +537,7 @@ body{-webkit-font-smoothing:antialiased}
 }
 .wpick{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px}.wpick .wl{font-weight:800;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .wst{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wst .btn{width:46px;height:42px;font-size:22px;padding:0;justify-content:center}.wst b{font-size:24px;min-width:34px;text-align:center}
-.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.6}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}.whint bdi{background:var(--soft);border-radius:6px;padding:1px 6px;font-weight:700;color:var(--text,#0f172a);white-space:nowrap}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ci .wn{font-size:12px;color:var(--teal);font-weight:800;margin-top:2px}
 </style>
 </head>
@@ -1146,10 +1146,10 @@ function bindUnitSelect(m, id, after) {
 function weightModal(p) {
   const u = (p.unit || "").trim(), fr = FRAC_UNITS.includes(u);
   let whole = fr ? 1 : 0, frac = 0, exact = fr ? 1 : null;
-  const sh = u === "كيلو" || u === "كجم" ? "، 750 جرام" : u === "متر" ? "، متر و20 سم" : "";
+  const sh = u === "كيلو" || u === "كجم" ? "750 جرام" : u === "متر" ? "متر و20 سم" : "";
   const m = modal({ title: `${esc(p.name)} — ${fmt(p.sell)} ${esc(cur())} / ${esc(u)}`,
     body: `<div class="fields"><div><label class="f">اكتب الكمية (${esc(u)})</label><input class="inp" id="wq" inputmode="text" autocomplete="off" placeholder="مثلاً 1.25 أو 1 وربع" style="font-size:22px;font-weight:800" value="${fr ? 1 : ""}">
-      <div class="whint">اكتبها زي ما تحب: 1.25، 1 وربع، 3/4${fr ? "، " + esc(u) + " وتلت" : ""}${sh}</div></div>
+      <div class="whint">اكتبها زي ما تحب، مثلاً: ${["1.25", "1 وربع", "3/4", ...(fr ? [u + " وتلت"] : []), ...(sh ? [sh] : [])].map(x => `<bdi>${esc(x)}</bdi>`).join(" • ")}</div></div>
       <div><label class="f">أو بمبلغ (${esc(cur())})</label><input class="inp" id="wm" inputmode="decimal" autocomplete="off" style="font-size:22px;font-weight:800"></div></div>
       <div id="wres" style="margin:10px 0 6px;font-weight:800;color:var(--teal);font-size:17px"></div>
       ${fr ? `<div class="wpick"><div class="wl">أو اختار بسرعة</div><div class="wst"><span class="wl">${esc(u)} كامل</span><button class="btn o" id="wmn" type="button">−</button><b id="wwh">1</b><button class="btn o" id="wpl" type="button">+</button></div>
