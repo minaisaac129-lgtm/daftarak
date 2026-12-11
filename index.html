@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دفترك — برنامج كاشير وإدارة محلات بيشتغل من غير نت</title>
-<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على اللابتوب من غير نت، تدفع مرة واحدة. جرّبه مجانًا 5 أيام.">
+<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على الكمبيوتر والموبايل من غير نت، وباقة واحدة فيها كل حاجة من 200 ج.م في الشهر. جرّبه مجانًا 5 أيام.">
 <meta property="og:title" content="دفترك — محلك كله في برنامج واحد">
-<meta property="og:description" content="كاشير وفواتير وباركود ومخزون وآجل وتقارير. من غير نت ومن غير اشتراك شهري. جرّبه مجانًا.">
+<meta property="og:description" content="كاشير وفواتير وباركود ومخزون وآجل وتقارير. من غير نت، وباقة واحدة فيها كل المميزات. جرّبه مجانًا.">
 <meta property="og:image" content="https://minaisaac129-lgtm.github.io/daftarak/img/og-image.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:url" content="https://minaisaac129-lgtm.github.io/daftarak/">
@@ -85,6 +85,7 @@ section{padding:84px 0}
 /* features tabs */
 .tabs{display:grid;grid-template-columns:330px 1fr;gap:30px;align-items:start}
 .tablist{display:flex;flex-direction:column;gap:8px}
+.newstrip{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center;margin:-6px 0 26px}.newstrip b{color:var(--navy);font-size:15px;margin-inline-end:4px}.newstrip button{font-family:inherit;cursor:pointer;background:#FEF9C3;color:#854D0E;border:1px solid #FDE68A;border-radius:999px;padding:7px 14px;font-weight:800;font-size:14px;transition:.2s}.newstrip button:hover{background:#FDE047}
 .tab{display:flex;gap:14px;text-align:right;font-family:inherit;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;transition:.2s}
 .tab .ic{width:44px;height:44px;border-radius:12px;background:var(--bg);display:grid;place-items:center;color:var(--navy);flex:none}
 .tab b{display:block;font-size:17px;color:var(--text)}.tab small{color:var(--muted);font-size:14px;line-height:1.5}
@@ -157,7 +158,7 @@ input[type=range]{width:100%;accent-color:var(--y);height:6px}
 .builder em{margin-inline-start:auto;font-style:normal;color:var(--muted);font-weight:700}
 .btotal{display:flex;justify-content:space-between;font-weight:800;font-size:20px;margin-bottom:6px}
 .bhint{font-size:13px;color:var(--teal);font-weight:700;min-height:20px;margin-bottom:10px}
-.extra{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:22px}
+.extra{display:grid;grid-template-columns:1fr;gap:20px;margin-top:22px;max-width:640px;margin-inline:auto}
 .xcard{background:#fff;border-radius:18px;padding:22px;border:1px solid var(--line);display:flex;gap:16px;align-items:center}
 .xcard .ic{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;flex:none}
 .xcard h4{margin:0;font-size:18px}.xcard p{margin:2px 0 0;color:var(--muted);font-size:15px}
@@ -217,7 +218,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 .btn-wa.big{padding:18px 22px}
 .promo .btn-y.big{animation:pulseY 2s 2s infinite}
 @keyframes pulseY{0%{box-shadow:0 0 0 0 rgba(250,204,21,.7)}70%{box-shadow:0 0 0 20px rgba(250,204,21,0)}100%{box-shadow:0 0 0 0 rgba(250,204,21,0)}}
-.scroll-hint{margin-top:34px;color:#CBD5E1;font-weight:700;animation:bounce 1.8s infinite}
+.scroll-hint{display:inline-block;text-decoration:none;margin-top:34px;color:#CBD5E1;font-weight:700;animation:bounce 1.8s infinite}
 @keyframes bounce{50%{transform:translateY(8px)}}
 .floaty span{position:absolute;left:var(--x);bottom:-60px;font-size:42px;opacity:.35;animation:rise 14s linear infinite;animation-delay:var(--d)}
 @keyframes rise{0%{transform:translateY(0) rotate(0)}100%{transform:translateY(-120vh) rotate(25deg)}}
@@ -238,6 +239,11 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   .tab{min-width:220px}
 }
 @media (max-width:560px){.days{flex-direction:column;gap:12px}.days p{text-align:center}.btn.big{font-size:18px;padding:16px 22px}nav .btn span{display:none}.steps{grid-template-columns:1fr}.hero p.lead{font-size:18px}.fbox,.cbox{padding:24px}}
+.pc .was{display:block;color:#DC2626;font-weight:800;font-size:18px;text-decoration:line-through;text-decoration-thickness:2.5px;margin-bottom:4px}
+.pc.hot .was{color:#FCA5A5}
+.pc .save{display:inline-block;background:#DCFCE7;color:#166534;font-weight:900;font-size:14px;padding:5px 14px;border-radius:99px;margin:-8px 0 16px}
+.pc.best{border:2px solid #FACC15;box-shadow:0 20px 40px -20px rgba(234,179,8,.6);position:relative}
+.pc.best{background:linear-gradient(160deg,#FDE68A 0%,#FACC15 55%,#F59E0B 100%);color:#0F2744;border:0;transform:scale(1.03);box-shadow:0 30px 60px -25px rgba(217,119,6,.75)}.pc.best .sub,.pc.best .amt small{color:#713F12}.pc.best .once{color:#0F2744}.pc.best li svg{color:#0F2744}.pc.best .was{color:#B91C1C}.pc.best .save{background:#0F2744;color:#FACC15}.pc .ribbon.y{background:#0F2744;color:#FACC15;box-shadow:0 6px 14px -6px rgba(15,39,68,.6)}@media (max-width:900px){.pc.best{transform:none}}
 </style>
 </head>
 <body>
@@ -267,7 +273,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo.svg" alt="">دفترك</a>
     <div class="links">
-      <a href="#features">المميزات</a><a href="#how">إزاي يشتغل</a><a href="#pricing">الأسعار</a><a href="#faq">أسئلة</a>
+      <a href="#features">المميزات</a><a href="#how">إزاي يشتغل</a><a href="#pricing">الأسعار</a><a href="#reviews">آراء عملائنا</a><a href="#faq">أسئلة</a>
     </div>
     <a class="btn btn-y dl" href="#"><svg class="i"><use href="#dl"/></svg><span>جرّب مجانًا</span></a>
   </div>
@@ -289,7 +295,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
       <a class="btn btn-y dl big" href="#"><svg class="i"><use href="#dl"/></svg> ابدأ التجربة المجانية دلوقتي</a>
       <a class="btn btn-wa big" href="https://wa.me/201557854717?text=%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%AC%D8%B1%D9%91%D8%A8%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83%20%D9%85%D8%AC%D8%A7%D9%86%D9%8B%D8%A7" target="_blank" aria-label="واتساب"><svg viewBox="0 0 32 32" style="fill:#fff;width:28px;height:28px"><use href="#wa"/></svg></a>
     </div>
-    <div class="scroll-hint" aria-hidden="true">شوف البرنامج بيعمل إيه ↓</div>
+    <a class="scroll-hint" href="#features">شوف البرنامج بيعمل إيه ↓</a>
   </div>
 </section>
 
@@ -298,12 +304,12 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
     <div>
       <span class="pill"><svg class="i" style="width:16px;height:16px"><use href="#wifi"/></svg> بيشتغل من غير نت خالص</span>
       <h1>ودّع الكشكول..<br>محلك كله في <mark>دفترك</mark></h1>
-      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على اللابتوب. تدفع مرة واحدة، ومن غير اشتراك شهري.</p>
+      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على الكمبيوتر أو الموبايل. باقة واحدة فيها كل المميزات، من 200 ج.م في الشهر.</p>
       <div class="ctas">
         <a class="btn btn-y dl" href="#"><svg class="i"><use href="#dl"/></svg> حمّل وجرّب 5 أيام مجانًا</a>
         <a class="btn btn-ghost" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank"><svg viewBox="0 0 32 32" style="fill:#25D366"><use href="#wa"/></svg> كلمنا واتساب</a>
       </div>
-      <div class="mob-note">البرنامج للكمبيوتر أو اللابتوب. افتح الموقع من الكمبيوتر، أو ابعت لنفسك اللينك على واتساب.</div>
+      <div class="mob-note">📱 دفترك بيشتغل على الموبايل بتصميم جديد، وعلى الكمبيوتر كمان. دوس «حمّل» ونبعتلك لينك التحميل المناسب لجهازك على واتساب.</div>
       <div class="ticks">
         <span><svg class="i"><use href="#check"/></svg> من غير تسطيب</span>
         <span><svg class="i"><use href="#check"/></svg> بياناتك على جهازك</span>
@@ -321,8 +327,8 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 
 <div class="types">
   <div class="wrap">
-    <h3>معمول لكل أنواع المحلات في مصر</h3>
-    <div class="chips"><span>سوبر ماركت وبقالة</span><span>موبايلات وإكسسوارات</span><span>ملابس وأحذية</span><span>صيدلية ومستحضرات</span><span>أدوات منزلية</span><span>مكتبة وأدوات مدرسية</span><span>عطارة</span><span>قطع غيار</span><span>كافيه وعصاير</span></div>
+    <h3>معمول لأكتر من 20 نوع محل في مصر</h3>
+    <div class="chips"><span>سوبر ماركت وبقالة</span><span>جزارة 🆕</span><span>دواجن 🆕</span><span>مجمدات 🆕</span><span>خضار وفواكه 🆕</span><span>سجائر وفيب 🆕</span><span>موبايلات وإكسسوارات</span><span>ملابس وأحذية</span><span>صيدلية ومستحضرات</span><span>أدوات منزلية</span><span>مكتبة وأدوات مدرسية</span><span>عطارة وبن ومكسرات</span><span>حديد وبويات 🆕</span><span>دهانات 🆕</span><span>كهربا وسباكة</span><span>قطع غيار</span><span>كافيه وعصاير</span><span>حلويات ومخبوزات 🆕</span><span>لعب وهدايا 🆕</span><span>تجهيز محلات وديكور</span></div>
   </div>
 </div>
 
@@ -337,6 +343,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 <section id="features">
   <div class="wrap">
     <div class="sh reveal"><span class="k">المميزات</span><h2>كل اللي محلك محتاجه.. في مكان واحد</h2><p>دي صور حقيقية من البرنامج — دوس على أي ميزة وشوفها</p></div>
+    <div class="newstrip reveal"><b>🆕 جديد في دفترك:</b><button data-t="1">البيع بالوزن والمتر بأي كسر</button><button data-t="2">الفاتورة على واتساب صورة أو PDF</button><button data-t="3">تصميم موبايل جديد</button><button data-t="4">20 نوع نشاط جاهز</button><button data-t="5">ربط الأجهزة والفروع</button><button data-t="6">حسابات المحافظ ومكن الدفع</button></div>
     <div class="tabs">
       <div class="tablist" id="tablist"></div>
       <div class="shot"><img id="shotimg" src="img/cashier-pos.webp" alt=""><p id="shotcap"></p></div>
@@ -357,7 +364,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
       <div class="res">
         <div style="font-weight:700;color:#64748B">خسارة تقديرية كل شهر</div>
         <div class="big"><span id="loss">0</span> ج.م</div>
-        <div class="vs">دفترك بـ <b>699 ج.م</b> مرة واحدة<br><span id="payback"></span></div>
+        <div class="vs">دفترك بـ <b>200 ج.م</b> في الشهر<br><span id="payback"></span></div>
         <small>الرقم تقدير من الأرقام اللي انت حطيتها، مش وعد بنتيجة.</small>
       </div>
     </div>
@@ -395,7 +402,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
       </div>
       <ul class="perks">
         <li><svg class="i"><use href="#check"/></svg> فريق دعم فني على واتساب يرد عليك ويحل أي مشكلة</li>
-        <li><svg class="i"><use href="#check"/></svg> تجربة مجانية كاملة 5 أيام قبل ما تدفع أي حاجة</li>
+        <li><svg class="i"><use href="#check"/></svg> جرّب البيع والأصناف والفواتير مجانًا 5 أيام قبل ما تدفع أي حاجة</li>
         <li><svg class="i"><use href="#check"/></svg> كل التحديثات بتوصلك مجانًا وبياناتك محفوظة</li>
         <li><svg class="i"><use href="#check"/></svg> بياناتك على جهازك انت، ونسخ احتياطي بضغطة</li>
       </ul>
@@ -417,47 +424,66 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 
 <section class="price" id="pricing">
   <div class="wrap">
-    <div class="sh reveal"><span class="k">الأسعار</span><h2>تدفع مرة واحدة.. وخلاص</h2><p>من غير اشتراك شهري. والتحديثات بتوصلك مجانًا.</p></div>
+    <div class="sh reveal"><span class="k">الأسعار</span><h2>باقة واحدة.. فيها كل حاجة</h2><p>الكاشير والآجل والمخزن وحسابات المحافظ ومكن الدفع وأكتر من مستخدم والملصقات والفاتورة على واتساب، كلها في كل اشتراك.</p></div>
     <div class="pgrid">
       <div class="pc reveal">
-        <h3>الأساسي</h3><div class="sub">لأي محل عايز يبدأ صح</div>
-        <div class="amt">699 <small>ج.م</small></div><div class="once">مرة واحدة</div>
+        <h3>شهر</h3><div class="sub">تجرّب على راحتك</div>
+        <s class="was" style="visibility:hidden">0</s><div class="amt">200 <small>ج.م</small></div><div class="once">ادفع شهر بشهر</div><span class="save" style="visibility:hidden">.</span>
         <ul>
-          <li><svg class="i"><use href="#check"/></svg> كاشير وفواتير وطباعة</li>
-          <li><svg class="i"><use href="#check"/></svg> باركود بالكاميرا أو الجهاز</li>
-          <li><svg class="i"><use href="#check"/></svg> بيع بالوزن وبالفلوس</li>
-          <li><svg class="i"><use href="#check"/></svg> أصناف ومخزون وتنبيهات</li>
-          <li><svg class="i"><use href="#check"/></svg> مشتريات ومرتجعات</li>
-          <li><svg class="i"><use href="#check"/></svg> تقارير الربح وتقفيل الوردية</li>
+          <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
+          <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
+          <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
         </ul>
-        <a class="btn btn-wa buy" data-plan="البرنامج الأساسي (699 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشتري على واتساب</a>
+        <a class="btn btn-wa buy" data-plan="اشتراك شهر (200 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك على واتساب</a>
       </div>
       <div class="pc hot reveal">
-        <span class="ribbon">الأوفر</span>
-        <h3>الباقة الكاملة</h3><div class="sub">الأساسي + كل الإضافات الست</div>
-        <div class="amt">1100 <small>ج.م</small></div><div class="once">بدل 1549 ج.م — توفّر 449</div>
+        <span class="ribbon">الأكتر طلبًا 🔥</span>
+        <h3>6 شهور</h3><div class="sub">وفّر شهر كامل</div>
+        <s class="was">1200 ج.م</s><div class="amt">1000 <small>ج.م</small></div><div class="once">يعني 167 ج.م في الشهر</div><span class="save">وفّر 200 ج.م</span>
         <ul>
-          <li><svg class="i"><use href="#check"/></svg> كل مميزات الأساسي</li>
-          <li><svg class="i"><use href="#check"/></svg> الآجل والديون وكشف الحساب</li>
-          <li><svg class="i"><use href="#check"/></svg> أكتر من مستخدم (مدير وكاشير)</li>
-          <li><svg class="i"><use href="#check"/></svg> مخزن منفصل وتحويلات</li>
-          <li><svg class="i"><use href="#check"/></svg> لوجو المحل والسجل التجاري على الفاتورة</li>
-          <li><svg class="i"><use href="#check"/></svg> طباعة ملصقات الباركود</li>
-          <li><svg class="i"><use href="#check"/></svg> إرسال الفاتورة على واتساب</li>
+          <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
+          <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
+          <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
         </ul>
-        <a class="btn btn-y buy" data-plan="الباقة الكاملة (1100 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشتري الباقة</a>
+        <a class="btn btn-y buy" data-plan="اشتراك 6 شهور (1000 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشترك 6 شهور</a>
       </div>
-      <div class="pc reveal">
-        <h3>اختار بنفسك</h3><div class="sub">الأساسي + الإضافات اللي محتاجها بس</div>
-        <div class="builder" id="builder"></div>
-        <div class="btotal"><span>الإجمالي</span><span><span id="btotal">699</span> ج.م</span></div>
-        <div class="bhint" id="bhint"></div>
-        <a class="btn btn-wa" id="buyCustom" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اطلب الاختيار ده</a>
+      <div class="pc best reveal">
+        <span class="ribbon y">👑 الأكثر توفيرًا</span>
+        <h3>سنة</h3><div class="sub">أكبر توفير في السنة</div>
+        <s class="was">2400 ج.م</s><div class="amt">1700 <small>ج.م</small></div><div class="once">يعني 142 ج.م في الشهر</div><span class="save">وفّر 700 ج.م</span>
+        <ul>
+          <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
+          <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
+          <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
+        </ul>
+        <a class="btn btn-wa buy" data-plan="اشتراك سنة (1700 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك سنة</a>
       </div>
     </div>
     <div class="extra">
       <div class="xcard reveal"><span class="ic" style="background:#DCFCE7;color:#16A34A"><svg class="i"><use href="#gift"/></svg></span><div><h4>رشّح صاحبك وخدوا خصم 20%</h4><p>كل عميل مفعّل ليه كود ترشيح. صاحبك ياخد خصم 20%، وانت كمان.</p></div></div>
-      <div class="xcard reveal"><span class="ic" style="background:#EDE9FE;color:#7C3AED"><svg class="i"><use href="#phone"/></svg></span><div><h4>دفترك لايف <span class="soon">قريبًا</span></h4><p>تابع محلك من موبايلك وانت برّه. 99 ج.م شهريًا أو 990 سنويًا، وأول شهر مجاني.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="reviews">
+  <div class="wrap">
+    <div class="sh reveal"><h2>آراء عملائنا</h2></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1100px;margin:0 auto">
+    <div class="xcard reveal" style="display:block;padding:26px 28px">
+      <div style="font-size:34px;line-height:1;color:#FACC15">❝</div>
+      <p style="font-size:17px;line-height:1.9;color:#0F2744;margin:6px 0 12px">أنا اللي مخليني مبسوط من البرنامج ده، أقسم بالله، سرعة الاستجابة والرد. بما يرضي الله حاجة احترافية، وبأمر الله يكون أحسن برنامج.</p>
+      <div style="font-size:13px;color:#64748B;font-weight:700">عميل دفترك</div>
+    </div>
+    <div class="xcard reveal" style="display:block;padding:26px 28px">
+      <div style="font-size:34px;line-height:1;color:#FACC15">❝</div>
+      <p style="font-size:17px;line-height:1.9;color:#0F2744;margin:6px 0 12px">البرنامج سهل جدًا، وخدمة الدعم الفني سريعة في الرد. حقيقي قيمة مقابل سعر، أتمنى التوفيق.</p>
+      <div style="font-size:13px;color:#64748B;font-weight:700">عميل دفترك</div>
+    </div>
+    <div class="xcard reveal" style="display:block;padding:26px 28px">
+      <div style="font-size:34px;line-height:1;color:#FACC15">❝</div>
+      <p style="font-size:17px;line-height:1.9;color:#0F2744;margin:6px 0 12px">البرنامج ساعدني في تنظيم الشغل، وموضوع الإشعارات اللي بتنبهني لما الصنف يخلص جميلة بصراحة. شكرًا دفترك.</p>
+      <div style="font-size:13px;color:#64748B;font-weight:700">عميل دفترك</div>
+    </div>
     </div>
   </div>
 </section>
@@ -467,11 +493,14 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
     <div class="sh reveal"><span class="k">أسئلة</span><h2>أسئلة بتتسأل كتير</h2></div>
     <div class="faq">
       <details open><summary>محتاج نت عشان البرنامج يشتغل؟</summary><p>لأ. دفترك بيشتغل على اللابتوب أو الكمبيوتر من غير نت خالص. النت بيلزم بس لو عايز تنزّل تحديث.</p></details>
-      <details><summary>البرنامج بيشتغل على الموبايل؟</summary><p>البرنامج نفسه للكمبيوتر واللابتوب (ويندوز أو ماك) على كروم أو إيدج. متابعة المحل من الموبايل جاية في «دفترك لايف».</p></details>
+      <details><summary>البرنامج بيشتغل على الموبايل؟</summary><p>أيوه 📱 دفترك بيشتغل على الموبايل بتصميم جديد مريح للإيد، وعلى الكمبيوتر واللابتوب (ويندوز أو ماك) على كروم أو إيدج. ابعتلنا على واتساب ونبعتلك لينك التحميل المناسب لجهازك.</p></details>
+      <details><summary>ينفع أبيع بالكيلو والمتر بالكسور؟</summary><p>أيوه ⚖️ اكتب الكمية زي ما تحب: 1.25 أو كيلو وربع أو كيلو وتلت أو 750 جرام أو متر و20 سم، أو اختار الكسر بضغطة، أو اكتب المبلغ اللي الزبون عايزه والبرنامج يحسب الوزن. السعر بيتحسب لوحده.</p></details>
+      <details><summary>أقدر أبعت الفاتورة لعميلي على واتساب؟</summary><p>أيوه 📲 بعد كل بيعة البرنامج يسألك: تبعتها صورة ولا فاتورة PDF؟ الصورة بتتشاف على طول في الشات، والـ PDF ملف يتحفظ ويتطبع. والفاتورة بتطلع باسم محلك من غير أي كلام زيادة.</p></details>
       <details><summary>بياناتي بتتحفظ فين؟</summary><p>على جهازك انت. وفيه نسخ احتياطي تقدر تحفظه في فولدر أو فلاشة. البرنامج ممكن يبعت إحصائيات مجهولة (زي عدد الفواتير) عشان نحسّنه، وتقدر تقفلها من الإعدادات. التفاصيل في <a href="terms.html">الشروط والخصوصية</a>.</p></details>
       <details><summary>لو التجربة خلصت، بياناتي هتضيع؟</summary><p>لأ. كل الأصناف والفواتير بتفضل زي ما هي، وأول ما تفعّل تكمّل من مكانك.</p></details>
       <details><summary>أدفع إزاي؟</summary><p>إنستاباي أو فودافون كاش. ابعتلنا على واتساب وهنبعتلك التفاصيل، وبعد ما تبعت سكرين التحويل ورقم الجهاز بيوصلك كود التفعيل.</p></details>
-      <details><summary>ينفع أزوّد إضافة بعدين؟</summary><p>أيوه. تبدأ بالأساسي وتزوّد أي إضافة في أي وقت بسعرها بس.</p></details>
+      <details><summary>الاشتراك فيه إيه بالظبط؟</summary><p>كل مميزات البرنامج وكل الإضافات، من غير ما تدفع حاجة زيادة. الفرق بين الباقات المدة بس: شهر أو 6 شهور أو سنة.</p></details>
+      <details><summary>لو الاشتراك خلص، بياناتي هتضيع؟</summary><p>لأ. بياناتك كلها بتفضل على جهازك، وأول ما تجدد بتكمّل من مكانك.</p></details>
       <details><summary>محتاج جهاز باركود؟</summary><p>مش لازم. تقدر تعمل سكان بكاميرا اللابتوب، أو تكتب اسم الصنف. ولو عندك جهاز باركود USB بيشتغل على طول.</p></details>
     </div>
   </div>
@@ -504,12 +533,12 @@ const wa=t=>"https://wa.me/"+WA+"?text="+encodeURIComponent(t);
 const mobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 document.querySelectorAll(".dl").forEach(a=>{
-  if(mobile){a.href=wa("أهلاً، عايز لينك تحميل دفترك على الكمبيوتر");a.target="_blank";}
+  if(mobile){a.href=wa("أهلاً، عايز لينك تحميل دفترك على الموبايل");a.target="_blank";}
   else a.href=DL;
 });
 if(mobile)document.querySelector(".mob-note").style.display="block";
 
-document.querySelectorAll(".buy").forEach(a=>{a.href=wa("أهلاً، عايز أشتري "+a.dataset.plan+" من دفترك");a.target="_blank";});
+document.querySelectorAll(".buy").forEach(a=>{a.href=wa("أهلاً، عايز "+a.dataset.plan+" في دفترك");a.target="_blank";});
 
 /* before / after */
 const BA={
@@ -526,6 +555,12 @@ renderBA("after");
 /* feature tabs */
 const F=[
  ["scan","الكاشير والفواتير","سكان، خصم، كاش أو فيزا أو محفظة أو آجل","cashier-pos","شاشة الكاشير: الأصناف بالأقسام، والفاتورة على جنب، وطرق دفع متعددة."],
+ ["scan","البيع بالوزن والمتر 🆕","كيلو وربع، متر وتلت.. اكتبها أو اختارها","weight-typed","اكتب الكمية زي ما تحب: 1.25 أو كيلو وربع أو 750 جرام أو 3/4، أو اكتب المبلغ، والبرنامج يحسب الوزن والسعر لوحده."],
+ ["wa","الفاتورة على واتساب 🆕","صورة أو PDF بلوجو محلك، من غير كلام زيادة","wa-invoice","بعد البيع ابعت الفاتورة لعميلك على واتساب صورة شيك أو ملف PDF، بضغطة واحدة."],
+ ["phone","تصميم موبايل جديد 🆕","زراير كبيرة وبيع بإيد واحدة على أندرويد وآيفون","mobile-new","على الموبايل: شريط تحت فيه البيع والأصناف والفواتير، والكاشير والفاتورة على مقاس صباعك."],
+ ["store","20 نوع نشاط جاهز 🆕","جزارة، دواجن، خضار، سجائر وفيب، حديد وبويات..","shop-types","اختار نوع محلك والبرنامج يجهزلك أقسام وأصناف مثال تبدأ بيها على طول."],
+ ["box","ربط الأجهزة والفروع 🆕","كمبيوتر وموبايلات وفروع.. مخزون واحد — مجانًا","sync-devices","اربط كل أجهزة محلك وفروعك بكود واحد: نفس الأصناف والمخزون في كل مكان، وتابع مبيعات كل فرع."],
+ ["cash","حسابات المحافظ ومكن الدفع 🆕","لو محلك بيعمل تحويلات أو عنده مكنة فوري أو أمان أو أوباي","wallets","سجّل كل تحويل أو خدمة بتعملها لزبون بعمولتها، واعرف رصيد كل خط وكل مكنة، والعملية بتتضاف في فاتورة الكاشير والدرج بيتظبط لوحده."],
  ["chart","لوحة النهارده","مبيعاتك وربحك ونواقصك أول ما تفتح","p-home","الرئيسية: مبيعات وربح النهارده، والأصناف اللي محتاجة تتطلب، وآخر الفواتير."],
  ["book","الآجل والديون","حساب لكل زبون وكشف يتبعت واتساب","07-debts","صفحة الآجل: إجمالي الفلوس اللي بره، وكل زبون عليه كام، وزرار تحصيل وكشف حساب."],
  ["box","المخزن والتحويلات","بضاعة المخزن والمحل كل واحدة لوحدها","wh-page","المخزن: كمية كل صنف في المحل وفي المخزن، وتحويل بضغطة."],
@@ -539,6 +574,7 @@ let cur=0,timer;
 function show(i){cur=i;tl.querySelectorAll(".tab").forEach((t,j)=>t.classList.toggle("on",j===i));si.style.opacity=0;setTimeout(()=>{si.src="img/"+F[i][3]+".webp";si.alt=F[i][1];sc.textContent=F[i][4];si.style.opacity=1},180)}
 tl.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{clearInterval(timer);show(+t.dataset.i)});
 show(0);timer=setInterval(()=>show((cur+1)%F.length),5000);
+document.querySelectorAll(".newstrip button").forEach(b=>b.onclick=()=>{clearInterval(timer);show(+b.dataset.t);document.getElementById("tablist").scrollIntoView({behavior:"smooth",block:"start"})});
 F.forEach(f=>{const im=new Image();im.src="img/"+f[3]+".webp"});
 
 /* calculator */
@@ -548,23 +584,9 @@ function calc(){
   R("o1").textContent=a;R("o2").textContent=b;R("o3").textContent=c+"%";R("o4").textContent=d;
   const loss=Math.round(a*b*c/100+d*30);
   R("loss").textContent=loss.toLocaleString("en-US");
-  R("payback").textContent=loss>0?(loss>=699?"يعني البرنامج بيرجّع تمنه في أقل من شهر":"يعني البرنامج بيرجّع تمنه في حوالي "+Math.ceil(699/loss)+" شهور"):"";
+  R("payback").textContent=loss>=200?"يعني البرنامج بيغطي اشتراكه من أول شهر":"";
 }
 ["r1","r2","r3","r4"].forEach(i=>R(i).oninput=calc);calc();
-
-/* add-on builder */
-const AD=[["الآجل والديون",200],["أكتر من مستخدم",200],["المخزن",150],["لوجو المحل على الفاتورة",100],["ملصقات الباركود",100],["الفاتورة على واتساب",100]];
-const bd=R("builder");
-bd.innerHTML=AD.map((a,i)=>`<label><input type="checkbox" data-i="${i}">${a[0]}<em>+${a[1]}</em></label>`).join("");
-function build(){
-  const sel=[...bd.querySelectorAll("input:checked")].map(x=>AD[+x.dataset.i]);
-  const t=699+sel.reduce((s,a)=>s+a[1],0);
-  R("btotal").textContent=t;
-  R("bhint").textContent=t>=1100?"الباقة الكاملة أوفر ليك (1100 ج.م بكل الإضافات)":(t>699?"لسه تقدر تزوّد إضافات بعدين في أي وقت":"");
-  const txt="أهلاً، عايز أشتري دفترك: البرنامج الأساسي"+(sel.length?" + "+sel.map(a=>a[0]).join(" + "):"")+" — الإجمالي "+t+" ج.م";
-  R("buyCustom").href=wa(txt);R("buyCustom").target="_blank";
-}
-bd.onchange=build;build();
 
 /* confetti burst on load */
 (function(){

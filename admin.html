@@ -113,7 +113,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, OWNERS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
-const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}, {"bit": 8, "name": "محلات الموبايلات (شراء وبيع المستعمل)", "price": 300}, {"bit": 10, "name": "المحافظ الإلكترونية (مخفية — بتظهر بس لما تفعّلها)", "price": 0}, {"bit": 11, "name": "تحكم كامل للمالك (مخفية)", "price": 900}], EXTRA_BITS = [8, 10, 11], BASE = 699, BUNDLE = 1100, REF = 20, ALL_BIT = 9;
+const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}, {"bit": 8, "name": "محلات الموبايلات (شراء وبيع المستعمل)", "price": 300}, {"bit": 10, "name": "المحافظ الإلكترونية (مخفية — بتظهر بس لما تفعّلها)", "price": 0}, {"bit": 11, "name": "تحكم كامل للمالك (مخفية)", "price": 900}], EXTRA_BITS = [8, 10, 11], BASE = 699, BUNDLE = 1100, PLAN_P = { 31: 200, 182: 1000, 365: 1700 }, REF = 20, ALL_BIT = 9;
 
 /* ================= i18n ================= */
 const L = {
@@ -412,7 +412,7 @@ function renderGen() {
     <div id="refres" style="font-weight:700;margin-top:6px;min-height:20px;text-align:center"></div>
     <div class="tools" style="justify-content:center;margin-top:6px"><button class="btn" id="none">${t("baseOnly")}</button><button class="btn y" id="all">⭐ ${t("fullB")}</button></div>
     <div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
-    <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="0">${t("expPerm")}</option><option value="365">${t("exp1y")}</option><option value="182">${t("exp6m")}</option><option value="31">${t("exp1m")}</option><option value="trh">🎁 تجربة بالساعات</option><option value="trd">🎁 تجربة بالأيام</option></select></label>
+    <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="31" selected>${t("exp1m")}</option><option value="182">${t("exp6m")}</option><option value="365">${t("exp1y")}</option><option value="0">${t("expPerm")}</option><option value="trh">🎁 تجربة بالساعات</option><option value="trd">🎁 تجربة بالأيام</option></select></label>
       <input class="inp" id="trn" type="number" min="1" value="24" style="width:90px;display:none" title="عدد الساعات أو الأيام"><input type="checkbox" id="trial" style="display:none"></div>
     <div id="trnote" class="mut" style="display:none;font-size:12px;text-align:center;background:#FEF3C7;border-radius:10px;padding:6px 10px;margin-top:6px">🎁 تجربة للإضافات المعلّمة بس — بتتبعت بـ «تفعيل عن بُعد»، ولما المدة تخلص الإضافة بتتقفل والبرنامج يفضل شغال، ومش بتتسجل كبيعة</div>
     <div id="extras" style="display:grid;gap:6px"></div>
@@ -437,12 +437,12 @@ function renderGen() {
       return { d, mask, names: nn, all: false, ex: [], total, pkg: s2, extras, disc: manDisc, refDisc: 0, manDisc, fin, brk: "إضافة على التفعيل الحالي: " + (nn.join(" + ") || "—") + " = " + fin, rd: "", rawRef: "", selfRef: false, exp: 0, add: true, cur: cm, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; }
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
     const ex = ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (mask >> a.bit & 1)), all = ADDONS.filter(a => !EXTRA_BITS.includes(a.bit)).every(a => mask >> a.bit & 1); if (all) mask |= 1 << ALL_BIT;
-    const pkg = all ? BUNDLE + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
+    const pp = PLAN_P[$("#expsel").value], pkg = all ? (pp ?? BUNDLE) + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
     const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
     const xsum = extras.reduce((a, x) => a + x.a, 0), total = pkg + xsum;
     const refDisc = rd && rd !== d ? Math.round(pkg * REF / 100) : 0, manDisc = Math.max(0, +$("#disc").value || 0), disc = refDisc + manDisc;
     const fin = $("#final").value.trim() === "" ? Math.max(0, total - disc) : Math.max(0, +$("#final").value || 0);
-    const parts = [(all ? "الباقة الكاملة" + (ex.length ? " + " + ex.map(a => a.name).join(" + ") : "") : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
+    const parts = [(all ? (pp ? "اشتراك " + $("#expsel").selectedOptions[0].text : "الباقة الكاملة") + (ex.length ? " + " + ex.map(a => a.name).join(" + ") : "") : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
     if (refDisc) parts.push("− ترشيح " + refDisc); if (manDisc) parts.push("− خصم " + manDisc);
     return { d, mask, names, all, ex, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; };
   const upd = async () => {
@@ -496,7 +496,7 @@ function renderGen() {
   $("#copy").onclick = async () => { if ($("#trial").checked) return toast("التجربة بتتبعت بـ «تفعيل عن بُعد» بس"); if (!$("#msg").textContent) return; navigator.clipboard.writeText($("#msg").textContent).catch(() => {});
     $("#copy").textContent = t("saving"); await saveSale();
     $("#copy").textContent = t("saved"); setTimeout(() => $("#copy").textContent = t("copySave"), 1600); };
-  upd();
+  $("#all").click();   // باقة واحدة: كل المميزات متعلّمة من الأول
 }
 
 /* ================= customers ================= */
