@@ -537,7 +537,7 @@ body{-webkit-font-smoothing:antialiased}
 }
 .wpick{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px}.wpick .wl{font-weight:800;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .wst{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wst .btn{width:46px;height:42px;font-size:22px;padding:0;justify-content:center}.wst b{font-size:24px;min-width:34px;text-align:center}
-#plansBox .plan{cursor:pointer;transition:transform .15s}#plansBox .plan:hover{transform:translateY(-2px)}#plansBox .plan.sel{outline:3px solid #16A34A;outline-offset:2px}#plansBox .plan.sel:after{content:"✓ اخترتها";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);background:#16A34A;color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;white-space:nowrap}#plansBox.need{animation:pshake .4s}@keyframes pshake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}.support-btn.off{opacity:.55;filter:grayscale(.6)}.fpc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.fpc>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}.fpc>div b{color:var(--navy);margin-bottom:3px}.fpc .pd{background:#FEF3C7}.fpc span:before{content:"• ";color:var(--muted)}@media(max-width:560px){.fpc{grid-template-columns:1fr}}.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}.whint bdi{background:var(--soft);border-radius:6px;padding:1px 6px;font-weight:700;color:var(--text,#0f172a);white-space:nowrap}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.plan[data-pi]{cursor:pointer}#plansBox .plan{cursor:pointer;transition:transform .15s}#plansBox .plan:hover{transform:translateY(-2px)}#plansBox .plan.sel{outline:3px solid #16A34A;outline-offset:2px}#plansBox .plan.sel:after{content:"✓ اخترتها";position:absolute;bottom:-11px;left:50%;transform:translateX(-50%);background:#16A34A;color:#fff;font-size:11px;font-weight:800;padding:2px 10px;border-radius:20px;white-space:nowrap}#plansBox.need{animation:pshake .4s}@keyframes pshake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}.support-btn.off{opacity:.55;filter:grayscale(.6)}.fpc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.fpc>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}.fpc>div b{color:var(--navy);margin-bottom:3px}.fpc .pd{background:#FEF3C7}.fpc span:before{content:"• ";color:var(--muted)}@media(max-width:560px){.fpc{grid-template-columns:1fr}}.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}.whint bdi{background:var(--soft);border-radius:6px;padding:1px 6px;font-weight:700;color:var(--text,#0f172a);white-space:nowrap}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ci .wn{font-size:12px;color:var(--teal);font-weight:800;margin-top:2px}
 </style>
 </head>
@@ -780,8 +780,10 @@ const adv = () => activated() && (!GATE_NEW || fullBundle());
 function upsellAdv(feature) {
   const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: المحافظ ومكن الدفع، الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
     ${plansHTML()}<div style="color:var(--muted);font-size:13px">النسخة المجانية فيها البيع والأصناف والفواتير والطباعة، والباقي بيتفتح بالاشتراك.</div></div>`,
-    foot: `<a class="btn g" style="text-decoration:none" target="_blank" href="${buyLink(`عايز أشترك في دفترك — ${feature}`)}">${I("wa")} اشترك على واتساب</a><button class="btn o" data-k>عندي كود</button>` });
+    foot: `<button class="btn g" data-buy>${I("wa")} اختار باقتك واشترك</button><button class="btn o" data-k>عندي كود</button>` });
   $("[data-k]", m).onclick = () => { m.close(); activationModal(); };
+  $("[data-buy]", m).onclick = () => { m.close(); activationModal(); };
+  $$(".plan", m).forEach(e => e.onclick = () => { m.close(); activationModal(+e.dataset.pi); });
 }
 function lockedPage(el, title, desc) { el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><h2 style="color:var(--navy);margin-bottom:8px">🔒 ${esc(title)}</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">${desc}</p><button class="btn y lg" id="lkBuy">اشترك في دفترك من ${PLANS[0].p} ج.م في الشهر</button></div>`; $("#lkBuy", el).onclick = () => upsellAdv(title); }
 const canSell = () => activated() || (!lockedOut() && !trialInfo().expired);
@@ -942,8 +944,10 @@ function upsell(id) {
       <p style="font-size:15px;line-height:1.9;margin-bottom:10px">${a.desc}</p>
       <div style="font-weight:700;margin-bottom:4px">الإضافة دي موجودة في اشتراك دفترك مع كل المميزات</div>
       ${plansHTML()}</div>`,
-    foot: `<a class="btn g" style="text-decoration:none" target="_blank" href="${buyLink(`عايز أشترك في دفترك — ${a.name}`)}">${I("wa")} اشترك على واتساب</a><button class="btn o" data-k>عندي كود</button>` });
+    foot: `<button class="btn g" data-buy>${I("wa")} اختار باقتك واشترك</button><button class="btn o" data-k>عندي كود</button>` });
   $("[data-k]", m).onclick = () => { m.close(); activationModal(); };
+  $("[data-buy]", m).onclick = () => { m.close(); activationModal(); };
+  $$(".plan", m).forEach(e => e.onclick = () => { m.close(); activationModal(+e.dataset.pi); });
 }
 const lockTag = id => has(id) ? "" : ` <span class="badge b-low" style="font-size:11px">🔒 إضافة</span>`;
 
@@ -3152,7 +3156,7 @@ function pSettings(el) {
     <div class="card" style="margin-bottom:16px"><h3>🧩 الإضافات <span style="font-size:12px;color:var(--muted);font-weight:700">(${owned} من ${VA.length} مفعّلة)</span></h3>
       <table class="t">${VA.map(x => `<tr><td style="width:40px;color:var(--teal)">${I(x.ic)}</td><td><b>${x.name}</b><div style="font-size:12px;color:var(--muted)">${x.desc}</div></td>
       <td style="white-space:nowrap">${has(x.id) ? '<span class="badge b-ok">مفعّلة ✓</span>' : `<button class="btn y sm" data-buy="${x.id}">ضمن الاشتراك</button>`}</td></tr>`).join("")}</table>
-      ${owned < VA.length ? `<div class="banner b" style="margin:14px 0 0">💡 كل الإضافات دي موجودة في اشتراك دفترك: ${plansLine()}.<div class="sp"></div><a class="btn p sm" style="text-decoration:none" target="_blank" href="${buyLink("عايز أشترك في دفترك بكل المميزات")}">اشترك</a></div>` : ""}</div>
+      ${owned < VA.length ? `<div class="banner b" style="margin:14px 0 0">💡 كل الإضافات دي موجودة في اشتراك دفترك: ${plansLine()}.<div class="sp"></div><button class="btn p sm" id="setBuy">اختار باقتك واشترك</button></div>` : ""}</div>
     </div>
 
     <div>
@@ -3218,7 +3222,7 @@ function pSettings(el) {
   const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
   $("#autoB").onclick = pickBackupDir;
   $("#manB").onclick = manualBackup;
-  $("#resB").onclick = restoreBackup; $("#snapB").onclick = snapshotsModal; $("#audB").onclick = () => adv() ? auditModal() : upsellAdv("سجل المراجعة");
+  if ($("#setBuy")) $("#setBuy").onclick = () => activationModal(); $("#resB").onclick = restoreBackup; $("#snapB").onclick = snapshotsModal; $("#audB").onclick = () => adv() ? auditModal() : upsellAdv("سجل المراجعة");
   $("#setPw").onclick = async () => { st.password = $("#pw").value ? await hashSecret($("#pw").value, 3) : ""; audit(st.password ? "تغيير باسورد المالك" : "إلغاء باسورد المالك"); save(); toast(st.password ? "الباسورد اتحفظ ✓" : "الباسورد اتلغى", "s"); pSettings(el); };
   $("#addU").onclick = () => {
     if (!has("users")) return upsell("users");
@@ -3549,7 +3553,7 @@ function bindBanner(el) {
 }
 
 /* ---------- activation ---------- */
-function activationModal() {
+function activationModal(pre) {
   const t = trialInfo(), on = activated();
   const wa = buyLink(on ? "عايز أجدد اشتراك دفترك" : "عايز أشترك في دفترك");
   const m = modal({ title: on ? "كود تفعيل جديد" : "تفعيل دفترك",
@@ -3569,7 +3573,7 @@ function activationModal() {
   $("#cp", m).onclick = () => { navigator.clipboard?.writeText(S.meta.deviceId); toast("اتنسخ ✓"); };
   const refIn = $("#refIn", m), pb = $("#plansBox", m), waA = $("#waBuy", m);
   const after = p => Math.round(p * (100 - REF_DISCOUNT) / 100);
-  let pick = -1;   // لازم العميل يختار باقة قبل ما يبعت على واتساب
+  let pick = PLANS[pre] ? pre : -1;   // لازم العميل يختار باقة قبل ما يبعت على واتساب
   const refOk = () => refIn && refValid(refIn.value.trim()) ? refIn.value.trim().toUpperCase() : "";
   const syncWa = () => {
     if (!pb) return;
