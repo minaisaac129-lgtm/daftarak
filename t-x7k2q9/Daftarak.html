@@ -537,7 +537,7 @@ body{-webkit-font-smoothing:antialiased}
 }
 .wpick{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px}.wpick .wl{font-weight:800;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
 .wst{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wst .btn{width:46px;height:42px;font-size:22px;padding:0;justify-content:center}.wst b{font-size:24px;min-width:34px;text-align:center}
-.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}.whint bdi{background:var(--soft);border-radius:6px;padding:1px 6px;font-weight:700;color:var(--text,#0f172a);white-space:nowrap}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.fpc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 14px}.fpc>div{background:var(--soft);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;font-size:13px}.fpc>div b{color:var(--navy);margin-bottom:3px}.fpc .pd{background:#FEF3C7}.fpc span:before{content:"• ";color:var(--muted)}@media(max-width:560px){.fpc{grid-template-columns:1fr}}.whint{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.7}.whint bdi{background:var(--soft);border-radius:6px;padding:1px 6px;font-weight:700;color:var(--text,#0f172a);white-space:nowrap}.wst .wl{flex:1;margin:0}.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .ci .wn{font-size:12px;color:var(--teal);font-weight:800;margin-top:2px}
 </style>
 </head>
@@ -578,14 +578,19 @@ const ADDONS = [
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
   { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
   { id: "phones", bit: 8, name: "محلات الموبايلات (شراء وبيع المستعمل)", price: 300, ic: "phone", only: "mobile", desc: "اشتري موبايل مستعمل من زبون وسجّل بياناته (الرقم القومي) وبيانات الجهاز (السريال، المساحة، الرامات، البطارية)، اطبع إيصال شراء وباركود تلزقه على الجهاز وتبيعه بيه." },
-  { id: "wallets", bit: 10, name: "المحافظ الإلكترونية", price: 0, ic: "wallet", only: "mobile", hid: true, desc: "فودافون كاش واتصالات وأورنج وإنستاباي: تحويل وسحب بالعمولة ورصيد كل خط، والتحويل بيتضاف في فاتورة الكاشير." },
+  { id: "wallets", bit: 10, name: "المحافظ ومكن الدفع", price: 0, ic: "wallet", sub: true, desc: "فودافون كاش واتصالات وأورنج وإنستاباي، ومكن فوري وأمان وأوباي ومصاري: كل تحويل أو خدمة بعمولتها، ورصيد كل خط وكل مكنة، والعملية بتتضاف في فاتورة الكاشير." },
   { id: "owner", bit: 11, name: "تحكم كامل للمالك", price: 900, ic: "shield", hid: true, desc: "تعديل الفاتورة بعد ما تتحفظ، إيداع وسحب من الدرج، تعديل البضاعة الداخلة، إلغاء المرتجع، ومربعات الرئيسية بتتفتح — كله باسم اللي عمله." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
+// النسخة المجانية (فترة التجربة): ميزات محددة بس، وأي إضافة مش في FREE_OPEN بتتفتح بالاشتراك. المشتركين (ومنهم الاشتراك الدائم) زي ما هم.
+const FREE_OPEN = ["logo"];
+const FREE_LIST = ["الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "النسخ الاحتياطي", "لوجو المحل على الفاتورة"];
+const PAID_LIST = ["المحافظ ومكن الدفع (فوري، أمان، أوباي...)", "الآجل ودفتر الديون", "إرسال الفاتورة على واتساب", "الموردين والبضاعة الداخلة", "المصروفات", "الأرباح والتقارير المالية", "المخزن", "طباعة ملصقات الباركود", "أكتر من مستخدم", "الموبايلات المستعملة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
 const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
 const plansHTML = (f = p => p) => `<div class="plans">${PLANS.map(x => `<div class="plan${x.best ? " best" : ""}">${x.best ? `<div class="pl-tag">الأوفر ⭐</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
+const freePaidHTML = () => `<div class="fpc"><div><b>✅ في المجاني</b>${FREE_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div><div class="pd"><b>⭐ بالاشتراك كمان</b>${PAID_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>`;
 const plansLine = () => PLANS.map(x => `${x.p} ج.م لـ ${x.n}`).join("، ");
 const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
 const SECRET = "932f3d4ba8d5d523ed89ea1f143f4fbf";
@@ -730,7 +735,7 @@ const licExpiry = () => { try { const pl = String(S.meta.key2 || "").split(".")[
 const licExpired = () => { const x = licExpiry(); return !!(x && Date.now() / 1000 > x); };
 // مقفول = صاحب البرنامج وقّف التفعيل (مخالفة سياسات مثلًا) أو كود التفعيل الموقّع انتهت مدته. البيانات بتفضل محفوظة والنسخ الاحتياطي شغال.
 const lockedOut = () => !!S.meta.revoked || licExpired();
-const licMask = () => lockedOut() ? 0 : ((ACCEPT_LEGACY ? maskOfKey(S.meta.key) : 0) | LIC2);
+const licMask = () => lockedOut() ? 0 : ((ACCEPT_LEGACY ? maskOfKey(S.meta.key) : 0) | LIC2 | (/[?&]paid=1/.test(location.search) ? 0x7FF : 0));   /* نسخة التجربة بس: ?paid=1 بيمثل مشترك */
 /* كود التفعيل الجديد: DF2.<بيانات>.<توقيع ECDSA P-256> — مستحيل يتقلّد من غير المفتاح الخاص، ومربوط برقم الجهاز */
 async function verifyLic2(tok) {
   try {
@@ -761,7 +766,7 @@ const activated = () => (licMask() & 1) === 1;
 const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
 const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
 const fullBundle = () => isFullMask(licMask());
-const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (a.hid) return !lockedOut() && (((m & 1) === 1 && (m >> a.bit & 1) === 1) || trialBit(a.bit)); /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return true; /* كل الإضافات مفتوحة في فترة التجربة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1 || trialBit(a.bit);   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; const m = licMask(); if (a.hid) return !lockedOut() && (((m & 1) === 1 && (m >> a.bit & 1) === 1) || trialBit(a.bit)); /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return FREE_OPEN.includes(id) || trialBit(a.bit); /* النسخة المجانية: ميزات محددة بس */ if (a.sub) return (m & 1) === 1 || trialBit(a.bit); /* أي اشتراك مفعّل بيفتحها لكل الأنشطة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1 || trialBit(a.bit);   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -770,11 +775,11 @@ function trialInfo() {
   const inv = S.invoices.length;
   return { daysLeft: Math.max(0, TRIAL_DAYS - days), invLeft: Math.max(0, TRIAL_INVOICES - inv), expired: days >= TRIAL_DAYS || inv >= TRIAL_INVOICES };
 }
-/* الميزات المتقدمة (مخزون متقدم، موردين، مشتريات متقدمة، مصروفات، تقارير مالية، دفع مقسّم، مرتجع جزئي، سجل مراجعة) = الباقة الكاملة. مفتوحة في التجربة. */
-const adv = () => !GATE_NEW || fullBundle() || (!(licMask() & 1) && !lockedOut() && !trialInfo().expired);
+/* الميزات المتقدمة (مخزون متقدم، موردين، مشتريات متقدمة، مصروفات، تقارير مالية، دفع مقسّم، مرتجع جزئي، سجل مراجعة) = بالاشتراك بس. مقفولة في النسخة المجانية. */
+const adv = () => activated() && (!GATE_NEW || fullBundle());
 function upsellAdv(feature) {
-  const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
-    ${plansHTML()}<div style="color:var(--muted);font-size:13px">والتجربة المجانية فيها كل حاجة.</div></div>`,
+  const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: المحافظ ومكن الدفع، الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
+    ${plansHTML()}<div style="color:var(--muted);font-size:13px">النسخة المجانية فيها البيع والأصناف والفواتير والطباعة، والباقي بيتفتح بالاشتراك.</div></div>`,
     foot: `<a class="btn g" style="text-decoration:none" target="_blank" href="${buyLink(`عايز أشترك في دفترك — ${feature}`)}">${I("wa")} اشترك على واتساب</a><button class="btn o" data-k>عندي كود</button>` });
   $("[data-k]", m).onclick = () => { m.close(); activationModal(); };
 }
@@ -849,7 +854,7 @@ const thumbHTML = (p, cls = "thumb") => safeImg(p.image) ? `<img class="${cls}" 
 
 /* ---------- navigation ---------- */
 const PAGES = [
-  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["phones", "الموبايلات المستعملة", "phone"], ["wallets", "المحافظ الإلكترونية", "wallet"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
+  ["home", "الرئيسية", "home"], ["pos", "الكاشير", "pos", "F2"], ["products", "الأصناف", "box"], ["phones", "الموبايلات المستعملة", "phone"], ["wallets", "المحافظ ومكن الدفع", "wallet"], ["purchases", "البضاعة الداخلة", "in"], ["suppliers", "الموردين", "folder"],
   ["invoices", "الفواتير", "receipt"], ["warehouse", "المخزن", "folder"], ["debts", "الآجل والديون", "users"], ["expenses", "المصروفات", "money"], ["reports", "التقارير", "chart"], ["settings", "الإعدادات", "gear"], ["help", "المساعدة", "help"],
 ];
 const CASHIER_HIDDEN = ["phones", "purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
@@ -868,7 +873,7 @@ function cmdK() {
   const E = [["home", "🏠"], ["pos", "🛒"], ["products", "📦"], ["phones", "📱"], ["wallets", "💳"], ["purchases", "📥"], ["suppliers", "🏭"], ["invoices", "🧾"], ["warehouse", "🏬"], ["debts", "👥"], ["expenses", "💸"], ["reports", "📊"], ["settings", "⚙️"], ["help", "❓"]];
   const build = q => {
     q = q.trim(); const has2 = (t, x) => String(t || "").toLowerCase().includes(x.toLowerCase()), out = [];
-    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (p[0] !== "phones" || isMobileShop()) && (p[0] !== "wallets" || (isMobileShop() && has("wallets"))) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
+    const pages = PAGES.filter(p => !(isCashier() && CASHIER_HIDDEN.includes(p[0])) && (p[0] !== "phones" || isMobileShop()) && (!q || has2(p[1], q))).map(p => ({ g: "صفحات", ic: (E.find(e => e[0] === p[0]) || [0, "•"])[1], t: p[1], s: p[3] || "", run: () => go(p[0]) }));
     const acts = [{ t: "بيع جديد", ic: "🛒", run: () => go("pos") }, { t: "تقفيل الوردية", ic: "🔒", run: closeShiftModal }, ...(isCashier() ? [] : [{ t: "إضافة صنف جديد", ic: "➕", run: () => { go("products"); productModal(null); } }])].filter(a => !q || has2(a.t, q)).map(a => ({ g: "إجراءات", s: "", ...a }));
     out.push(...acts, ...pages);
     if (q) {
@@ -897,9 +902,9 @@ document.addEventListener("keydown", e => {
 function go(p) {
   $(".app")?.classList.remove("menu-on");
   if (isCashier() && CASHIER_HIDDEN.includes(p)) p = "pos";
-  if (p === "phones" && !isMobileShop()) p = "home"; if (p === "wallets" && !(isMobileShop() && has("wallets"))) p = "home";
+  if (p === "phones" && !isMobileShop()) p = "home";
   current = p;
-  $$(".nav button").forEach(b => b.classList.toggle("hide", (isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)) || (b.dataset.p === "phones" && !isMobileShop()) || (b.dataset.p === "wallets" && !(isMobileShop() && has("wallets")))));
+  $$(".nav button").forEach(b => b.classList.toggle("hide", (isCashier() && CASHIER_HIDDEN.includes(b.dataset.p)) || (b.dataset.p === "phones" && !isMobileShop())));
   $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.p === p));
   navBadges(); drawTabs(p);
   $("#title").textContent = PAGES.find(x => x[0] === p)[1];
@@ -1023,7 +1028,7 @@ function pPos(el) {
       <div class="scan">
         <input class="inp" id="scan" placeholder="📷 اعمل سكان للباركود أو اكتب اسم الصنف..." autocomplete="off">
         <button class="btn o" id="camBtn" title="سكان بالكاميرا">${I("cam")}</button>
-        ${isMobileShop() && has("wallets") ? `<button class="btn y" id="walBtn" title="تحويل أو سحب محفظة" style="white-space:nowrap">💳 محفظة</button>` : ""}
+        ${has("wallets") || !isCashier() ? `<button class="btn y" id="walBtn" title="تحويل محفظة أو خدمة مكنة دفع" style="white-space:nowrap">💳 محفظة / مكنة${has("wallets") ? "" : " 🔒"}</button>` : ""}
       </div>
       <div class="cats">${cats.map(c => `<button class="${c === posCat ? "on" : ""}" data-cat="${esc(c)}">${esc(c)}</button>`).join("")}</div>
       <div class="pgrid" id="pgrid"></div>
@@ -1072,7 +1077,7 @@ function pPos(el) {
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
   $("#payPrint").onclick = () => checkout(true);
   $("#payOnly").onclick = () => checkout(false);
-  if ($("#walBtn", el)) $("#walBtn", el).onclick = () => liveWallets().length ? wopModal(null, "", "send", () => { }, true) : toast("ضيف محفظة الأول من صفحة «المحافظ الإلكترونية»", "e");
+  if ($("#walBtn", el)) $("#walBtn", el).onclick = () => !has("wallets") ? upsell("wallets") : liveWallets().length ? wopModal(null, "", "send", () => { }, true) : toast("ضيف محفظة أو مكنة الأول من صفحة «المحافظ ومكن الدفع»", "e");
   $("#camBtn").onclick = () => camScan(code => { scan.value = code; scan.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter" })); });
   const a = $("[data-act]", el); if (a) a.onclick = activationModal;
   drawGrid(); drawCart(); setTimeout(() => scan.focus(), 50);
@@ -2031,7 +2036,7 @@ function editInvoiceModal(i, after) {
 async function undoReturn(r, i) {
   if (!r || !ownerOn()) return false;
   const isVoid = i && i.voided && i.voided === r.date;
-  if (isVoid && i.items.some(x => x.wop)) { toast("الفاتورة دي فيها تحويل محفظة — اعمل فاتورة جديدة بدل ما ترجّعها", "e"); return false; }
+  if (isVoid && i.items.some(x => x.wop)) { toast("الفاتورة دي فيها عملية محفظة أو مكنة — اعمل فاتورة جديدة بدل ما ترجّعها", "e"); return false; }
   if (!(await ask(`تلغي ${isVoid ? "إلغاء الفاتورة" : "المرتجع"} ده (${fmt(r.total)})؟<br><span style="font-size:13px;color:var(--muted)">الأصناف هتتخصم من المخزون تاني${r.cash ? `، والـ ${fmt(r.cash)} اللي اترجعت هتتحسب في الدرج تاني` : ""}${r.debtCut ? `، والـ ${fmt(r.debtCut)} هترجع على حساب العميل` : ""}.</span>`, "الغيه"))) return false;
   if (r.cond !== "dmg") r.items.forEach(it => { const p = prodById(it.pid); if (p) { const q = it.qty * perOf(it); p.stock = r2(p.stock - q); stockMove(p, -q, 0, "إلغاء مرتجع", "#" + r.invNo); } });
   S.returns = S.returns.filter(x => x !== r); if (isVoid) delete i.voided;
@@ -2451,9 +2456,14 @@ async function delPhone(p, after) {
   save(); toast("الجهاز اتمسح", "s"); after && after();
 }
 
-/* ===== المحافظ الإلكترونية (جوه إضافة محلات الموبايلات) ===== */
+/* ===== المحافظ الإلكترونية ومكن الدفع (لكل الأنشطة، بالاشتراك) ===== */
 const W_TYPES = ["فودافون كاش", "اتصالات كاش", "أورنج كاش", "وي باي", "إنستاباي", "محفظة بنك", "أخرى"];
-const W_COL = { "فودافون كاش": ["#FEE2E2", "#B91C1C"], "اتصالات كاش": ["#DCFCE7", "#15803D"], "أورنج كاش": ["#FFEDD5", "#C2410C"], "وي باي": ["#EDE9FE", "#6D28D9"], "إنستاباي": ["#E0E7FF", "#4338CA"] };
+const W_COL = { "فودافون كاش": ["#FEE2E2", "#B91C1C"], "اتصالات كاش": ["#DCFCE7", "#15803D"], "أورنج كاش": ["#FFEDD5", "#C2410C"], "وي باي": ["#EDE9FE", "#6D28D9"], "إنستاباي": ["#E0E7FF", "#4338CA"], "فوري": ["#FEF9C3", "#A16207"], "أمان": ["#DBEAFE", "#1D4ED8"], "أوباي": ["#D1FAE5", "#047857"], "مصاري": ["#FCE7F3", "#BE185D"], "ضامن": ["#CCFBF1", "#0F766E"], "ممكن": ["#EDE9FE", "#5B21B6"], "بي": ["#FFEDD5", "#C2410C"] };
+// مكن الدفع: نفس حساب المحافظ (رصيد + عمولة + درج) بأسامي عمليات تناسب المكنة
+const M_TYPES = ["فوري", "أمان", "أوباي", "مصاري", "ضامن", "ممكن", "بي", "مكنة دفع تانية"];
+const isMach = w => !!w && M_TYPES.includes(w.type);
+const wById = id => (S.wallets || []).find(x => x.id === id);
+const wTerm = w => isMach(w) ? "المكنة" : "المحفظة";
 // w = أثر العملية على رصيد المحفظة، c = أثرها على الدرج (من غير العمولة)
 const WOP = {
   send: { n: "تحويل لزبون", s: "الزبون بيدفع كاش وانت بتحوّله", w: -1, c: 1, fee: true, ic: "⬆️" },
@@ -2461,6 +2471,14 @@ const WOP = {
   fund: { n: "شحن رصيد المحفظة", s: "زوّدت رصيد المحفظة", w: 1, c: -1, ic: "➕" },
   out: { n: "سحب من المحفظة للمحل", s: "سحبت من رصيد المحفظة", w: -1, c: 1, ic: "➖" },
 };
+const WOPM = {
+  send: { n: "خدمة لزبون", s: "فاتورة أو شحن أو دفع: الزبون بيدفعلك كاش" },
+  recv: { n: "صرف كاش لزبون", s: "الزبون بيستلم فلوس من المكنة وانت بتديله كاش" },
+  fund: { n: "شحن رصيد المكنة", s: "زوّدت رصيد المكنة" },
+  out: { n: "سحب من رصيد المكنة", s: "سحبت من رصيد المكنة للمحل" },
+};
+const wopN = (t, w) => ((isMach(w) ? WOPM : WOP)[t] || WOP[t]).n;
+const wopS = (t, w) => ((isMach(w) ? WOPM : WOP)[t] || WOP[t]).s;
 let wopRange = "today";
 const liveWallets = () => (S.wallets || []).filter(w => !w.del);
 const wopCash = o => o.drawer ? r2(WOP[o.type].c * num(o.amount) + (WOP[o.type].fee ? num(o.fee) : 0)) : 0;
@@ -2468,12 +2486,11 @@ const walletBal = w => r2(num(w.open) + (S.wops || []).filter(o => o.wid === w.i
 const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 const walletToday = w => (S.wops || []).filter(o => o.wid === w.id && (o.type === "send" || o.type === "recv") && sameDay(o.date, Date.now())).reduce((a, o) => a + num(o.amount), 0);
 function pWallets(el) {
-  if (!isMobileShop() || !has("wallets")) return go("home");
-  if (false) {
+  if (!has("wallets")) {
     el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><div style="font-size:46px">💳</div>
-      <h2 style="color:var(--navy);margin:8px 0">المحافظ الإلكترونية</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">فودافون كاش واتصالات وأورنج وإنستاباي: سجّل كل تحويل وسحب بعمولته، واعرف رصيد كل خط. موجودة في إضافة محلات الموبايلات.</p>
-      <button class="btn y lg" id="buyPh">افتح الإضافة — ${ADDONS.find(a => a.id === "phones").price} ج.م</button></div>`;
-    $("#buyPh").onclick = () => upsell("phones"); return;
+      <h2 style="color:var(--navy);margin:8px 0">المحافظ ومكن الدفع</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">فودافون كاش واتصالات وأورنج وإنستاباي، ومكن فوري وأمان وأوباي ومصاري: سجّل كل تحويل وكل خدمة بعمولتها، واعرف رصيد كل خط وكل مكنة، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
+      <button class="btn y lg" id="buyW">🔒 افتحها بالاشتراك من ${PLANS[0].p} ج.م في الشهر</button></div>`;
+    $("#buyW").onclick = () => upsell("wallets"); return;
   }
   el.innerHTML = walletsHTML(); bindWallets(el, () => { const y = scrollY; pWallets(el); scrollTo(0, y); });
 }
@@ -2486,15 +2503,15 @@ function walletsHTML() {
   const wn = id => { const w = (S.wallets || []).find(x => x.id === id); return w ? w.name : "—"; };
   const adm = !isCashier();
   return `<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 12px">
-      <h2 style="color:var(--navy);font-size:20px;display:flex;gap:8px;align-items:center">${I("wallet")} المحافظ الإلكترونية</h2>
-      <div class="row">${ws.length ? `<button class="btn y" id="wNewOp">${I("plus")} عملية جديدة</button>` : ""}${adm ? `<button class="btn o" id="wNew">${I("plus")} محفظة جديدة</button>` : ""}</div></div>
-    ${!ws.length ? `<div class="card" style="text-align:center;padding:26px"><div style="font-size:34px">💳</div><b style="color:var(--navy)">سجّل محافظ المحل (فودافون كاش، اتصالات كاش، إنستاباي...)</b>
-      <p style="color:var(--muted);line-height:1.9;margin:6px 0 12px">وكل تحويل أو سحب للزبون يتسجّل بعمولته: تعرف رصيد كل خط، وكسبت كام عمولة النهارده، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
-      ${adm ? `<button class="btn p" id="wNew2">${I("plus")} ضيف أول محفظة</button>` : `<div style="color:var(--muted)">صاحب المحل يضيف المحافظ من هنا.</div>`}</div>` : `
+      <h2 style="color:var(--navy);font-size:20px;display:flex;gap:8px;align-items:center">${I("wallet")} المحافظ ومكن الدفع</h2>
+      <div class="row">${ws.length ? `<button class="btn y" id="wNewOp">${I("plus")} عملية جديدة</button>` : ""}${adm ? `<button class="btn o" id="wNew">${I("plus")} محفظة أو مكنة</button>` : ""}</div></div>
+    ${!ws.length ? `<div class="card" style="text-align:center;padding:26px"><div style="font-size:34px">💳</div><b style="color:var(--navy)">سجّل محافظ المحل ومكن الدفع (فودافون كاش، إنستاباي، فوري، أمان، أوباي...)</b>
+      <p style="color:var(--muted);line-height:1.9;margin:6px 0 12px">وكل تحويل أو خدمة للزبون تتسجّل بعمولتها: تعرف رصيد كل خط وكل مكنة، وكسبت كام عمولة النهارده، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
+      ${adm ? `<button class="btn p" id="wNew2">${I("plus")} ضيف أول محفظة أو مكنة</button>` : `<div style="color:var(--muted)">صاحب المحل يضيف المحافظ والمكن من هنا.</div>`}</div>` : `
     <div class="grid g4" style="margin-bottom:14px">
       ${kpi("عمليات النهارده", tops.length, "receipt", "#F1F5F9", "var(--navy)")}
-      ${kpi("تحويلات النهارده", money(sum(tops, "send")), "trend", "#FEE2E2", "var(--red)")}
-      ${kpi("سحب النهارده", money(sum(tops, "recv")), "in", "#E0F2FE", "#0369A1")}
+      ${kpi("تحويلات وخدمات النهارده", money(sum(tops, "send")), "trend", "#FEE2E2", "var(--red)")}
+      ${kpi("سحب وصرف النهارده", money(sum(tops, "recv")), "in", "#E0F2FE", "#0369A1")}
       ${kpi("عمولة النهارده", money(tops.reduce((a, o) => a + (WOP[o.type].fee ? num(o.fee) : 0), 0)), "money", "#DCFCE7", "var(--green)")}</div>
     <div class="grid g3" style="margin-bottom:14px;align-items:start">${ws.map(w => { const [bg, fg] = W_COL[w.type] || ["#F1F5F9", "var(--navy)"], b = walletBal(w), lim = num(w.limit), used = walletToday(w);
       return `<div class="card" style="border-top:5px solid ${fg};padding:16px">
@@ -2503,11 +2520,11 @@ function walletsHTML() {
           ${adm ? `<div style="white-space:nowrap"><button class="icon-btn" data-we="${w.id}" title="تعديل المحفظة">${I("edit")}</button><button class="icon-btn" data-wd="${w.id}" title="مسح المحفظة">${I("trash")}</button></div>` : ""}</div>
         <div style="color:var(--muted);font-size:13px;margin-top:10px">الرصيد دلوقتي</div><div class="money" style="font-size:26px;font-weight:900;color:${b < 0 ? "var(--red)" : "var(--navy)"}">${money(b)}</div>
         ${lim ? `<div style="font-size:12px;color:${used > lim ? "var(--red)" : "var(--muted)"};margin-top:4px">اتعمل النهارده ${fmt(used)} من حد ${fmt(lim)}${used > lim ? " ⚠️ عدّيت الحد" : ""}</div><div style="height:6px;border-radius:9px;background:#EEF2F7;margin-top:4px;overflow:hidden"><div style="height:100%;width:${Math.min(100, used / lim * 100)}%;background:${used > lim ? "var(--red)" : fg}"></div></div>` : ""}
-        <div class="row" style="margin-top:12px"><button class="btn o sm" data-wq="${w.id}|send" style="flex:1">⬆️ تحويل</button><button class="btn o sm" data-wq="${w.id}|recv" style="flex:1">⬇️ سحب</button></div></div>`; }).join("")}</div>
+        <div class="row" style="margin-top:12px"><button class="btn o sm" data-wq="${w.id}|send" style="flex:1">${isMach(w) ? "🧾 خدمة" : "⬆️ تحويل"}</button><button class="btn o sm" data-wq="${w.id}|recv" style="flex:1">${isMach(w) ? "⬇️ صرف" : "⬇️ سحب"}</button></div></div>`; }).join("")}</div>
     <div class="tools"><b style="color:var(--navy)">سجل العمليات</b><select class="inp" id="wRange" style="width:auto"><option value="today">النهارده</option><option value="week">آخر 7 أيام</option><option value="all">الكل</option></select></div>
-    <div class="card" style="padding:0;overflow:auto">${ops.length ? `<table class="t"><tr><th>الوقت</th><th>المحفظة</th><th>العملية</th><th>رقم الزبون</th><th>المبلغ</th><th>العمولة</th><th>الدرج</th><th>بواسطة</th>${adm ? "<th></th>" : ""}</tr>
+    <div class="card" style="padding:0;overflow:auto">${ops.length ? `<table class="t"><tr><th>الوقت</th><th>المحفظة / المكنة</th><th>العملية</th><th>رقم الزبون</th><th>المبلغ</th><th>العمولة</th><th>الدرج</th><th>بواسطة</th>${adm ? "<th></th>" : ""}</tr>
       ${ops.map(o => { const c = wopCash(o); return `<tr><td style="white-space:nowrap">${dshow(o.date)}<div style="font-size:12px;color:var(--muted)">${tshow(o.date)}</div></td><td>${esc(wn(o.wid))}</td>
-        <td>${WOP[o.type].ic} ${WOP[o.type].n}${o.note ? `<div style="font-size:12px;color:var(--muted)">${esc(o.note)}</div>` : ""}</td><td style="font-family:monospace;direction:ltr;text-align:right">${esc(o.phone || "—")}</td>
+        <td>${WOP[o.type].ic} ${wopN(o.type, wById(o.wid))}${o.note ? `<div style="font-size:12px;color:var(--muted)">${esc(o.note)}</div>` : ""}</td><td style="font-family:monospace;direction:ltr;text-align:right">${esc(o.phone || "—")}</td>
         <td class="money"><b>${fmt(o.amount)}</b></td><td class="money" style="color:var(--green)">${WOP[o.type].fee && num(o.fee) ? "+" + fmt(o.fee) : "—"}</td>
         <td class="money" style="color:${c > 0 ? "var(--green)" : c < 0 ? "var(--red)" : "var(--muted)"}">${o.invNo ? `في فاتورة #${o.invNo}` : o.drawer ? (c > 0 ? "+" : c < 0 ? "−" : "") + fmt(Math.abs(c)) : "مش من الدرج"}</td><td>${esc(o.by || "")}</td>
         ${adm ? o.invNo ? `<td style="font-size:12px;color:var(--muted)">من الكاشير</td>` : `<td style="white-space:nowrap"><button class="icon-btn" data-oe="${o.id}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-od="${o.id}" title="مسح">${I("trash")}</button></td>` : ""}</tr>`; }).join("")}</table>`
@@ -2525,20 +2542,20 @@ function bindWallets(el, redraw) {
 }
 function walletModal(w, after) {
   const isE = !!w; w = w || { type: "فودافون كاش", fee: 10 };
-  const m = modal({ title: isE ? "✏️ تعديل المحفظة" : "💳 محفظة جديدة", body: `<div class="fields">
-      <div><label class="f">نوع المحفظة</label><select class="inp" id="w_t">${W_TYPES.map(t => `<option${t === w.type ? " selected" : ""}>${t}</option>`).join("")}</select></div>
-      <div><label class="f">اسم المحفظة *</label><input class="inp" id="w_n" value="${esc(w.name || "")}" placeholder="مثلاً: فودافون كاش الخط الأساسي"></div>
-      <div><label class="f">رقم المحفظة</label><input class="inp" id="w_no" inputmode="tel" value="${esc(w.number || "")}" placeholder="010..." style="font-family:monospace"></div>
+  const m = modal({ title: isE ? (isMach(w) ? "✏️ تعديل المكنة" : "✏️ تعديل المحفظة") : "💳 محفظة أو مكنة دفع جديدة", body: `<div class="fields">
+      <div><label class="f">النوع</label><select class="inp" id="w_t"><optgroup label="محافظ إلكترونية">${W_TYPES.map(t => `<option${t === w.type ? " selected" : ""}>${t}</option>`).join("")}</optgroup><optgroup label="مكن دفع">${M_TYPES.map(t => `<option${t === w.type ? " selected" : ""}>${t}</option>`).join("")}</optgroup></select></div>
+      <div><label class="f">الاسم *</label><input class="inp" id="w_n" value="${esc(w.name || "")}" placeholder="مثلاً: فودافون كاش الخط الأساسي أو مكنة فوري"></div>
+      <div><label class="f">الرقم (اختياري)</label><input class="inp" id="w_no" inputmode="tel" value="${esc(w.number || "")}" placeholder="رقم الخط أو كود المكنة" style="font-family:monospace"></div>
       <div><label class="f">${isE ? "الرصيد الافتتاحي" : "رصيدها دلوقتي كام؟"}</label><input class="inp" id="w_o" type="number" value="${isE ? num(w.open) : ""}" placeholder="0"></div>
       <div><label class="f">العمولة لكل 1000 ج (بتتحسب لوحدها)</label><input class="inp" id="w_f" type="number" value="${w.fee ?? ""}" placeholder="مثلاً 10"></div>
       <div><label class="f">الحد اليومي (اختياري)</label><input class="inp" id="w_l" type="number" value="${w.limit || ""}" placeholder="عشان ينبهك لو قرّبت"></div></div>
       ${isE ? `<div style="font-size:13px;color:var(--muted);margin-top:8px;line-height:1.8">الرصيد دلوقتي = الرصيد الافتتاحي + كل العمليات. لو الرصيد مش مظبوط، عدّل الافتتاحي.</div>` : ""}`,
     foot: `<button class="btn p" id="w_ok">${I("save")} حفظ</button><button class="btn o" data-cancel>إلغاء</button>` });
   $("[data-cancel]", m).onclick = () => m.close();
-  $("#w_t", m).onchange = e => { if (!$("#w_n", m).value.trim() || W_TYPES.includes($("#w_n", m).value.trim())) $("#w_n", m).value = e.target.value; };
+  $("#w_t", m).onchange = e => { if (!$("#w_n", m).value.trim() || [...W_TYPES, ...M_TYPES].includes($("#w_n", m).value.trim())) $("#w_n", m).value = e.target.value; };
   if (!isE) $("#w_n", m).value = w.type;
   $("#w_ok", m).onclick = () => {
-    const name = $("#w_n", m).value.trim(); if (!name) return toast("اكتب اسم المحفظة", "e");
+    const name = $("#w_n", m).value.trim(); if (!name) return toast("اكتب الاسم", "e");
     const d = { type: $("#w_t", m).value, name, number: $("#w_no", m).value.trim(), open: num($("#w_o", m).value), fee: num($("#w_f", m).value), limit: num($("#w_l", m).value) };
     S.wallets = S.wallets || [];
     if (isE) { Object.assign(w, d); audit("تعديل محفظة", `${name} — افتتاحي ${fmt(d.open)}`); }
@@ -2549,25 +2566,25 @@ function walletModal(w, after) {
 async function delWallet(w, after) {
   if (!w) return;
   const n = (S.wops || []).filter(o => o.wid === w.id).length;
-  if (!(await ask(`تمسح محفظة «${esc(w.name)}»؟${n ? `<br><span style="font-size:13px;color:var(--muted)">عملياتها القديمة (${n}) هتفضل في السجل وفي حسابات الورديات.</span>` : ""}`, "امسح"))) return;
+  if (!(await ask(`تمسح «${esc(w.name)}»؟${n ? `<br><span style="font-size:13px;color:var(--muted)">عملياتها القديمة (${n}) هتفضل في السجل وفي حسابات الورديات.</span>` : ""}`, "امسح"))) return;
   w.del = true; w.delAt = new Date().toISOString(); audit("حذف محفظة", `${w.name} — رصيدها كان ${fmt(walletBal(w))}`);
-  save(); toast("المحفظة اتمسحت", "s"); after && after();
+  save(); toast("اتمسحت", "s"); after && after();
 }
 async function delWop(o, after) {
   if (!o) return;
-  if (!(await ask(`تمسح العملية دي؟<br><b>${WOP[o.type].n} — ${fmt(o.amount)} ج</b><br><span style="font-size:13px;color:var(--muted)">رصيد المحفظة${o.drawer ? " وحساب الدرج" : ""} هيرجعوا زي ما كانوا قبلها.</span>`, "امسح"))) return;
+  if (!(await ask(`تمسح العملية دي؟<br><b>${wopN(o.type, wById(o.wid))} — ${fmt(o.amount)} ج</b><br><span style="font-size:13px;color:var(--muted)">رصيد ${wTerm(wById(o.wid))}${o.drawer ? " وحساب الدرج" : ""} هيرجعوا زي ما كانوا قبلها.</span>`, "امسح"))) return;
   S.wops = S.wops.filter(x => x !== o);
-  audit("حذف عملية محفظة", `${WOP[o.type].n} ${fmt(o.amount)} — عمولة ${fmt(o.fee)} — ${o.phone || ""}`);
+  audit("حذف عملية محفظة", `${wopN(o.type, wById(o.wid))} ${fmt(o.amount)} — عمولة ${fmt(o.fee)} — ${o.phone || ""}`);
   save(); toast("العملية اتمسحت", "s"); after && after();
 }
 function wopModal(o, wid, type, after, toCart) {
-  const ws = liveWallets(); if (!ws.length) return toast("ضيف محفظة الأول", "e");
+  const ws = liveWallets(); if (!ws.length) return toast("ضيف محفظة أو مكنة الأول", "e");
   const isE = !!o; let t = o ? o.type : (type || "send");
   const cur = o ? o.wid : (wid || ws[0].id);
   const wl = [...ws]; if (o && !ws.find(w => w.id === o.wid)) { const ow = S.wallets.find(w => w.id === o.wid); if (ow) wl.push(ow); }
-  const m = modal({ title: isE ? "✏️ تعديل عملية محفظة" : toCart ? "💳 تحويل أو سحب محفظة" : "💳 عملية محفظة جديدة", body: `
-    <div id="wo_ts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">${Object.entries(WOP).map(([k, x]) => `<button class="btn o" data-t="${k}" style="flex-direction:column;height:auto;padding:10px;gap:2px"><b>${x.ic} ${x.n}</b><span style="font-size:11px;font-weight:600;color:var(--muted)">${x.s}</span></button>`).join("")}</div>
-    <div class="fields"><div><label class="f">المحفظة</label><select class="inp" id="wo_w">${wl.map(w => `<option value="${w.id}"${w.id === cur ? " selected" : ""}>${esc(w.name)} — ${fmt(walletBal(w))} ج</option>`).join("")}</select></div>
+  const m = modal({ title: isE ? "✏️ تعديل العملية" : toCart ? "💳 محفظة أو مكنة دفع" : "💳 عملية جديدة", body: `
+    <div id="wo_ts" style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px">${Object.entries(WOP).map(([k, x]) => `<button class="btn o" data-t="${k}" style="flex-direction:column;height:auto;padding:10px;gap:2px"><b>${x.ic} <span class="wo_n">${x.n}</span></b><span class="wo_s" style="font-size:11px;font-weight:600;color:var(--muted)">${x.s}</span></button>`).join("")}</div>
+    <div class="fields"><div><label class="f">المحفظة أو المكنة</label><select class="inp" id="wo_w">${wl.map(w => `<option value="${w.id}"${w.id === cur ? " selected" : ""}>${esc(w.name)} — ${fmt(walletBal(w))} ج</option>`).join("")}</select></div>
       <div><label class="f">المبلغ *</label><input class="inp" id="wo_a" type="number" style="font-size:22px" value="${o ? num(o.amount) : ""}"></div>
       <div class="wo_fee"><label class="f">العمولة</label><input class="inp" id="wo_f" type="number" value="${o ? num(o.fee) : ""}"></div>
       <div class="wo_fee"><label class="f">رقم الزبون</label><input class="inp" id="wo_p" inputmode="tel" value="${esc(o ? o.phone || "" : "")}" placeholder="010..." style="font-family:monospace"></div>
@@ -2581,6 +2598,7 @@ function wopModal(o, wid, type, after, toCart) {
   const calc = () => {
     const x = WOP[t], a = num($("#wo_a", m).value);
     $$("[data-t]", m).forEach(b => { const on = b.dataset.t === t; b.classList.toggle("p", on); b.classList.toggle("o", !on); });
+    { const w0 = W(); $$("[data-t]", m).forEach(b => { $(".wo_n", b).textContent = wopN(b.dataset.t, w0); $(".wo_s", b).textContent = wopS(b.dataset.t, w0); }); }
     $$(".wo_fee", m).forEach(e => e.classList.toggle("hide", !x.fee));
     if (x.fee && !feeTouched) { const w = W(); $("#wo_f", m).value = a && w && num(w.fee) ? Math.ceil(a / 1000 * num(w.fee)) : ""; }
     const f = x.fee ? num($("#wo_f", m).value) : 0, w = W(), bal = w ? walletBal(w) - (o && o.wid === w.id ? WOP[o.type].w * num(o.amount) : 0) : 0, nb = r2(bal + x.w * a);
@@ -2588,10 +2606,10 @@ function wopModal(o, wid, type, after, toCart) {
     const lines = [];
     if (t === "send") lines.push(`💵 الزبون يدفعلك: <span style="color:var(--green)">${fmt(a + f)} ج</span> <span style="color:var(--muted);font-weight:600">(${fmt(a)} + عمولة ${fmt(f)})</span>`);
     if (t === "recv") lines.push(`💵 تدّي الزبون كاش: <span style="color:var(--red)">${fmt(Math.max(0, a - f))} ج</span> <span style="color:var(--muted);font-weight:600">(${fmt(a)} − عمولة ${fmt(f)})</span>`);
-    lines.push(`💳 رصيد المحفظة: ${fmt(bal)} ← <span style="color:${nb < 0 ? "var(--red)" : "var(--navy)"}">${fmt(nb)} ج</span>${nb < 0 ? " ⚠️ الرصيد مش مكفي" : ""}`);
+    lines.push(`💳 رصيد ${wTerm(w)}: ${fmt(bal)} ← <span style="color:${nb < 0 ? "var(--red)" : "var(--navy)"}">${fmt(nb)} ج</span>${nb < 0 ? " ⚠️ الرصيد مش مكفي" : ""}`);
     if (x.fee && a) lines.push(`✅ مكسبك: <span style="color:var(--green)">${fmt(f)} ج</span>`);
     if (toCart) { $("#wo_d", m).closest("label").parentElement.classList.toggle("hide", t === "send"); $("#wo_ok", m).innerHTML = t === "send" ? `${I("plus")} ضيف للفاتورة` : `${I("save")} سجّل العملية`; }
-    $("#wo_sum", m).innerHTML = lines.join("<br>") + (toCart && t === "send" ? `<div style="color:var(--muted);font-weight:600;font-size:13px">هيتضاف كسطر في الفاتورة بـ ${fmt(a + f)} ج، ورصيد المحفظة بيتخصم لما تدفع الفاتورة.</div>` : "");
+    $("#wo_sum", m).innerHTML = lines.join("<br>") + (toCart && t === "send" ? `<div style="color:var(--muted);font-weight:600;font-size:13px">هيتضاف كسطر في الفاتورة بـ ${fmt(a + f)} ج، ورصيد ${wTerm(w)} بيتخصم لما تدفع الفاتورة.</div>` : "");
   };
   $$("[data-t]", m).forEach(b => b.onclick = () => { t = b.dataset.t; calc(); });
   $("#wo_a", m).oninput = calc; $("#wo_w", m).onchange = calc; $("#wo_f", m).oninput = () => { feeTouched = true; calc(); };
@@ -2604,8 +2622,8 @@ function wopModal(o, wid, type, after, toCart) {
     if (toCart && t === "send") {
       const cw = cart.filter(c => c.wop && c.wop.wid === w.id && c.wop.type === "send").reduce((s2, c) => s2 + num(c.wop.amount), 0);
       if (cw && a + cw > bal && !(await ask(`رصيد «${esc(w.name)}» مش هيكفي كل التحويلات اللي في الفاتورة. تضيفها برضه؟`, "ضيف", false))) return;
-      cart.push({ wop: { id: uid(), ...d, drawer: false }, name: `⬆️ تحويل ${w.name}${d.phone ? " — " + d.phone : ""}`, qty: 1, price: r2(a + d.fee), cost: a, unit: "تحويل" });
-      m.close(); drawCart(); toast("التحويل اتضاف للفاتورة", "s"); return;
+      cart.push({ wop: { id: uid(), ...d, drawer: false }, name: `${isMach(w) ? "🧾 خدمة" : "⬆️ تحويل"} ${w.name}${d.phone ? " — " + d.phone : ""}`, qty: 1, price: r2(a + d.fee), cost: a, unit: isMach(w) ? "خدمة" : "تحويل" });
+      m.close(); drawCart(); toast(isMach(w) ? "الخدمة اتضافت للفاتورة" : "التحويل اتضاف للفاتورة", "s"); return;
     }
     S.wops = S.wops || [];
     if (isE) {
@@ -2615,7 +2633,7 @@ function wopModal(o, wid, type, after, toCart) {
       audit("تعديل عملية محفظة", `${before} → ${x.n} ${fmt(a)} (عمولة ${fmt(d.fee)})`);
     } else {
       S.wops.push({ id: uid(), date: new Date().toISOString(), by: currentUser.name, shiftId: d.drawer ? ensureShift().id : "", ...d });
-      audit("عملية محفظة", `${x.n} — ${w.name} — ${fmt(a)}${d.fee ? " + عمولة " + fmt(d.fee) : ""}${d.phone ? " — " + d.phone : ""}`);
+      audit("عملية محفظة", `${wopN(t, w)} — ${w.name} — ${fmt(a)}${d.fee ? " + عمولة " + fmt(d.fee) : ""}${d.phone ? " — " + d.phone : ""}`);
     }
     save(); m.close(); toast(isE ? "اتعدّلت ✓" : "العملية اتسجلت ✓", "s"); after && after();
   };
@@ -2957,7 +2975,7 @@ function closeShiftModal() {
         ${sm.credit ? line("آجل على الزباين", fmt(sm.credit), "color:var(--orange)") : ""}
         ${sm.returns ? line(`مرتجعات (${sm.returns})`, "− " + fmt(sm.retCash), "color:var(--red)") : ""}
         ${sm.coll ? line("تحصيل ديون (كاش)", "+ " + fmt(sm.coll), "color:var(--green)") : ""}
-        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.dIn ? line("إيداع في الدرج", "+ " + fmt(sm.dIn), "color:var(--green)") : ""}${sm.dOut ? line("سحب من الدرج", "− " + fmt(sm.dOut), "color:var(--red)") : ""}${sm.wOps ? line(`المحافظ الإلكترونية (${sm.wOps} عملية — عمولة ${fmt(sm.wFee)})`, (sm.wCash < 0 ? "− " : "+ ") + fmt(Math.abs(sm.wCash)), sm.wCash < 0 ? "color:var(--red)" : "color:var(--green)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
+        ${line("مصروفات من الدرج", "− " + fmt(sm.exp), "color:var(--red)")}${sm.supPaid ? line("دفعات للموردين من الدرج", "− " + fmt(sm.supPaid), "color:var(--red)") : ""}${sm.phPaid ? line("شراء موبايلات مستعملة من الدرج", "− " + fmt(sm.phPaid), "color:var(--red)") : ""}${sm.dIn ? line("إيداع في الدرج", "+ " + fmt(sm.dIn), "color:var(--green)") : ""}${sm.dOut ? line("سحب من الدرج", "− " + fmt(sm.dOut), "color:var(--red)") : ""}${sm.wOps ? line(`المحافظ ومكن الدفع (${sm.wOps} عملية — عمولة ${fmt(sm.wFee)})`, (sm.wCash < 0 ? "− " : "+ ") + fmt(Math.abs(sm.wCash)), sm.wCash < 0 ? "color:var(--red)" : "color:var(--green)") : ""}${sm.purRetCash ? line("كاش من مرتجع مشتريات", "+ " + fmt(sm.purRetCash), "color:var(--green)") : ""}
         ${isCashier() ? "" : line("ربح الوردية", fmt(sm.profit), "color:var(--green)")}</table></div>
       <div>
         <div class="card" style="background:var(--soft);box-shadow:none;margin-bottom:12px">
@@ -3004,7 +3022,7 @@ function printShift(sh, counted) {
     ${row("من", dshow(sh.openedAt) + " " + tshow(sh.openedAt))}${row("إلى", dshow(sh.closedAt || new Date()) + " " + tshow(sh.closedAt || new Date()))}
     ${row("فتحها", esc(sh.openedBy || ""))}${sh.closedBy ? row("قفلها", esc(sh.closedBy)) : ""}<hr>
     ${row("عدد الفواتير", sm.count)}${row("إجمالي المبيعات", fmt(sm.sales))}${Object.entries(sm.byM).map(([k, v]) => row("• " + esc(k), fmt(v))).join("")}
-    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}${sm.dIn ? row("إيداع في الدرج", "+" + fmt(sm.dIn)) : ""}${sm.dOut ? row("سحب من الدرج", "-" + fmt(sm.dOut)) : ""}${sm.wOps ? row("المحافظ", (sm.wCash < 0 ? "-" : "+") + fmt(Math.abs(sm.wCash))) : ""}<hr>
+    ${sm.credit ? row("آجل", fmt(sm.credit)) : ""}${sm.returns ? row("مرتجعات", "-" + fmt(sm.retCash)) : ""}${sm.coll ? row("تحصيل ديون", "+" + fmt(sm.coll)) : ""}${row("مصروفات", "-" + fmt(sm.exp))}${sm.supPaid ? row("دفعات موردين", "-" + fmt(sm.supPaid)) : ""}${sm.phPaid ? row("شراء موبايلات", "-" + fmt(sm.phPaid)) : ""}${sm.dIn ? row("إيداع في الدرج", "+" + fmt(sm.dIn)) : ""}${sm.dOut ? row("سحب من الدرج", "-" + fmt(sm.dOut)) : ""}${sm.wOps ? row("المحافظ والمكن", (sm.wCash < 0 ? "-" : "+") + fmt(Math.abs(sm.wCash))) : ""}<hr>
     ${row("رصيد أول الوردية", fmt(sh.openingCash))}<div class="tot big"><span>المفروض في الدرج</span><span>${fmt(sm.expected)}</span></div>
     ${counted !== null && counted !== undefined ? row("الموجود فعلاً", fmt(counted)) + `<div class="tot big"><span>${sh.diff < 0 ? "عجز" : sh.diff > 0 ? "زيادة" : "الفرق"}</span><span>${fmt(Math.abs(sh.diff || 0))}</span></div>` : ""}
     ${sh.note ? `<div class="ft">ملاحظة: ${esc(sh.note)}</div>` : ""}<div class="by">برنامج دفترك للكاشير</div></div>`;
@@ -3537,7 +3555,7 @@ function activationModal() {
   const m = modal({ title: on ? "كود تفعيل جديد" : "تفعيل دفترك",
     body: `${S.meta.revoked ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⛔ <b>التفعيل موقوف على الجهاز ده</b>${S.meta.revoked.reason ? ": " + esc(S.meta.revoked.reason) : ""}.<br>بياناتك كلها محفوظة وتقدر تنزّل نسخة احتياطية منها من الإعدادات. لو ده بالغلط كلم الدعم.</div>` : licExpired() ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⏳ <b>كود التفعيل انتهت مدته.</b> اطلب كود تجديد من الدعم — بياناتك محفوظة.</div>` : ""}${on ? `<div class="banner" style="background:#DCFCE7;color:#166534">${I("shield")} البرنامج مفعّل. لو جددت اشتراكك، اكتب الكود الجديد هنا.</div>` : `
       <div class="banner ${t.expired ? "r" : "y"}">${t.expired ? "الفترة التجريبية خلصت — بياناتك كلها محفوظة ومستنياك." : `فاضل ${t.daysLeft} أيام أو ${t.invLeft} فاتورة في الفترة التجريبية.`}</div>
-      <div style="text-align:center;font-weight:700;margin-bottom:2px">باقة واحدة فيها كل المميزات ⭐</div><div id="plansBox" style="margin-bottom:14px">${plansHTML()}</div>`}
+      <div style="text-align:center;font-weight:700;margin-bottom:2px">باقة واحدة فيها كل المميزات ⭐</div><div id="plansBox" style="margin-bottom:14px">${plansHTML()}</div>${freePaidHTML()}`}
       ${on ? "" : `<label class="f">🎁 حد رشّحلك البرنامج؟ اكتب كود الترشيح وخد خصم ${REF_DISCOUNT}%</label>
       <input class="inp" id="refIn" placeholder="مثلاً R9YHL-59VFK7" style="text-align:center;font-family:monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">
       <div id="refRes" style="font-weight:700;min-height:22px;margin-bottom:10px"></div>`}
@@ -3681,7 +3699,7 @@ function onboarding() {
       <div class="full">${waField("o_wa")}</div>
       <div><label class="f">التليفون</label><input class="inp" id="o_p"></div><div><label class="f">العنوان</label><input class="inp" id="o_a"></div></div>
       <label style="display:flex;gap:8px;margin-top:14px;font-weight:700;color:var(--muted)"><input type="checkbox" id="o_demo" checked> حمّل أصناف تجريبية تناسب محلي عشان أتفرج (أقدر أمسحها بعدين)</label>
-      <div class="banner y" style="margin-top:14px;margin-bottom:0">معاك ${TRIAL_DAYS} أيام تجربة مجانية (أو ${TRIAL_INVOICES} فاتورة)، و<b>كل المميزات مفتوحة</b> عشان تجرّبها.</div>`,
+      <div class="banner y" style="margin-top:14px;margin-bottom:0">معاك ${TRIAL_DAYS} أيام تجربة مجانية (أو ${TRIAL_INVOICES} فاتورة)، فيها البيع والأصناف والفواتير والطباعة، و<b>باقي المميزات بتتفتح بالاشتراك</b>.</div>`,
     foot: `<button class="btn y lg" id="o_go">يلا نبدأ ←</button><div style="font-size:11.5px;color:var(--muted);line-height:1.7;flex:1">بالضغط على «يلا نبدأ» إنت موافق على <a href="${TERMS_URL}" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>. البرنامج بيبعت إحصائيات استخدام مجهولة (من غير أسماء أو مبيعات) عشان نحسّنه، وتقدر تقفلها من الإعدادات.</div>` });
   $$("[data-t]", m).forEach(b => b.onclick = () => { type = b.dataset.t; $$("[data-t]", m).forEach(x => x.classList.toggle("on", x === b)); });
   $("#o_go", m).onclick = () => {
