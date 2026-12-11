@@ -520,6 +520,17 @@ body{-webkit-font-smoothing:antialiased}
   .pcard .im{height:60px;font-size:24px}
   .mtabs button{font-size:10.5px}
 }
+.plans{display:flex;gap:10px;margin:16px 0 10px;text-align:center;align-items:stretch}
+.plan{flex:1;min-width:0;position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 6px 12px;box-shadow:0 8px 20px -14px rgba(15,39,68,.45);display:flex;flex-direction:column;align-items:center;gap:2px}
+.plan.best{border:2px solid #FACC15;background:linear-gradient(180deg,#FFF8DB,var(--card) 70%);box-shadow:0 14px 28px -14px rgba(234,179,8,.7)}
+.th-dark .plan.best{background:linear-gradient(180deg,#3A3412,var(--card) 70%)}
+.pl-tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#FACC15;color:#0F2744;font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pl-n{font-size:13px;font-weight:800;color:var(--muted)}
+.pl-was{font-size:14px;font-weight:700;color:#DC2626;text-decoration:line-through;text-decoration-thickness:2px;margin-top:4px}
+.pl-p{font-size:27px;font-weight:800;color:var(--navy);line-height:1.15}.pl-p small{font-size:12px;font-weight:700}
+.pl-per{font-size:11px;color:var(--muted)}
+.pl-save{margin-top:6px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
+@media(max-width:420px){.plans{gap:6px}.plan{padding:15px 3px 10px}.pl-p{font-size:22px}.pl-save{font-size:10.5px;padding:3px 6px}}
 </style>
 </head>
 <body>
@@ -565,8 +576,8 @@ const ADDONS = [
 ];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
-const PLANS = [{ n: "شهر", p: 200 }, { n: "6 شهور", p: 1000, was: 1200 }, { n: "سنة", p: 1700, was: 2400 }];
-const plansHTML = (f = p => p) => `<div style="display:flex;gap:8px;justify-content:center;text-align:center;margin:8px 0">${PLANS.map(x => `<div style="flex:1;background:var(--soft);border-radius:12px;padding:10px 4px"><div style="font-size:12px;color:var(--muted);font-weight:700">${x.n}</div><div style="font-size:22px;font-weight:800;color:var(--navy)">${f(x.p)}</div><div style="font-size:11px;color:var(--muted)">ج.م${x.was ? ` بدل ${f(x.was)}` : ""}</div></div>`).join("")}</div>`;
+const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
+const plansHTML = (f = p => p) => `<div class="plans">${PLANS.map(x => `<div class="plan${x.best ? " best" : ""}">${x.best ? `<div class="pl-tag">الأوفر ⭐</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
 const plansLine = () => PLANS.map(x => `${x.p} ج.م لـ ${x.n}`).join("، ");
 const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
 const SECRET = "932f3d4ba8d5d523ed89ea1f143f4fbf";
@@ -1219,7 +1230,7 @@ function checkout(print) {
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
   pPos($("#page")); topChips();
-  if (inv.phone && has("whatsapp")) setTimeout(() => { const m = modal({ title: "إرسال الفاتورة", body: `<p>تبعت الفاتورة #${inv.no} للعميل على واتساب؟</p>`, foot: `<button class="btn g" data-wa2>${I("wa")} ابعت</button><button class="btn o" data-x2>لا</button>` }); $("[data-x2]", m).onclick = () => m.close(); $("[data-wa2]", m).onclick = () => { m.close(); shareInvoice(inv); }; }, print ? 900 : 100);
+  if (inv.phone && has("whatsapp")) setTimeout(() => { const m = modal({ title: "إرسال الفاتورة", body: `<p>تبعت الفاتورة #${inv.no} للعميل على واتساب؟</p>`, foot: `<button class="btn g" data-wa2="img">🖼️ ابعتها صورة</button><button class="btn p" data-wa2="pdf">📄 ابعتها فاتورة PDF</button><button class="btn o" data-x2>لا</button>` }); $("[data-x2]", m).onclick = () => m.close(); $$("[data-wa2]", m).forEach(b => b.onclick = () => { m.close(); shareInvoice(inv, b.dataset.wa2); }); }, print ? 900 : 100);
 }
 const egPhone = ph => { ph = String(ph || "").replace(/\D/g, ""); return ph.startsWith("0") ? "2" + ph : ph; };
 function invoiceText(inv) {
@@ -2713,17 +2724,43 @@ async function invoicePNG(inv) {
   const out = document.createElement("canvas"); out.width = W; out.height = Math.ceil(y + 40); out.getContext("2d").drawImage(cv, 0, 0);
   return new Promise(res => out.toBlob(res, "image/png"));
 }
-async function shareInvoice(inv) {
+async function imgToPDF(blob) {
+  const im = await createImageBitmap(blob), c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
+  const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(im, 0, 0);
+  const jpg = new Uint8Array(await (await new Promise(r => c.toBlob(r, "image/jpeg", 0.92))).arrayBuffer());
+  const pw = 420, ph = Math.round(pw * im.height / im.width), enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+  const add = d => { const b = typeof d === "string" ? enc.encode(d) : d; parts.push(b); len += b.length; };
+  const obj = (n, t) => { offs[n] = len; add(`${n} 0 obj\n${t}\nendobj\n`); };
+  add("%PDF-1.4\n");
+  obj(1, "<< /Type /Catalog /Pages 2 0 R >>");
+  obj(2, "<< /Type /Pages /Kids [3 0 R] /Count 1 >>");
+  obj(3, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4] = len; add(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${im.width} /Height ${im.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); add(jpg); add("\nendstream\nendobj\n");
+  const cs = `q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(5, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+  const xr = len; add("xref\n0 6\n0000000000 65535 f \n" + [1, 2, 3, 4, 5].map(n => String(offs[n]).padStart(10, "0") + " 00000 n \n").join("") + `trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF\n`);
+  return new Blob(parts, { type: "application/pdf" });
+}
+async function shareInvoice(inv, kind) {
   if (!inv) return;
+  if (!kind) {
+    const m = modal({ title: "📲 تبعت الفاتورة إزاي؟", body: `<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
+      <button class="card" data-k="img" style="text-align:center;cursor:pointer;padding:18px 10px"><div style="font-size:34px">🖼️</div><b style="display:block;margin:6px 0 2px">صورة</b><small style="color:var(--muted)">تتشاف على طول في الشات</small></button>
+      <button class="card" data-k="pdf" style="text-align:center;cursor:pointer;padding:18px 10px"><div style="font-size:34px">📄</div><b style="display:block;margin:6px 0 2px">فاتورة PDF</b><small style="color:var(--muted)">ملف يتحفظ ويتطبع</small></button></div>` });
+    $$("[data-k]", m).forEach(b => b.onclick = () => { m.close(); shareInvoice(inv, b.dataset.k); });
+    return;
+  }
   const text = `أهلاً${inv.customer ? " " + inv.customer : ""} 👋\nدي فاتورتك رقم ${invLabel(inv)} من ${S.settings.storeName || "المحل"}\nالإجمالي: ${fmt(inv.total)} ${cur()}`;
   const blob = await invoicePNG(inv); if (!blob) return toast("مقدرتش أعمل الصورة", "e");
-  const file = new File([blob], `فاتورة ${invLabel(inv)}.png`.replace(/[\\/:*?"<>|]/g, ""), { type: "image/png" });
-  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
-  let copied = false; try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { }
-  if (!copied) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const pdf = kind === "pdf", fblob = pdf ? await imgToPDF(blob) : blob;
+  const file = new File([fblob], `فاتورة ${invLabel(inv)}.${pdf ? "pdf" : "png"}`.replace(/[\\/:*?"<>|]/g, ""), { type: fblob.type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e && e.name === "AbortError") return; } }
+  let copied = false; if (!pdf) try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]); copied = true; } catch { }
+  if (!copied) { const a = document.createElement("a"); a.href = URL.createObjectURL(fblob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }
+  const what = pdf ? "ملف الفاتورة PDF" : "صورة الفاتورة";
   modal({ title: "📲 ابعت الفاتورة على واتساب", body: `<img src="${URL.createObjectURL(blob)}" style="width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#F5F7FB;margin-bottom:12px">
-    <p style="line-height:2">${copied ? "✅ صورة الفاتورة اتنسخت. افتح الشات ودوس <b>Ctrl + V</b> عشان تلزقها وابعتها." : "✅ صورة الفاتورة اتنزلت على جهازك. افتح الشات واختار الصورة من الملفات وابعتها."}</p>`,
-    foot: inv.phone ? `<a class="btn g" style="text-decoration:none" target="_blank" href="https://wa.me/${egPhone(inv.phone)}?text=${encodeURIComponent(text)}">${I("wa")} افتح شات العميل</a>` : `<span style="color:var(--muted)">العميل ملوش رقم، ابعتها من الواتساب بنفسك</span>` });
+    <p style="line-height:2">${copied ? "✅ صورة الفاتورة اتنسخت. افتح الشات ودوس <b>Ctrl + V</b> عشان تلزقها وابعتها." : `✅ ${what} اتنزل على جهازك باسم «${esc(file.name)}». افتح الشات ودوس على 📎 واختاره من الملفات وابعته.`}</p>`,
+    foot: inv.phone ? `<a class="btn g" style="text-decoration:none" target="_blank" href="https://wa.me/${egPhone(inv.phone)}">${I("wa")} افتح شات العميل</a>` : `<span style="color:var(--muted)">العميل ملوش رقم، ابعتها من الواتساب بنفسك</span>` });
 }
 async function shareStatement(cid) {
   const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
@@ -3050,8 +3087,8 @@ function pSettings(el) {
     <div>
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} التفعيل</h3>
         <div style="line-height:2">رقم الجهاز: <b style="font-family:monospace;font-size:16px;letter-spacing:1px">${S.meta.deviceId}</b><br>
-        الحالة: ${activated() ? '<span class="badge b-ok">مفعّل ✓</span>' : `<span class="badge b-low">تجريبي</span>`}${licExpiry() ? `<br>الاشتراك لحد: <b>${dshow(new Date(licExpiry() * 1000))}</b>` : ""}</div>
-        <button class="btn ${activated() ? "o" : "y"}" style="margin-top:10px" data-act>${activated() ? "إدخال كود جديد (تجديد الاشتراك)" : "تفعيل البرنامج"}</button></div>
+        الحالة: ${activated() ? '<span class="badge b-ok">مفعّل ✓</span>' : `<span class="badge b-low">تجريبي</span>`}${licExpiry() ? `<br>الاشتراك لحد: <b>${dshow(new Date(licExpiry() * 1000))}</b>` : activated() ? `<br>الاشتراك: <b>دائم ♾️</b>` : ""}</div>
+        <button class="btn ${activated() ? "o" : "y"}" style="margin-top:10px" data-act>${activated() ? (licExpiry() ? "إدخال كود جديد (تجديد الاشتراك)" : "إدخال كود جديد") : "تفعيل البرنامج"}</button></div>
 
       ${activated() ? `<div class="card" style="margin-bottom:16px;border:2px dashed var(--yellow)"><h3>🎁 رشّح دفترك لصاحبك.. وكسبوا انتو الاتنين</h3>
         <p style="color:var(--muted);line-height:1.9;margin-bottom:10px">صاحبك ياخد <b>خصم ${REF_DISCOUNT}%</b> على البرنامج بالكود بتاعك، وإنت تاخد <b>خصم ${REF_DISCOUNT}%</b> على تجديد اشتراكك.</p>
@@ -3078,11 +3115,7 @@ function pSettings(el) {
         ${(S.users || []).length ? `<table class="t" style="margin-bottom:10px">${S.users.map(u => `<tr><td><b>${esc(u.name)}</b></td><td><span class="badge ${u.role === "manager" ? "b-ok" : "b-gray"}">${u.role === "manager" ? "مدير" : "كاشير"}</span></td><td><button class="icon-btn" data-du="${u.id}">${I("trash")}</button></td></tr>`).join("")}</table>` : `<p style="color:var(--muted);margin-bottom:8px;font-size:13px">ضيف مديرين وكاشيرية — كل واحد برقمه السري، والكاشير مايشوفش الأرباح ولا الإعدادات.</p>`}
         <button class="btn o" id="addU">${I("plus")} مستخدم جديد</button></div>
 
-      <div class="card" style="margin-bottom:16px;background:linear-gradient(135deg,#0F2744,#17375E);color:#fff"><h3 style="color:#FACC15">📱 دفترك لايف — تابع محلك من موبايلك <span class="badge" style="background:#FACC15;color:#0F2744;font-size:11px">قريبًا</span></h3>
-        <p style="line-height:1.9;color:#CBD5E1;margin-bottom:12px">شوف مبيعات النهارده والربح والنواقص والديون من موبايلك وإنت في أي مكان في الدنيا — لحظة بلحظة.</p>
-        <div class="row" style="gap:18px;margin-bottom:14px"><div><b style="font-size:24px;color:#FACC15">${LIVE_PRICE} ج</b><span style="color:#CBD5E1"> / شهر</span></div><div style="color:#CBD5E1">أو <b style="color:#fff">${LIVE_YEAR} ج</b> في السنة (شهرين ببلاش)</div></div>
-        <div style="color:#FACC15;font-weight:700;margin:-6px 0 12px;font-size:13px">🎁 أول شهر ببلاش لعملاء دفترك</div>
-        <a class="btn y" style="text-decoration:none" target="_blank" href="${buyLink("عايز أشترك في دفترك لايف (متابعة المحل من الموبايل) أول ما ينزل")}">${I("wa")} احجز مكانك</a></div>
+      
 
       <div class="card" style="margin-bottom:16px"><h3>${I("bell")} الإشعارات</h3>
         <label style="display:flex;gap:8px;font-weight:700;margin-bottom:8px"><input type="checkbox" id="nSound" ${st.sound ? "checked" : ""}> صوت تنبيه لما صنف يقرب يخلص (ومع الإنجازات 🎉)</label>
@@ -3551,6 +3584,28 @@ const SHOPS = {
   decor: ["🪚", "تجهيز محلات وديكور", [["", "سيلات خشب 120 سم", "سيلات وأرفف", "قطعة", 320, 450, 25, 5], ["", "رف حائط معدن", "سيلات وأرفف", "قطعة", 180, 260, 30, 6], ["", "لوح MDF 18 مم", "خشب", "لوح", 950, 1200, 20, 4],
     ["", "سقف معلق جبس بورد", "أسقف معلقة", "متر", 210, 290, 150, 30], ["", "بلاط فوم 50×50", "بلاط فوم", "قطعة", 18, 30, 400, 60], ["", "قطاع ألومنيوم سقف", "أسقف معلقة", "عود", 65, 95, 120, 20],
     ["", "كشاف سبوت ليد", "إكسسوارات محلات", "قطعة", 75, 120, 60, 12], ["", "شماعة عرض ملابس", "إكسسوارات محلات", "قطعة", 140, 220, 40, 8], ["", "مانيكان عرض", "إكسسوارات محلات", "قطعة", 900, 1350, 6, 2], ["", "ورق حائط", "ديكور", "رول", 160, 240, 4, 8]]],
+  frozen: ["🧊", "مجمدات", [["", "فراخ بانيه مجمد 1 كيلو", "دواجن مجمدة", "كيس", 190, 230, 25, 5], ["", "بطاطس مقلية مجمدة 1 كيلو", "خضار مجمد", "كيس", 70, 90, 30, 6], ["", "بسلة مجمدة 400 جم", "خضار مجمد", "كيس", 28, 38, 40, 8],
+    ["", "برجر بقري 8 قطع", "لحوم مجمدة", "علبة", 120, 155, 20, 4], ["", "سجق مجمد 500 جم", "لحوم مجمدة", "علبة", 90, 120, 18, 4], ["", "جمبري مجمد 1 كيلو", "أسماك مجمدة", "كيس", 380, 460, 3, 4], ["", "ملوخية مجمدة 400 جم", "خضار مجمد", "كيس", 22, 30, 35, 8]]],
+  butcher: ["🥩", "جزارة", [["", "لحمة بقري", "لحوم", "كيلو", 380, 450, 40, 8], ["", "لحمة ضاني", "لحوم", "كيلو", 420, 500, 20, 5], ["", "كفتة", "مصنعات", "كيلو", 330, 400, 15, 4],
+    ["", "كبدة بقري", "منتجات", "كيلو", 360, 430, 10, 3], ["", "عكاوي", "منتجات", "كيلو", 200, 250, 8, 2], ["", "سجق بلدي", "مصنعات", "كيلو", 280, 340, 2, 3], ["", "دهن", "منتجات", "كيلو", 90, 120, 6, 2]]],
+  poultry: ["🐔", "دواجن", [["", "فراخ بيضا", "فراخ", "كيلو", 85, 98, 80, 15], ["", "فراخ بلدي", "فراخ", "كيلو", 120, 140, 30, 6], ["", "صدور فراخ", "أجزاء", "كيلو", 170, 200, 25, 5],
+    ["", "أوراك فراخ", "أجزاء", "كيلو", 110, 130, 25, 5], ["", "كبد وقوانص", "أجزاء", "كيلو", 90, 110, 3, 4], ["", "بط", "طيور", "كيلو", 140, 165, 10, 3], ["", "بيض", "بيض", "كرتونة", 150, 170, 40, 8]]],
+  smoke: ["🚬", "سجائر وفيب", [["", "سجائر كليوباترا", "سجائر", "علبة", 72, 80, 200, 40], ["", "سجائر مستورد", "سجائر", "علبة", 115, 130, 100, 20], ["", "معسل 250 جم", "معسل", "علبة", 70, 85, 40, 8],
+    ["", "ليكويد فيب 30 مل", "فيب", "زجاجة", 180, 250, 30, 6], ["", "بود فيب", "فيب", "قطعة", 650, 850, 8, 2], ["", "كويل فيب", "فيب", "قطعة", 60, 90, 2, 10], ["", "ولاعة", "إكسسوارات", "قطعة", 5, 10, 150, 30]]],
+  veg: ["🥬", "خضار وفواكه", [["", "طماطم", "خضار", "كيلو", 12, 18, 100, 20], ["", "بطاطس", "خضار", "كيلو", 14, 20, 120, 20], ["", "بصل", "خضار", "كيلو", 15, 22, 100, 20], ["", "خيار", "خضار", "كيلو", 15, 22, 40, 10],
+    ["", "موز", "فاكهة", "كيلو", 28, 38, 50, 10], ["", "برتقال", "فاكهة", "كيلو", 18, 26, 60, 10], ["", "تفاح", "فاكهة", "كيلو", 55, 75, 4, 8], ["", "جرجير", "ورقيات", "حزمة", 2, 5, 30, 10]]],
+  iron: ["🏗️", "حديد وبويات", [["", "حديد تسليح 10 مم", "حديد", "طن", 38000, 40500, 5, 1], ["", "حديد تسليح 12 مم", "حديد", "طن", 37800, 40300, 5, 1], ["", "سلك رباط", "حديد", "كيلو", 75, 95, 50, 10],
+    ["", "مسامير 7 سم", "خردوات", "كيلو", 65, 85, 40, 8], ["", "بوية زيت 1 جالون", "بويات", "جالون", 420, 520, 20, 4], ["", "سلاقون مانع صدأ", "بويات", "جالون", 380, 470, 2, 3], ["", "تنر", "بويات", "لتر", 55, 75, 30, 6]]],
+  paints: ["🎨", "دهانات", [["", "بلاستيك مطفي 9 لتر", "بلاستيك", "جردل", 900, 1100, 20, 4], ["", "معجون 15 كيلو", "معاجين", "جردل", 380, 470, 15, 3], ["", "سيلر مائي", "أساسات", "جردل", 520, 640, 10, 2],
+    ["", "ورنيش خشب", "خشب", "لتر", 140, 180, 12, 3], ["", "رولة دهان", "أدوات", "قطعة", 45, 70, 30, 6], ["", "فرشة دهان 3 بوصة", "أدوات", "قطعة", 20, 35, 40, 8], ["", "صنفرة", "أدوات", "فرخ", 4, 8, 3, 20], ["", "ألوان اكسيد", "ألوان", "علبة", 35, 50, 25, 5]]],
+  cafe: ["☕", "كافيه ومشروبات", [["", "قهوة تركي", "مشروبات سخنة", "كوباية", 8, 25, 200, 20], ["", "شاي", "مشروبات سخنة", "كوباية", 3, 12, 300, 20], ["", "نسكافيه", "مشروبات سخنة", "كوباية", 7, 25, 200, 20],
+    ["", "عصير مانجا", "عصاير", "كوباية", 12, 35, 60, 10], ["", "ليمون نعناع", "عصاير", "كوباية", 6, 25, 80, 10], ["", "مياه صغيرة", "مياه", "زجاجة", 5, 8, 4, 12]]],
+  sweets: ["🍰", "حلويات ومخبوزات", [["", "بسبوسة", "حلويات شرقي", "كيلو", 110, 160, 15, 3], ["", "كنافة", "حلويات شرقي", "كيلو", 130, 190, 12, 3], ["", "جاتوه", "حلويات غربي", "قطعة", 18, 30, 40, 8],
+    ["", "تورتة 1 كيلو", "حلويات غربي", "قطعة", 280, 400, 6, 2], ["", "عيش فينو", "مخبوزات", "قطعة", 1.5, 2.5, 200, 30], ["", "كرواسون", "مخبوزات", "قطعة", 7, 12, 3, 10]]],
+  homeware: ["🍳", "أدوات منزلية", [["", "طقم حلل استانلس", "مطبخ", "طقم", 1400, 1900, 6, 2], ["", "طقم كوبايات زجاج", "مطبخ", "طقم", 120, 180, 20, 4], ["", "مقشة وجاروف", "تنظيف", "قطعة", 60, 95, 25, 5],
+    ["", "جردل بلاستيك", "بلاستيك", "قطعة", 35, 55, 30, 6], ["", "علب حفظ طعام", "بلاستيك", "طقم", 90, 140, 20, 4], ["", "سكينة مطبخ", "مطبخ", "قطعة", 40, 70, 2, 6]]],
+  toys: ["🧸", "لعب وهدايا", [["", "عروسة", "لعب بنات", "قطعة", 150, 250, 15, 3], ["", "عربية ريموت", "لعب أولاد", "قطعة", 280, 420, 8, 2], ["", "مكعبات تركيب", "لعب تعليمية", "علبة", 120, 190, 12, 3],
+    ["", "دبدوب", "هدايا", "قطعة", 180, 290, 10, 3], ["", "بالونات", "حفلات", "كيس", 15, 30, 3, 10], ["", "ورق تغليف هدايا", "هدايا", "فرخ", 3, 7, 100, 20]]],
   other: ["🏪", "محل تاني", []],
 };
 const waDigits = v => String(v ?? "").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g, "").slice(0, 15);

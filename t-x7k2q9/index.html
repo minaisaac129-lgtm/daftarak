@@ -240,6 +240,11 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   .tab{min-width:220px}
 }
 @media (max-width:560px){.days{flex-direction:column;gap:12px}.days p{text-align:center}.btn.big{font-size:18px;padding:16px 22px}nav .btn span{display:none}.steps{grid-template-columns:1fr}.hero p.lead{font-size:18px}.fbox,.cbox{padding:24px}}
+.pc .was{display:block;color:#DC2626;font-weight:800;font-size:18px;text-decoration:line-through;text-decoration-thickness:2.5px;margin-bottom:4px}
+.pc.hot .was{color:#FCA5A5}
+.pc .save{display:inline-block;background:#DCFCE7;color:#166534;font-weight:900;font-size:14px;padding:5px 14px;border-radius:99px;margin:-8px 0 16px}
+.pc.best{border:2px solid #FACC15;box-shadow:0 20px 40px -20px rgba(234,179,8,.6);position:relative}
+.pc .ribbon.y{background:#FACC15;color:#0F2744}
 </style>
 </head>
 <body>
@@ -423,7 +428,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
     <div class="pgrid">
       <div class="pc reveal">
         <h3>شهر</h3><div class="sub">تجرّب على راحتك</div>
-        <div class="amt">200 <small>ج.م</small></div><div class="once">في الشهر</div>
+        <s class="was" style="visibility:hidden">0</s><div class="amt">200 <small>ج.م</small></div><div class="once">ادفع شهر بشهر</div><span class="save" style="visibility:hidden">.</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
@@ -432,9 +437,9 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
         <a class="btn btn-wa buy" data-plan="اشتراك شهر (200 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك على واتساب</a>
       </div>
       <div class="pc hot reveal">
-        <span class="ribbon">الأوفر</span>
-        <h3>6 شهور</h3><div class="sub">الأكتر طلبًا</div>
-        <div class="amt">1000 <small>ج.م</small></div><div class="once">بدل 1200 ج.م</div>
+        <span class="ribbon">الأكتر طلبًا 🔥</span>
+        <h3>6 شهور</h3><div class="sub">وفّر شهر كامل</div>
+        <s class="was">1200 ج.م</s><div class="amt">1000 <small>ج.م</small></div><div class="once">يعني 167 ج.م في الشهر</div><span class="save">وفّر 200 ج.م</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
@@ -442,9 +447,10 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
         </ul>
         <a class="btn btn-y buy" data-plan="اشتراك 6 شهور (1000 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشترك 6 شهور</a>
       </div>
-      <div class="pc reveal">
-        <h3>سنة</h3><div class="sub">الأوفر على المدى الطويل</div>
-        <div class="amt">1700 <small>ج.م</small></div><div class="once">بدل 2400 ج.م</div>
+      <div class="pc best reveal">
+        <span class="ribbon y">الأوفر ⭐</span>
+        <h3>سنة</h3><div class="sub">أكبر توفير في السنة</div>
+        <s class="was">2400 ج.م</s><div class="amt">1700 <small>ج.م</small></div><div class="once">يعني 142 ج.م في الشهر</div><span class="save">وفّر 700 ج.م</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
@@ -455,7 +461,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
     </div>
     <div class="extra">
       <div class="xcard reveal"><span class="ic" style="background:#DCFCE7;color:#16A34A"><svg class="i"><use href="#gift"/></svg></span><div><h4>رشّح صاحبك وخدوا خصم 20%</h4><p>كل عميل مفعّل ليه كود ترشيح. صاحبك ياخد خصم 20%، وانت كمان.</p></div></div>
-      <div class="xcard reveal"><span class="ic" style="background:#EDE9FE;color:#7C3AED"><svg class="i"><use href="#phone"/></svg></span><div><h4>دفترك لايف <span class="soon">قريبًا</span></h4><p>تابع محلك من موبايلك وانت برّه. 99 ج.م شهريًا أو 990 سنويًا، وأول شهر مجاني.</p></div></div>
+      <div class="xcard reveal"><span class="ic" style="background:#EDE9FE;color:#7C3AED"><svg class="i"><use href="#phone"/></svg></span><div><h4>دفترك لايف <span class="soon">قريبًا</span></h4><p>تابع محلك من موبايلك وانت برّه، وهيكون ضمن كل الباقات من غير ولا جنيه زيادة.</p></div></div>
     </div>
   </div>
 </section>
