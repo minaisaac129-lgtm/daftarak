@@ -411,7 +411,7 @@ function renderGen() {
     <input class="inp" id="ref" placeholder="${t("refPh")}" style="width:100%;margin-top:10px;text-align:center">
     <div id="refres" style="font-weight:700;margin-top:6px;min-height:20px;text-align:center"></div>
     <div class="tools" style="justify-content:center;margin-top:6px"><button class="btn" id="none">${t("baseOnly")}</button><button class="btn y" id="all">⭐ ${t("fullB")}</button></div>
-    <div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
+    <div class="mut" id="subnote" style="display:none;text-align:center;font-weight:700;margin:10px 0;line-height:1.8">⭐ الاشتراك فيه كل المميزات. الموبايلات المستعملة بتظهر بس لو نشاط العميل محل موبايلات.</div><div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
     <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="31" selected>${t("exp1m")}</option><option value="182">${t("exp6m")}</option><option value="365">${t("exp1y")}</option><option value="0">${t("expPerm")}</option><option value="trh">🎁 تجربة بالساعات</option><option value="trd">🎁 تجربة بالأيام</option></select></label>
       <input class="inp" id="trn" type="number" min="1" value="24" style="width:90px;display:none" title="عدد الساعات أو الأيام"><input type="checkbox" id="trial" style="display:none"></div>
     <div id="trnote" class="mut" style="display:none;font-size:12px;text-align:center;background:#FEF3C7;border-radius:10px;padding:6px 10px;margin-top:6px">🎁 تجربة للإضافات المعلّمة بس — بتتبعت بـ «تفعيل عن بُعد»، ولما المدة تخلص الإضافة بتتقفل والبرنامج يفضل شغال، ومش بتتسجل كبيعة</div>
@@ -428,7 +428,7 @@ function renderGen() {
   const curOf = d => rows.filter(r => r.dev === d && r.activated).reduce((a, r) => a | (+r.mask || 0), 0);
   const maskNames = m => (m >> ALL_BIT & 1 ? ["الباقة الكاملة"] : ADDONS.filter(a => !EXTRA_BITS.includes(a.bit) && (m >> a.bit & 1)).map(a => a.name)).concat(ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (m >> a.bit & 1)).map(a => a.name));
   const calc = () => { const d = $("#dev").value.trim().toUpperCase(); let mask = 1, sum = BASE; const names = [];
-    const cm = curOf(d), addMode = !!(cm & 1) && !!$("#addmode") && $("#addmode").checked;
+    const cm = curOf(d), addMode = !PLAN_P[$("#expsel").value] && !!(cm & 1) && !!$("#addmode") && $("#addmode").checked;
     if (addMode) { let s2 = 0; const nn = [];
       $$("[data-bit]").forEach(c => { const bit = +c.dataset.bit; if (c.checked && !(cm >> bit & 1)) { mask |= 1 << bit; const a = ADDONS.find(x => x.bit == bit); s2 += a.price; nn.push(a.name); } });
       mask |= cm; const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
@@ -436,7 +436,10 @@ function renderGen() {
       const fin = $("#final").value.trim() === "" ? Math.max(0, total - manDisc) : Math.max(0, +$("#final").value || 0);
       return { d, mask, names: nn, all: false, ex: [], total, pkg: s2, extras, disc: manDisc, refDisc: 0, manDisc, fin, brk: "إضافة على التفعيل الحالي: " + (nn.join(" + ") || "—") + " = " + fin, rd: "", rawRef: "", selfRef: false, exp: 0, add: true, cur: cm, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; }
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
-    const ex = ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (mask >> a.bit & 1)), all = ADDONS.filter(a => !EXTRA_BITS.includes(a.bit)).every(a => mask >> a.bit & 1); if (all) mask |= 1 << ALL_BIT;
+    let ex = ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (mask >> a.bit & 1)), all = ADDONS.filter(a => !EXTRA_BITS.includes(a.bit)).every(a => mask >> a.bit & 1);
+    /* الاشتراك (شهر / 6 شهور / سنة) فيه كل المميزات، والموبايلات المستعملة بتظهر لوحدها لمحلات الموبايلات بس */
+    if (PLAN_P[$("#expsel").value]) { mask = 1; sum = BASE; ADDONS.forEach(a => mask |= 1 << a.bit); all = true; ex = []; names.length = 0; names.push(...ADDONS.map(a => a.name)); }
+    if (all) mask |= 1 << ALL_BIT;
     const pp = PLAN_P[$("#expsel").value], pkg = all ? (pp ?? BUNDLE) + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
     const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
     const xsum = extras.reduce((a, x) => a + x.a, 0), total = pkg + xsum;
@@ -450,6 +453,7 @@ function renderGen() {
     { const d = $("#dev").value.trim().toUpperCase(), cm = /^DF-[A-Z0-9]{8}$/.test(d) ? curOf(d) : 0, box = $("#curinfo");
       if (cm & 1) { const was = $("#addmode") ? $("#addmode").checked : true; if (box.dataset.dev !== d) { box.dataset.dev = d; box.innerHTML = `✅ الجهاز ده مفعّل دلوقتي بـ: ${maskNames(cm).map(esc).join("، ") || "البرنامج بس"}<br><label><input type="checkbox" id="addmode" ${was ? "checked" : ""}> ضيف على تفعيله الحالي — علّم الإضافة الجديدة بس، وهيتحسب سعرها بس</label>`; $("#addmode").onchange = upd; } box.style.display = "block"; }
       else { box.style.display = "none"; box.dataset.dev = ""; box.innerHTML = ""; } }
+    { const sp = !!PLAN_P[$("#expsel").value]; $("#none").parentElement.style.display = sp ? "none" : ""; el.querySelector(".adds").style.display = sp ? "none" : ""; $("#subnote").style.display = sp ? "block" : "none"; if ($("#addmode")) $("#addmode").parentElement.style.display = sp ? "none" : ""; }
     const c = calc();
     $("#refres").textContent = c.rawRef ? (c.rd ? t("refOk", c.rd, REF) : c.selfRef ? t("refSelf") : t("refBad")) : "";
     $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
