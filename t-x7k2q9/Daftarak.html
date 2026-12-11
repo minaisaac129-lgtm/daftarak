@@ -180,7 +180,7 @@ table.t{width:100%;border-collapse:collapse}
 #print{display:none}
 @media print{
   body{background:#fff;overflow:visible}
-  .app,.toasts,.ov,.login{display:none!important}
+  .app,.toasts,.ov,.login,.mtabs,.mcart,.side-ov{display:none!important}
   #print{display:block}
 }
 .rc{font-family:Cairo,Tahoma,sans-serif;color:#000;direction:rtl;margin:0 auto}
@@ -542,7 +542,7 @@ body{-webkit-font-smoothing:antialiased}
 </style>
 </head>
 <body>
-<div style="position:fixed;top:6px;left:6px;z-index:99999;background:#FACC15;color:#0F2744;font:700 11px Cairo,Tahoma;padding:2px 9px;border-radius:20px;pointer-events:none;opacity:.9">نسخة تجربة</div>
+<style>@media print{.tbadge{display:none!important}}</style><div class="tbadge" style="position:fixed;top:6px;left:6px;z-index:99999;background:#FACC15;color:#0F2744;font:700 11px Cairo,Tahoma;padding:2px 9px;border-radius:20px;pointer-events:none;opacity:.9">نسخة تجربة</div>
 <div class="app">
   <aside class="side">
     <div class="brand"><span id="logo"></span><div><b>دفترك</b><small>كاشير وإدارة محلك</small></div></div>
