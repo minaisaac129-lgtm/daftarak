@@ -522,15 +522,15 @@ body{-webkit-font-smoothing:antialiased}
 }
 .plans{display:flex;gap:10px;margin:16px 0 10px;text-align:center;align-items:stretch}
 .plan{flex:1;min-width:0;position:relative;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px 6px 12px;box-shadow:0 8px 20px -14px rgba(15,39,68,.45);display:flex;flex-direction:column;align-items:center;gap:2px}
-.plan.best{border:2px solid #FACC15;background:linear-gradient(180deg,#FFF8DB,var(--card) 70%);box-shadow:0 14px 28px -14px rgba(234,179,8,.7)}
-.th-dark .plan.best{background:linear-gradient(180deg,#3A3412,var(--card) 70%)}
-.pl-tag{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:#FACC15;color:#0F2744;font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.plan.best{border:0;background:linear-gradient(160deg,#FDE68A 0%,#FACC15 55%,#F59E0B 100%);box-shadow:0 14px 28px -12px rgba(217,119,6,.8)}.plan.best .pl-n{color:#713F12}.plan.best .pl-p{color:#0F2744}.plan.best .pl-per{color:#713F12}.plan.best .pl-was{color:#B91C1C}.plan.best .pl-save{background:#0F2744;color:#FACC15}.plan.best .pl-tag{background:#0F2744;color:#FACC15}.plan.hot{border:0;background:#0F2744;box-shadow:0 14px 28px -12px rgba(15,39,68,.8)}.plan.hot .pl-n,.plan.hot .pl-per{color:#CBD5E1}.plan.hot .pl-p{color:#fff}.plan.hot .pl-was{color:#FCA5A5}
+
+.pl-tag{position:absolute;top:-12px;max-width:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#FACC15;color:#0F2744;font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;white-space:nowrap}
 .pl-n{font-size:13px;font-weight:800;color:var(--muted)}
 .pl-was{font-size:14px;font-weight:700;color:#DC2626;text-decoration:line-through;text-decoration-thickness:2px;margin-top:4px}
 .pl-p{font-size:27px;font-weight:800;color:var(--navy);line-height:1.15}.pl-p small{font-size:12px;font-weight:700}
 .pl-per{font-size:11px;color:var(--muted)}
 .pl-save{margin-top:6px;background:#DCFCE7;color:#166534;font-size:12px;font-weight:800;padding:3px 9px;border-radius:99px;white-space:nowrap}
-@media(max-width:420px){.plans{gap:6px}.plan{padding:15px 3px 10px}.pl-p{font-size:22px}.pl-save{font-size:10.5px;padding:3px 6px}}
+@media(max-width:420px){.plans{gap:6px}.plan{padding:15px 3px 10px}.pl-p{font-size:22px}.pl-save{font-size:10.5px;padding:3px 6px}.pl-tag{font-size:9.5px;padding:2px 7px}}
 @media(max-width:820px){
   .t td:last-child:has(.icon-btn),table.t:has(td:last-child .icon-btn) th:last-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:10px 0 14px -12px rgba(15,39,68,.45)}
   table.t:has(td:last-child .icon-btn) th:last-child{z-index:2;background:var(--soft)}
@@ -588,8 +588,8 @@ const FREE_LIST = ["الكاشير والبيع بالباركود", "الأصن
 const PAID_LIST = ["حسابات محافظ ومكن الدفع اللي في محلك", "الآجل ودفتر الديون", "إرسال الفاتورة على واتساب", "الموردين والبضاعة الداخلة", "المصروفات", "الأرباح والتقارير المالية", "المخزن", "طباعة ملصقات الباركود", "أكتر من مستخدم", "الموبايلات المستعملة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
-const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
-const plansHTML = (f = p => p) => `<div class="plans">${PLANS.map((x, i) => `<div class="plan${x.best ? " best" : ""}" data-pi="${i}">${x.best ? `<div class="pl-tag">الأوفر ⭐</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
+const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6, hot: 1 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
+const plansHTML = (f = p => p) => `<div class="plans">${PLANS.map((x, i) => `<div class="plan${x.best ? " best" : x.hot ? " hot" : ""}" data-pi="${i}">${x.best ? `<div class="pl-tag">👑 الأكثر توفيرًا</div>` : x.hot ? `<div class="pl-tag">الأكتر طلبًا 🔥</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
 const freePaidHTML = () => `<div class="fpc"><div><b>✅ في المجاني</b>${FREE_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div><div class="pd"><b>⭐ بالاشتراك كمان</b>${PAID_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>`;
 const plansLine = () => PLANS.map(x => `${x.p} ج.م لـ ${x.n}`).join("، ");
 const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
