@@ -955,8 +955,9 @@ function pHome(el) {
   const mx = Math.max(1, ...days.map(x => x[1]));
   const dn = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
   const recent = [...S.invoices].reverse().slice(0, 6);
+  const tips = backupBanner() + pushCard() + waCard(), mob = matchMedia("(max-width:820px)").matches;
   el.innerHTML = `
-    ${backupBanner()}${pushCard()}${waCard()}
+    ${mob ? "" : tips}
     <div class="row" style="margin-bottom:18px"><div><div style="font-size:24px;font-weight:800;color:var(--navy)">أهلاً بيك${S.settings.storeName ? " في " + esc(S.settings.storeName) : ""} 👋</div>
     <div style="color:var(--muted);font-weight:700">ده ملخص شغلك النهارده</div></div><div style="flex:1"></div>
     <button class="btn y lg" data-go="pos">${I("pos")} بيع جديد</button></div>
@@ -966,6 +967,7 @@ function pHome(el) {
       ${kpi("عدد الفواتير", cnt(ti), "receipt", "#DBEAFE", "var(--blue)")}
       ${kpi("أصناف محتاجة تتطلب", low.length, "alert", "#FEE2E2", "var(--red)")}
     </div>
+    ${mob && tips ? `<div style="margin-top:16px">${tips}</div>` : ""}
     ${devSalesCard()}
     <div class="grid" style="grid-template-columns:1.6fr 1fr;margin-top:16px">
       <div class="card"><h3>${I("chart")} مبيعات آخر 7 أيام</h3>
@@ -3559,7 +3561,7 @@ function waGate() {
   const m = modal({ title: "خطوة واحدة قبل ما تكمل 📲", locked: true,
     body: `<p style="color:var(--muted);margin-bottom:12px;line-height:1.9">سيب رقم الواتساب بتاعك عشان نقدر نساعدك لو احتجت أي حاجة في البرنامج.</p>${waField("g_wa")}`,
     foot: `<button class="btn y lg" id="g_go">كمّل ←</button>` });
-  $("#g_go", m).onclick = () => { const v = waCheck(m, "g_wa"); if (!v) return; S.settings.optPhone = v; save(); statsSoon(1000); m.close(); toast("اتحفظ ✓ شكراً", "s"); };
+  $("#g_go", m).onclick = () => { const v = waCheck(m, "g_wa"); if (!v) return; S.settings.optPhone = v; save(); statsSoon(1000); m.close(); $("#waCard")?.remove(); toast("اتحفظ ✓ شكراً", "s"); };
 }
 function onboarding() {
   let type = "grocery";
