@@ -578,14 +578,14 @@ const ADDONS = [
   { id: "whatsapp", bit: 5, name: "إرسال الفاتورة على واتساب", price: 100, ic: "wa", desc: "ابعت الفاتورة للزبون على واتساب بدوسة بدل الورق." },
   { id: "warehouse", bit: 7, name: "المخزن", price: 150, ic: "box", desc: "لو عندك مخزن: رصيد المحل والمخزن كل واحد لوحده، تحويل بضاعة بينهم، واستلام البضاعة في المخزن مباشرة." },
   { id: "phones", bit: 8, name: "محلات الموبايلات (شراء وبيع المستعمل)", price: 300, ic: "phone", only: "mobile", desc: "اشتري موبايل مستعمل من زبون وسجّل بياناته (الرقم القومي) وبيانات الجهاز (السريال، المساحة، الرامات، البطارية)، اطبع إيصال شراء وباركود تلزقه على الجهاز وتبيعه بيه." },
-  { id: "wallets", bit: 10, name: "المحافظ ومكن الدفع", price: 0, ic: "wallet", sub: true, desc: "فودافون كاش واتصالات وأورنج وإنستاباي، ومكن فوري وأمان وأوباي ومصاري: كل تحويل أو خدمة بعمولتها، ورصيد كل خط وكل مكنة، والعملية بتتضاف في فاتورة الكاشير." },
+  { id: "wallets", bit: 10, name: "حسابات المحافظ ومكن الدفع في محلك", price: 0, ic: "wallet", sub: true, desc: "لو محلك بيعمل تحويلات فودافون كاش وإنستاباي، أو عنده مكنة فوري أو أمان أو أوباي: سجّل كل عملية بتعملها لزبون بعمولتها، واعرف رصيد كل خط وكل مكنة، والعملية بتتضاف في فاتورة الكاشير." },
   { id: "owner", bit: 11, name: "تحكم كامل للمالك", price: 900, ic: "shield", hid: true, desc: "تعديل الفاتورة بعد ما تتحفظ، إيداع وسحب من الدرج، تعديل البضاعة الداخلة، إلغاء المرتجع، ومربعات الرئيسية بتتفتح — كله باسم اللي عمله." },
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 // النسخة المجانية (فترة التجربة): ميزات محددة بس، وأي إضافة مش في FREE_OPEN بتتفتح بالاشتراك. المشتركين (ومنهم الاشتراك الدائم) زي ما هم.
 const FREE_OPEN = ["logo"];
 const FREE_LIST = ["الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "النسخ الاحتياطي", "لوجو المحل على الفاتورة"];
-const PAID_LIST = ["المحافظ ومكن الدفع (فوري، أمان، أوباي...)", "الآجل ودفتر الديون", "إرسال الفاتورة على واتساب", "الموردين والبضاعة الداخلة", "المصروفات", "الأرباح والتقارير المالية", "المخزن", "طباعة ملصقات الباركود", "أكتر من مستخدم", "الموبايلات المستعملة"];
+const PAID_LIST = ["حسابات محافظ ومكن الدفع اللي في محلك", "الآجل ودفتر الديون", "إرسال الفاتورة على واتساب", "الموردين والبضاعة الداخلة", "المصروفات", "الأرباح والتقارير المالية", "المخزن", "طباعة ملصقات الباركود", "أكتر من مستخدم", "الموبايلات المستعملة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
 const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
@@ -778,7 +778,7 @@ function trialInfo() {
 /* الميزات المتقدمة (مخزون متقدم، موردين، مشتريات متقدمة، مصروفات، تقارير مالية، دفع مقسّم، مرتجع جزئي، سجل مراجعة) = بالاشتراك بس. مقفولة في النسخة المجانية. */
 const adv = () => activated() && (!GATE_NEW || fullBundle());
 function upsellAdv(feature) {
-  const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: المحافظ ومكن الدفع، الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
+  const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: حسابات محافظ ومكن محلك، الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
     ${plansHTML()}<div style="color:var(--muted);font-size:13px">النسخة المجانية فيها البيع والأصناف والفواتير والطباعة، والباقي بيتفتح بالاشتراك.</div></div>`,
     foot: `<button class="btn g" data-buy>${I("wa")} اختار باقتك واشترك</button><button class="btn o" data-k>عندي كود</button>` });
   $("[data-k]", m).onclick = () => { m.close(); activationModal(); };
@@ -2492,7 +2492,7 @@ const walletToday = w => (S.wops || []).filter(o => o.wid === w.id && (o.type ==
 function pWallets(el) {
   if (!has("wallets")) {
     el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><div style="font-size:46px">💳</div>
-      <h2 style="color:var(--navy);margin:8px 0">المحافظ ومكن الدفع</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">فودافون كاش واتصالات وأورنج وإنستاباي، ومكن فوري وأمان وأوباي ومصاري: سجّل كل تحويل وكل خدمة بعمولتها، واعرف رصيد كل خط وكل مكنة، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
+      <h2 style="color:var(--navy);margin:8px 0">حسابات المحافظ ومكن الدفع في محلك</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">لو محلك بيعمل تحويلات فودافون كاش وإنستاباي، أو عنده مكنة فوري أو أمان أو أوباي: سجّل كل عملية بتعملها لزبون بعمولتها، واعرف رصيد كل خط وكل مكنة، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
       <button class="btn y lg" id="buyW">🔒 افتحها بالاشتراك من ${PLANS[0].p} ج.م في الشهر</button></div>`;
     $("#buyW").onclick = () => upsell("wallets"); return;
   }
@@ -3559,7 +3559,7 @@ function activationModal(pre) {
   const m = modal({ title: on ? "كود تفعيل جديد" : "تفعيل دفترك",
     body: `${S.meta.revoked ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⛔ <b>التفعيل موقوف على الجهاز ده</b>${S.meta.revoked.reason ? ": " + esc(S.meta.revoked.reason) : ""}.<br>بياناتك كلها محفوظة وتقدر تنزّل نسخة احتياطية منها من الإعدادات. لو ده بالغلط كلم الدعم.</div>` : licExpired() ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⏳ <b>كود التفعيل انتهت مدته.</b> اطلب كود تجديد من الدعم — بياناتك محفوظة.</div>` : ""}${on ? `<div class="banner" style="background:#DCFCE7;color:#166534">${I("shield")} البرنامج مفعّل. لو جددت اشتراكك، اكتب الكود الجديد هنا.</div>` : `
       <div class="banner ${t.expired ? "r" : "y"}">${t.expired ? "الفترة التجريبية خلصت — بياناتك كلها محفوظة ومستنياك." : `فاضل ${t.daysLeft} أيام أو ${t.invLeft} فاتورة في الفترة التجريبية.`}</div>
-      <div style="text-align:center;font-weight:700;margin-bottom:2px">اختار الباقة اللي تناسبك 👇 <span style="color:var(--muted);font-weight:600;font-size:13px">(كلها فيها كل المميزات)</span></div><div id="plansBox" style="margin-bottom:18px">${plansHTML()}</div>${freePaidHTML()}`}
+      <div style="text-align:center;font-weight:700;margin-bottom:2px">اختار الباقة اللي تناسبك 👇 <span style="color:var(--muted);font-weight:600;font-size:13px">(كلها فيها كل المميزات)</span></div><div id="plansBox" style="margin-bottom:18px">${plansHTML()}</div><div style="text-align:center;font-weight:700;color:var(--navy);margin:-4px 0 14px">💵 بتدفع الاشتراك بإنستاباي أو فودافون كاش</div>${freePaidHTML()}`}
       ${on ? "" : `<label class="f">🎁 حد رشّحلك البرنامج؟ اكتب كود الترشيح وخد خصم ${REF_DISCOUNT}%</label>
       <input class="inp" id="refIn" placeholder="مثلاً R9YHL-59VFK7" style="text-align:center;font-family:monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">
       <div id="refRes" style="font-weight:700;min-height:22px;margin-bottom:10px"></div>`}
