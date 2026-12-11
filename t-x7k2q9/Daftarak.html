@@ -130,7 +130,7 @@ table.t{width:100%;border-collapse:collapse}
 .qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;overflow:hidden}
 .qty button{width:28px;height:30px;font-weight:800;font-size:16px;color:var(--navy)}
 .qty button:hover{background:var(--soft)}
-.qty input{width:40px;text-align:center;border:0;outline:none;font-weight:700}
+.qty input{width:52px;text-align:center;border:0;outline:none;font-weight:700}
 .ci .lt{font-weight:800;min-width:64px;text-align:left}
 .cart-f{border-top:1px solid var(--line);padding:14px 16px;background:var(--soft);border-radius:0 0 var(--r) var(--r)}
 .sumrow{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;color:var(--muted);font-weight:700}
@@ -273,7 +273,7 @@ table.t{width:100%;border-collapse:collapse}
   .cart{scroll-margin-top:10px}
   .cart-items{max-height:none;overflow:visible}
   .ci{grid-template-columns:1fr auto auto 32px;gap:6px}
-  .qty button{width:36px;height:36px}.qty input{width:38px}
+  .qty button{width:36px;height:36px}.qty input{width:50px}
   .pay{grid-template-columns:repeat(3,1fr)!important}
   .pay button{padding:10px 4px;font-size:13px}
   .cart-f .row .inp{width:auto!important;flex:1 1 120px}
@@ -535,6 +535,10 @@ body{-webkit-font-smoothing:antialiased}
   .t td:last-child:has(.icon-btn),table.t:has(td:last-child .icon-btn) th:last-child{position:sticky;left:0;z-index:1;background:var(--card);box-shadow:10px 0 14px -12px rgba(15,39,68,.45)}
   table.t:has(td:last-child .icon-btn) th:last-child{z-index:2;background:var(--soft)}
 }
+.wpick{background:var(--soft);border-radius:14px;padding:12px;margin-bottom:14px}.wpick .wl{font-weight:800;font-size:13.5px;color:var(--muted);margin:2px 0 8px}
+.wst{display:flex;align-items:center;gap:14px;margin-bottom:12px}.wst .btn{width:46px;height:42px;font-size:22px;padding:0;justify-content:center}.wst b{font-size:24px;min-width:34px;text-align:center}
+.wfr{display:flex;flex-wrap:wrap;gap:8px}.wfr .btn{flex:1 1 30%;justify-content:center}.wfr .btn.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.ci .wn{font-size:12px;color:var(--teal);font-weight:800;margin-top:2px}
 </style>
 </head>
 <body>
@@ -595,7 +599,7 @@ const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 // صور آمنة: بنقبل بس data:image بـ base64 (بيمنع حقن كود عن طريق المزامنة)
 const safeImg = v => { v = String(v ?? ""); return v.length < 3e6 && /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(v) ? v : ""; };
-const num = v => { const n = parseFloat(String(v ?? "").replace(/,/g, "")); return isFinite(n) ? n : 0; };
+const num = v => { const s = String(v ?? "").replace(/[\u0660-\u0669]/g, d => d.charCodeAt(0) - 0x660).replace(/[\u06F0-\u06F9]/g, d => d.charCodeAt(0) - 0x6F0).replace(/\u066B/g, ".").replace(/[,\u066C]/g, ""); const n = parseFloat(s); return isFinite(n) ? n : 0; };
 const r2 = n => Math.round(n * 100) / 100;
 const fmt = n => r2(num(n)).toLocaleString("en-US", { maximumFractionDigits: 2 });
 const cur = () => S.settings.currency || "ج.م";
@@ -1093,6 +1097,30 @@ function drawGrid() {
   $$(".pcard", g).forEach(b => b.onclick = () => { addToCart(prodById(b.dataset.id)); $("#scan").focus(); });
 }
 const WEIGHT_UNITS = ["كيلو", "كجم", "جرام", "طن", "متر", "متر مربع", "سم", "لتر", "مللي"];
+const FRAC_UNITS = ["كيلو", "كجم", "متر", "متر مربع", "لتر", "طن"];
+const FRACS = [[0, "مفيش"], [0.25, "ربع"], [1 / 3, "تلت"], [0.5, "نص"], [2 / 3, "تلتين"], [0.75, "تلت ارباع"]];
+const fmt3 = n => (Math.round(num(n) * 1000) / 1000).toLocaleString("en-US", { maximumFractionDigits: 3 });
+const isWU = u => WEIGHT_UNITS.includes((u || "").trim());
+function parseQty(v) {
+  let s = String(v ?? "").trim().replace(/[,،]/g, "."); if (!s) return 0;
+  const words = [["تلت ارباع", 0.75], ["تلت أرباع", 0.75], ["تلاتة ارباع", 0.75], ["تلتين", 2 / 3], ["ربع", 0.25], ["تلت", 1 / 3], ["نص", 0.5], ["نصف", 0.5]];
+  let add = 0, hit = false;
+  for (const [w, f] of words) if (s.includes(w)) { add = f; hit = true; s = s.replace(w, " "); break; }
+  if (!hit) return num(s);
+  const unitWord = /(كيلو|كجم|متر|لتر|طن)/.test(s);
+  s = s.replace(/(كيلو|كجم|متر|لتر|طن)/g, " ").replace(/و/g, " ").trim();
+  const base = s ? num(s) : (unitWord && /^\s*(كيلو|كجم|متر|لتر|طن)/.test(String(v).trim()) ? 1 : 0);
+  return Math.round((base + add) * 1e6) / 1e6;
+}
+function qtyName(k, u) {
+  u = (u || "").trim(); k = num(k);
+  if (!FRAC_UNITS.includes(u)) return `${fmt3(k)} ${u}`;
+  const w = Math.floor(k + 1e-6), f = k - w, fr = FRACS.find(([x]) => Math.abs(x - f) < 0.002);
+  if (!fr) return `${fmt3(k)} ${u}`;
+  const wn = w === 0 ? "" : w === 1 ? u : `${w} ${u}`;
+  if (!fr[0]) return wn || `0 ${u}`;
+  return wn ? `${wn} و${fr[1]}` : `${fr[1]} ${u}`;
+}
 const UNIT_GROUPS = [["بالعدد", ["قطعة", "علبة", "كرتونة", "دستة", "باكو", "كيس", "شيكارة", "زجاجة", "عبوة", "لفة", "طقم", "جوز", "لوح", "رول", "بكرة"]],
   ["بالوزن", ["كيلو", "جرام", "طن"]], ["بالطول والمساحة", ["متر", "متر مربع", "سم"]], ["بالحجم", ["لتر", "مللي"]]];
 const BIG_UNITS = ["كرتونة", "دستة", "علبة", "باكو", "شيكارة", "كيس", "طقم", "لفة", "رول", "بالتة"];
@@ -1108,19 +1136,29 @@ function bindUnitSelect(m, id, after) {
   i.oninput = () => after && after();
 }
 function weightModal(p) {
-  const m = modal({ title: `${esc(p.name)} — ${fmt(p.sell)} ${esc(cur())} / ${esc(p.unit)}`,
-    body: `<div class="row" style="gap:8px;margin-bottom:14px">${[0.25, 0.5, 0.75, 1, 2].map(w => `<button class="btn o" style="flex:1" data-w="${w}">${{ 0.25: "ربع", 0.5: "نص", 0.75: "تلت ارباع", 1: "1", 2: "2" }[w]} ${esc(p.unit)}</button>`).join("")}</div>
-      <div class="fields"><div><label class="f">الكمية (${esc(p.unit)})</label><input class="inp" id="wq" type="number" step="0.001" style="font-size:20px"></div>
-      <div><label class="f">أو بمبلغ (${esc(cur())})</label><input class="inp" id="wm" type="number" style="font-size:20px"></div></div>
+  const u = (p.unit || "").trim(), fr = FRAC_UNITS.includes(u);
+  let whole = fr ? 1 : 0, frac = 0, exact = fr ? 1 : null;
+  const m = modal({ title: `${esc(p.name)} — ${fmt(p.sell)} ${esc(cur())} / ${esc(u)}`,
+    body: `${fr ? `<div class="wpick"><div class="wl">كام ${esc(u)} كامل؟</div><div class="wst"><button class="btn o" id="wmn" type="button">−</button><b id="wwh">1</b><button class="btn o" id="wpl" type="button">+</button></div>
+      <div class="wl">وكسر؟</div><div class="wfr">${FRACS.map(([f, n], k) => `<button class="btn o sm${k ? "" : " on"}" type="button" data-f="${k}">${n}</button>`).join("")}</div></div>` : ""}
+      <div class="fields"><div><label class="f">الكمية (${esc(u)})</label><input class="inp" id="wq" inputmode="decimal" autocomplete="off" placeholder="مثلاً 1.25 أو 1 وربع" style="font-size:20px" value="${fr ? 1 : ""}"></div>
+      <div><label class="f">أو بمبلغ (${esc(cur())})</label><input class="inp" id="wm" inputmode="decimal" autocomplete="off" style="font-size:20px"></div></div>
       <div id="wres" style="margin-top:12px;font-weight:800;color:var(--teal);font-size:16px"></div>`,
     foot: `<button class="btn g" id="wok">${I("plus")} إضافة للفاتورة</button>` });
   const q = $("#wq", m), mo = $("#wm", m), res = $("#wres", m);
-  const show = () => { const k = num(q.value); res.textContent = k ? `${fmt(k)} ${p.unit} = ${fmt(k * p.sell)} ${cur()}` : ""; };
-  q.oninput = () => { mo.value = q.value ? r2(num(q.value) * p.sell) : ""; show(); };
-  mo.oninput = () => { q.value = p.sell ? Math.round(num(mo.value) / p.sell * 1000) / 1000 : ""; show(); };
-  $$("[data-w]", m).forEach(b => b.onclick = () => { q.value = b.dataset.w; q.oninput(); });
-  const ok = () => { const byMoney = document.activeElement === mo || (mo.value && Math.abs(num(mo.value) - num(q.value) * p.sell) > 0.004); const k = byMoney && p.sell ? num(mo.value) / p.sell : num(q.value); if (k <= 0) return toast("اكتب الكمية", "e"); m.close(); addToCart(p, k); };
-  $("#wok", m).onclick = ok; q.onkeydown = mo.onkeydown = e => { if (e.key === "Enter") ok(); }; q.focus();
+  const cur_k = () => exact !== null ? exact : parseQty(q.value);
+  const show = () => { const k = cur_k(); res.textContent = k ? `${qtyName(k, u)} = ${fmt(k * p.sell)} ${cur()}` : ""; };
+  const setMo = () => { const k = cur_k(); mo.value = k ? r2(k * p.sell) : ""; };
+  const pick = () => { exact = Math.round((whole + frac) * 1e6) / 1e6; q.value = exact ? fmt3(exact) : ""; const wh = $("#wwh", m); if (wh) wh.textContent = whole; setMo(); show(); };
+  if (fr) {
+    $("#wmn", m).onclick = () => { whole = Math.max(0, whole - 1); pick(); };
+    $("#wpl", m).onclick = () => { whole++; pick(); };
+    $$("[data-f]", m).forEach(b => b.onclick = () => { frac = FRACS[b.dataset.f][0]; $$("[data-f]", m).forEach(x => x.classList.toggle("on", x === b)); pick(); });
+  }
+  q.oninput = () => { exact = null; setMo(); show(); };
+  mo.oninput = () => { exact = null; q.value = p.sell ? fmt3(num(mo.value) / p.sell) : ""; show(); };
+  const ok = () => { const byMoney = document.activeElement === mo || (mo.value && Math.abs(num(mo.value) - cur_k() * p.sell) > 0.01); const k = byMoney && p.sell ? num(mo.value) / p.sell : cur_k(); if (!(k > 0)) return toast("اكتب الكمية", "e"); m.close(); addToCart(p, k); };
+  $("#wok", m).onclick = ok; q.onkeydown = mo.onkeydown = e => { if (e.key === "Enter") ok(); }; setMo(); show(); q.focus(); q.select();
 }
 function unitModal(p) {
   const m = modal({ title: `${esc(p.name)} — تبيع بإيه؟`,
@@ -1146,13 +1184,13 @@ function addToCart(p, qty, big) {
 function drawCart() {
   const box = $("#cartItems"); if (!box) return;
   box.innerHTML = cart.length ? cart.map((c, i) => `<div class="ci">
-      <div><div class="n">${esc(c.name)}</div>${c.wop ? `<div class="u">${fmt(c.wop.amount)} + عمولة ${fmt(c.wop.fee)}</div>` : `<div class="u">سعر: <input type="number" value="${c.price}" data-pr="${i}"></div>`}</div>
-      ${c.wop ? `<div class="qty" style="justify-content:center;font-weight:800">1</div>` : `<div class="qty"><button data-q="${i}" data-d="1">+</button><input value="${c.qty}" data-qi="${i}"><button data-q="${i}" data-d="-1">−</button></div>`}
+      <div><div class="n">${esc(c.name)}</div>${isWU(c.unit) && !(c.per > 1) ? `<div class="wn">${qtyName(c.qty, c.unit)}</div>` : ""}${c.wop ? `<div class="u">${fmt(c.wop.amount)} + عمولة ${fmt(c.wop.fee)}</div>` : `<div class="u">سعر: <input type="number" value="${c.price}" data-pr="${i}"></div>`}</div>
+      ${c.wop ? `<div class="qty" style="justify-content:center;font-weight:800">1</div>` : `<div class="qty"><button data-q="${i}" data-d="1">+</button><input value="${fmt3(c.qty)}" inputmode="decimal" data-qi="${i}"><button data-q="${i}" data-d="-1">−</button></div>`}
       <div class="lt money">${fmt(c.qty * c.price)}</div>
       <button class="icon-btn" data-rm="${i}">${I("x")}</button></div>`).join("")
     : `<div class="empty">${I("barcode")}<div>اعمل سكان أو دوس على صنف عشان يتضاف</div></div>`;
-  $$("[data-q]", box).forEach(b => b.onclick = () => { const c = cart[b.dataset.q]; c.qty = Math.max(0, r2(c.qty + num(b.dataset.d))); if (!c.qty) cart.splice(b.dataset.q, 1); drawCart(); });
-  $$("[data-qi]", box).forEach(inp => inp.onchange = () => { const c = cart[inp.dataset.qi]; c.qty = Math.max(0, num(inp.value)); if (!c.qty) cart.splice(inp.dataset.qi, 1); drawCart(); });
+  $$("[data-q]", box).forEach(b => b.onclick = () => { const c = cart[b.dataset.q]; c.qty = Math.max(0, Math.round((c.qty + num(b.dataset.d) * (isWU(c.unit) && !(c.per > 1) ? 0.25 : 1)) * 1e6) / 1e6); if (!c.qty) cart.splice(b.dataset.q, 1); drawCart(); });
+  $$("[data-qi]", box).forEach(inp => inp.onchange = () => { const c = cart[inp.dataset.qi]; c.qty = Math.max(0, parseQty(inp.value)); if (!c.qty) cart.splice(inp.dataset.qi, 1); drawCart(); });
   $$("[data-pr]", box).forEach(inp => inp.onchange = () => { cart[inp.dataset.pr].price = Math.max(0, num(inp.value)); drawCart(); });
   $$("[data-rm]", box).forEach(b => b.onclick = () => { cart.splice(b.dataset.rm, 1); drawCart(); });
   const sub = cart.reduce((a, c) => a + c.qty * c.price, 0);
