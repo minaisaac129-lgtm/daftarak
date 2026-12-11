@@ -1,9 +1,9 @@
 {
- "version": "1.9.6",
+ "version": "1.9.7",
  "notes": [
-  "🛡️ إضافة جديدة: تحكم كامل للمالك — تعديل الفاتورة ورصيد الدرج، إيداع وسحب، تعديل البضاعة الداخلة، وإلغاء المرتجع",
-  "🎁 تقدر تجرّب أي إضافة فترة قبل ما تفعّلها",
-  "💳 المحافظ الإلكترونية وتحويلها من الكاشير لمحلات الموبايلات"
+  "💳 اشتراك شهري أو 6 شهور أو سنة بكل المميزات",
+  "🧾 الفاتورة على واتساب صورة أو PDF، وطباعة الكاشير الحرارية مظبوطة",
+  "📱 شكل جديد للموبايل، والمحافظ ومكن الدفع لكل أنواع المحلات، والوزن والمتر بأي كسر"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -24,5 +24,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.6.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.7.json"
 }
