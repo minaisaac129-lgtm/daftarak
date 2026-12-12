@@ -2460,7 +2460,7 @@ const vLeft = p => r2(num(p.stock) - vSum(p));
 const vCombos = o => { const out = [], sz = (o && o.sizes) || [], cl = (o && o.colors) || []; (sz.length ? sz : [""]).forEach(a => (cl.length ? cl : [""]).forEach(b => { if (a || b) out.push(vKey(a, b)); })); return out; };
 const needV = p => !!(p && !p.ph && ((p.sizes || []).length || (p.colors || []).length || vOn(p)));
 function vAdj(p, k, d) { if (!p || !k || !vOn(p) || !(k in p.vs)) return; d = r2(num(d)); if (d) p.vs[k] = r2(num(p.vs[k]) + d); }
-const vBrief = p => { const e = Object.entries(p.vs || {}).filter(([, q]) => num(q) > 0); return e.slice(0, 8).map(([k, q]) => `${esc(vLabel(k))}: ${fmt(q)}`).join(" · ") + (e.length > 8 ? " …" : "") + (vLeft(p) ? ` · من غير مقاس محدد: ${fmt(vLeft(p))}` : ""); };
+const vBrief = p => { const e = Object.entries(p.vs || {}).filter(([, q]) => num(q) > 0); return e.slice(0, 8).map(([k, q]) => `<bdi>${esc(vLabel(k))}: ${fmt(q)}</bdi>`).join(" · ") + (e.length > 8 ? " …" : "") + (vLeft(p) ? ` · <bdi>من غير مقاس محدد: ${fmt(vLeft(p))}</bdi>` : ""); };
 function varPickModal(p) {
   const all = vCombos(p); Object.keys(p.vs || {}).forEach(k => { if (!all.includes(k)) all.push(k); });
   const tr = vOn(p), used = k => cart.filter(c => c.pid === p.id && (c.v || "") === k).reduce((a, c) => a + bq(c), 0), left = k => r2(num(p.vs[k]) - used(k));
