@@ -4311,7 +4311,7 @@ async function syLeave() { try { if (SY && fdb && SY.lic && SY.lic[String(myDev(
   syUnsubs.forEach(u => u()); syUnsubs = []; clearInterval(syDevTimer); SY = null; try { await DB.set("sync", null); } catch { } topChips(); }
 const joinURL = code => (/^https:/.test(location.protocol) ? location.origin + location.pathname : "https://daftarak-eg.github.io/app/") + "#join=" + code;
 const parseJoin = t => { t = String(t || ""); const m = t.match(/join=([A-Za-z0-9-]{10,11})/); return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
-function qrSVG(text, px) { try { const sv = new ZXing.BrowserQRCodeSvgWriter().write(text, px, px); sv.setAttribute("style", "display:block;margin:0 auto;background:#fff"); return sv.outerHTML; } catch (e) { console.warn(e); return ""; } }
+function qrSVG(text, px) { try { const sv = new ZXing.BrowserQRCodeSvgWriter().write(text, px, px); sv.setAttribute("style", `display:block;margin:0 auto;background:#fff;width:${px}px;height:${px}px;max-width:62vw;max-height:62vw`); return sv.outerHTML; } catch (e) { console.warn(e); return ""; } }
 function inviteQR(code) {
   const q = qrSVG(joinURL(code), 240);
   modal({ title: "📲 اربط موبايل جديد بالـ QR", body: `<div style="text-align:center">${q ? `<div style="display:inline-block;padding:12px;background:#fff;border-radius:16px;border:1px solid var(--line)">${q}</div>` : ""}
