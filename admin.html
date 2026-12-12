@@ -352,7 +352,7 @@ function drawNav() {
 }
 function show(x) { tab = x; $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === x));
   $$(".pane").forEach(p => p.classList.toggle("hide", p.id !== "p-" + x));
-  ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); }
+  try { ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); } catch (e) { console.error(e); const p = $("#p-" + x); if (p) p.innerHTML = `<div class="card" style="text-align:center;padding:28px"><b>حصلت مشكلة في عرض الصفحة دي</b><p class="mut">${esc(e && e.message)}</p></div>`; } }
 function setRefLabel(busy) { $("#ref").innerHTML = `${ic("refresh")} ${busy ? t("refreshing") : t("refresh")}`; $("#ref").classList.toggle("spin", !!busy); }
 function stamp() { $("#upd").textContent = lastLoad ? t("updated", lastLoad.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })) : ""; }
 async function reload(redraw) {
@@ -415,7 +415,7 @@ function renderTrack() {
     const pr = recs.find(c => c.plan), known = typeof a.licExp === "number" || !!pr, exp = typeof a.licExp === "number" ? a.licExp : pr ? +pr.exp || 0 : 0, plan = pr ? pr.plan : "";
     const dl = exp ? Math.ceil((exp * 1000 - Date.now()) / 864e5) : null, to = exp ? new Date(exp * 1000).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { year: "numeric", month: "short", day: "numeric" }) : "";
     return { known, exp, plan, dl, to, paid, big: !known ? "✓" : !exp ? t("subLife") : dl <= 0 ? t("subEnded") : t("subLeft", dl), cls: known && exp ? (dl <= 0 ? "x" : dl <= 7 ? "w" : "") : "" }; };
-  const shopCard = x => { const r0 = x.g[0], ph = x.g.map(r => r.phone || r.c.phone).find(Boolean), nm = x.nm || t("noShop"), many = x.g.length > 1, col = COL[[...(x.nm || r0.dev)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
+  const shopCard = x => { const r0 = x.g[0], ph = x.g.map(r => r.phone || r.c.phone).find(Boolean), nm = String(x.nm || t("noShop")), many = x.g.length > 1, col = COL[[...String(x.nm || r0.dev || "?")].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
     const sb = subOf(x.g), inv = Math.max(...x.g.map(r => +r.invoices || 0)), pr = Math.max(...x.g.map(r => +r.products || 0)), pend = r0.link && x.g.length < 2 ? `<div class="lab">${t("waitLink")}</div>` : "";
     return `<div class="shop ${x.test ? "t" : ""}"><div class="sh-h"><div class="av" style="background:${col}">${esc([...nm][0] || "?")}</div><div class="nm"><b>${esc(nm)}</b><small>${esc(typeName(r0.shopType))} • ${many ? t("devLinked", x.g.length) : t("devSolo")}${r0.link ? " 🔗" : ""}</small></div>
       <div style="text-align:end"><span class="badge ${x.test ? "b-gray" : x.st[1]}">${x.test ? t("sTest") : t(x.st[0])}</span>${x.open ? `<div style="margin-top:4px"><span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span></div>` : ""}</div></div>
