@@ -81,6 +81,29 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
 .member .tx{flex:1;min-width:0}.member .tx b{display:block;overflow:hidden;text-overflow:ellipsis}.member .tx small{color:var(--muted)}
 .toast{position:fixed;bottom:22px;inset-inline-start:22px;background:var(--navy);color:#fff;padding:11px 16px;border-radius:12px;font-weight:700;box-shadow:var(--sh);z-index:50;animation:pop .2s}
 @keyframes pop{from{opacity:0;transform:translateY(8px)}}
+/* 2026-12 redesign: track */
+.hero{background:linear-gradient(135deg,#0F2744 0%,#17375E 55%,#0F9D8A 140%);color:#fff;border-radius:20px;padding:22px 24px;margin-bottom:16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;box-shadow:0 10px 30px rgba(15,39,68,.18)}
+.hero h1{margin:0;font-size:22px;font-weight:800}.hero p{margin:4px 0 0;color:#CBD5E1;font-size:13px}.hero .hs{display:flex;gap:10px;flex-wrap:wrap;margin-inline-start:auto}
+.hero .hk{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:10px 16px;min-width:120px}.hero .hk b{display:block;font-size:24px;font-family:Inter,Cairo,sans-serif;line-height:1.1}.hero .hk span{font-size:12px;color:#CBD5E1;font-weight:700}.hero .hk.y{background:var(--y);color:var(--navy);border-color:var(--y)}.hero .hk.y span{color:#334155}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.pill{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 14px;font-weight:700;cursor:pointer;display:inline-flex;gap:8px;align-items:center;color:#334155}.pill i{font-style:normal;background:#EEF2F7;border-radius:99px;padding:0 8px;font-size:12px;font-family:Inter,Cairo,sans-serif}.pill.on{background:var(--navy);border-color:var(--navy);color:#fff}.pill.on i{background:var(--y);color:var(--navy)}.pill .d{width:8px;height:8px;border-radius:50%}
+.donut{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}.donut div{width:78px;height:78px;border-radius:50%;background:#fff;display:grid;place-items:center;text-align:center;font-weight:800;color:var(--navy);font-size:20px;line-height:1.1}.donut small{display:block;font-size:11px;color:var(--muted);font-weight:700}
+.lg{display:grid;gap:8px;flex:1}.lg div{display:flex;align-items:center;gap:8px;font-size:13px}.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}.lg b{margin-inline-start:auto;font-family:Inter,Cairo,sans-serif}
+.spark{display:flex;align-items:flex-end;gap:5px;height:110px;padding-top:6px}.spark div{flex:1;background:linear-gradient(180deg,#0F9D8A,#5EEAD4);border-radius:6px 6px 2px 2px;min-height:3px;position:relative}.spark div:hover::after{content:attr(data-t);position:absolute;bottom:100%;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;font-size:11px;padding:3px 7px;border-radius:6px;white-space:nowrap;margin-bottom:4px}
+.spx{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:6px}
+.shops{display:grid;grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:12px}
+.shop{border:1px solid var(--line);border-radius:16px;background:#fff;overflow:hidden;display:flex;flex-direction:column;transition:.15s}.shop:hover{box-shadow:0 8px 26px rgba(15,39,68,.09);border-color:#D6DEE8}
+.shop.t{opacity:.55}
+.sh-h{display:flex;gap:12px;align-items:center;padding:14px 16px 10px}.sh-h .av{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-weight:800;font-size:18px;color:#fff;flex-shrink:0}.sh-h .nm{flex:1;min-width:0}.sh-h .nm b{display:block;font-size:15px;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-h .nm small{color:var(--muted);font-size:12px}
+.sh-st{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #F1F4F8;border-bottom:1px solid #F1F4F8;background:var(--soft)}.sh-st div{padding:8px 10px;text-align:center}.sh-st div+div{border-inline-start:1px solid #EEF1F5}.sh-st b{display:block;font-size:15px;font-family:Inter,Cairo,sans-serif;color:var(--navy)}.sh-st span{font-size:11px;color:var(--muted);font-weight:700}
+.sh-dv{padding:10px 12px;display:grid;gap:6px}.sh-dv .lab{font-size:11.5px;color:var(--muted);font-weight:800;padding:0 4px}
+.dvr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#F8FAFC;border:1px solid #EEF1F5}.dvr .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}.dvr .tx{flex:1;min-width:0;line-height:1.35}.dvr .tx b{font-size:13px}.dvr .tx small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dvr .ac{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dvr{flex-wrap:wrap;row-gap:8px}.dvr .tx{flex:1 1 calc(100% - 44px)}.dvr .tx .mono{word-break:break-all}.dvr .ac{margin-inline-start:auto}
+.dvr .main{font-size:10.5px;background:var(--y2);color:#854D0E;border-radius:6px;padding:1px 6px;font-weight:800;margin-inline-start:4px}
+.sh-sub{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:0 14px 10px;padding:8px 10px;border-radius:10px;background:#EFF6FF;border:1px solid #BFDBFE;font-size:12.5px;color:#1E3A8A}.sh-sub em{font-style:normal;font-weight:800;white-space:nowrap;font-family:Inter,Cairo,sans-serif}.sh-sub.w{background:#FFFBEB;border-color:#FDE68A;color:#92400E}.sh-sub.x{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.sh-hw{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 14px 10px;padding:8px 10px;border-radius:10px;background:#FFF7ED;border:1px solid #FED7AA;font-size:12.5px;color:#7C2D12}.sh-hw em{font-style:normal;font-weight:800;white-space:nowrap;font-family:Inter,Cairo,sans-serif}
+.hwm{background:#fff;border-radius:18px;padding:20px;width:min(440px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.hwm h3{margin:0 0 14px;font-size:17px;color:var(--navy)}.hwm label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 0 4px}.hwm .inp{width:100%;box-sizing:border-box}.hwm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hwm .tot{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);display:flex;justify-content:space-between;font-weight:800}
+.sh-f{margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid #F1F4F8}.sh-f .mut{flex:1}
+.more{display:block;margin:14px auto 0}
+@media(max-width:760px){.hero{padding:16px}.hero .hs{margin:0;width:100%}.hero .hk{flex:1;min-width:0;padding:8px 10px}.hero .hk b{font-size:20px}.shops{grid-template-columns:1fr}.sh-st b{font-size:13px}.dvr{flex-wrap:wrap}.dvr .ac{width:100%;justify-content:flex-start}}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.top-in{gap:8px}.nav{order:9;width:100%;overflow:auto;flex-wrap:nowrap}.upd,.me span{display:none}.f4{grid-template-columns:1fr}}
 </style></head><body>
@@ -161,7 +184,7 @@ const L = {
   viewerD: "يشوف المتابعة والعملاء والتحميلات، من غير ما يمسح أو يعدّل", editorD: "يشوف كل حاجة، ويقدر يسجّل عملاء ويمسح", addMember: "إضافة عضو", emailPh: "إيميل جوجل (Gmail)", add: "إضافة", remove: "شيل الصلاحية",
   addedBy: "اتضاف {0}", badEmail: "اكتب إيميل صحيح", added: "اتضاف ✓ — يقدر يدخل دلوقتي من نفس اللينك", removed: "اتشالت الصلاحية", confirmRemove: "تشيل صلاحية {0}؟", teamNote: "الأكواد بتتولّد بالمفتاح السري اللي على جهازك بس، فمحدش في الفريق يقدر يولّد أكواد. ابعتلهم لينك اللوحة: ", noMembers: "لسه مفيش حد غيرك", you: "إنت", rulesFail: "الحفظ ما تمش. اتأكد إن قواعد Firestore الجديدة متنشرة.",
   roleBadge: { owner: "صاحب الحساب", editor: "تعديل", viewer: "مشاهدة" }, readOnly: "إنت داخل بصلاحية مشاهدة بس",
-  types: { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", decor: "تجهيز محلات وديكور", other: "محل تاني" } },
+  types: { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة وخردوات", books: "مكتبة وأدوات مدرسية", beauty: "مستحضرات وعطور", spices: "عطارة وبن ومكسرات", decor: "تجهيز محلات وديكور", other: "محل تاني" } },
  en: { brand: "Daftarak", brandSub: "Admin dashboard", loginTitle: "Daftarak Admin", loginSub: "Sign in with an authorized Google account", loginBtn: "Sign in with Google",
   noAccess: "This account doesn't have access. Ask the owner to add you.", loginFail: "Sign-in failed: ", out: "Sign out", refresh: "Refresh", refreshing: "Refreshing…", updated: "Updated {0}",
   tTrack: "Tracking", tGen: "License keys", tCust: "Customers", tDl: "Downloads", tTeam: "Team", tPush: "Notifications",
@@ -207,6 +230,22 @@ const L = {
   addedBy: "Added {0}", badEmail: "Enter a valid email", added: "Added ✓ — they can sign in now with the same link", removed: "Access removed", confirmRemove: "Remove access for {0}?", teamNote: "License keys are generated with the secret key on your computer only, so team members can't generate keys. Share the dashboard link: ", noMembers: "No one else yet", you: "You", rulesFail: "Couldn't save. Make sure the new Firestore rules are published.",
   roleBadge: { owner: "Owner", editor: "Edit", viewer: "View" }, readOnly: "You have view-only access",
   types: { grocery: "Grocery", clothes: "Clothing & shoes", mobile: "Mobile phones", hardware: "Electrical & plumbing", books: "Bookshop", beauty: "Cosmetics & perfume", spices: "Spices & coffee", decor: "Shop fit-out & decor", other: "Other" } } };
+
+Object.assign(L.ar, { vShops: "المحلات", vDevs: "كل الأجهزة", shopsN: "{0} محل • {1} جهاز", hGreet: "أهلاً 👋 دي صورة دفترك النهارده", hShops: "محل", hDevs: "جهاز", hBuy: "اشتروا", hOpen: "فاتحين دلوقتي", hConv: "نسبة الشراء",
+  newDevs: "أجهزة جديدة آخر 14 يوم", devsMix: "الأجهزة", devLinked: "{0} أجهزة مربوطة ببعض", devSolo: "جهاز واحد", mainDev: "الأساسي", lastSeen: "آخر ظهور", invs: "فواتير", prods: "أصناف", ver: "النسخة", showMore: "اعرض كمان {0}", noShop: "محل من غير اسم", waitLink: "+ أجهزة لسه ما حدّثتش" });
+Object.assign(L.en, { vShops: "Shops", vDevs: "All devices", shopsN: "{0} shops • {1} devices", hGreet: "Hello 👋 here is Daftarak today", hShops: "Shops", hDevs: "Devices", hBuy: "Paying", hOpen: "Open now", hConv: "Conversion",
+  newDevs: "New devices, last 14 days", devsMix: "Devices", devLinked: "{0} linked devices", devSolo: "Single device", mainDev: "Main", lastSeen: "Last seen", invs: "Invoices", prods: "Products", ver: "Version", showMore: "Show {0} more", noShop: "Unnamed shop", waitLink: "+ devices not updated yet" });
+Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", locks: "مفاتيح وكوالين", other: "محل تاني" });
+Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts", locks: "Keys & locks" });
+const TYPE_KEYS = ["grocery", "clothes", "mobile", "hardware", "locks", "books", "beauty", "spices", "decor", "frozen", "butcher", "poultry", "smoke", "veg", "iron", "paints", "sweets", "homeware", "toys", "other"];
+const OLD_T = { "كهربا وسباكة": "hardware", "مكتبة": "books", "عطارة وبن": "spices" };
+const typeKey = v => OLD_T[v] || Object.keys(L.ar.types).find(k => L.ar.types[k] === v) || "";
+const normT = v => { const k = typeKey(v); return k ? L.ar.types[k] : (v || ""); };
+const HW = "__hw", HW_ITEMS = ["طابعة فواتير حرارية", "طابعة باركود (استيكر)", "قارئ باركود", "درج كاش", "جهاز كاشير كامل", "شاشة لمس", "ميزان إلكتروني", "رول ورق فواتير"];
+Object.assign(L.ar, { subT: "الاشتراك", subLife: "دائم ♾️", subLeft: "فاضل {0} يوم", subEnded: "خلص", subTo: "لحد {0}", subUnk: "المدة هتظهر لما الجهاز يحدّث", subPaid: "دفع {0} ج", subNone: "لسه ما دفعش" });
+Object.assign(L.en, { subT: "Subscription", subLife: "Lifetime ♾️", subLeft: "{0} days left", subEnded: "Ended", subTo: "until {0}", subUnk: "Duration shows once the device updates", subPaid: "Paid {0} EGP", subNone: "Not paid yet" });
+Object.assign(L.ar, { hwH: "الأجهزة اللي اتباعت للعملاء", hwP: "أي طابعة أو قارئ أو درج كاش نزلته عند عميل، سجّله على محله", hwAdd: "سجّل جهاز اتباع", hwBought: "أجهزة اشتراها", kHw: "مبيعات الأجهزة", hwShop: "المحل", hwShopPh: "اكتب رقم الجهاز أو اسم المحل", hwItem: "الجهاز", hwOther: "حاجة تانية…", hwOtherPh: "اكتب اسم الجهاز", hwQty: "العدد", hwPrice: "سعر القطعة", hwDate: "تاريخ البيع", hwNote: "ملاحظة (سيريال، ضمان…)", hwTotal: "الإجمالي", hwSave: "سجّل البيع", hwOk: "اتسجل على المحل ✓", hwNone: "لسه مفيش أجهزة اتسجلت", hwNoShop: "اختار محل من القايمة", hwNoItem: "اكتب اسم الجهاز", hwExp: "daftarak-devices-sold.csv", egp: "ج", hwFor: "بيع جهاز لـ {0}", cancel: "إلغاء" });
+Object.assign(L.en, { hwH: "Hardware sold to customers", hwP: "Record any printer, scanner or cash drawer you installed at a shop", hwAdd: "Record hardware sale", hwBought: "Hardware bought", kHw: "Hardware sales", hwShop: "Shop", hwShopPh: "Type a device code or shop name", hwItem: "Item", hwOther: "Something else…", hwOtherPh: "Item name", hwQty: "Qty", hwPrice: "Unit price", hwDate: "Sale date", hwNote: "Note (serial, warranty…)", hwTotal: "Total", hwSave: "Save sale", hwOk: "Saved to the shop ✓", hwNone: "No hardware sales yet", hwNoShop: "Pick a shop from the list", hwNoItem: "Enter the item name", hwExp: "daftarak-devices-sold.csv", egp: "EGP", hwFor: "Hardware sale for {0}", cancel: "Cancel" });
 let lang = localStorage.getItem("df_admin_lang") || "ar";
 const t = (k, ...a) => { let s = (L[lang][k] ?? L.ar[k] ?? k); if (typeof s === "string") a.forEach((v, i) => s = s.split(`{${i}}`).join(v)); return s; };
 const nf = n => Number(n || 0).toLocaleString(lang === "ar" ? "en" : "en");
@@ -285,7 +324,7 @@ function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase
 function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
 
 /* ================= auth & roles ================= */
-let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "";
+let rows = [], hwList = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", view = localStorage.getItem("df_admin_view") || "shops", showN = 40, q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "";
 const isOwner = () => role === "owner", canEdit = () => role === "owner" || role === "editor";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = t("loginFail") + e.code);
 $("#out").onclick = () => signOut(auth);
@@ -320,8 +359,8 @@ async function reload(redraw) {
   setRefLabel(true);
   try {
     const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
-    custList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
-    custList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    custList = []; hwList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+    custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
     revoked = {}; try { (await getDocs(collection(db, "revocations"))).forEach(d => revoked[d.id] = d.data()); } catch {}
@@ -334,7 +373,7 @@ setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === 
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
 async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
-  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", disc: +c.disc || 0, note: c.note || "", at: c.at || "", addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
+  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", disc: +c.disc || 0, note: c.note || "", at: c.at || "", plan: c.plan || "", exp: +c.exp || 0, addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
 const head = (h, p, extra = "") => `<div class="ph"><div><h1>${h}</h1><p>${p}</p></div><div class="sp"></div>${extra}${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>`;
 const barsHtml = (obj, color = "var(--teal)") => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...e.map(x => x[1]));
   return e.length ? `<div class="bars">${e.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${v / mx * 100}%;background:${color}"></i></div><b>${v}</b></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`; };
@@ -358,21 +397,49 @@ function renderTrack() {
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
   const pct = n ? Math.round(act / n * 100) : 0;
-  $("#p-track").innerHTML = head(t("trackH"), t("trackP")) + `
-    <div class="kpis">${K.map(([k, v, l, i, bg, fg]) => `<div class="k ${filter === k ? "on" : ""}" data-f="${k}"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
+  const gOf = r => r.link ? "L:" + r.link : "S:" + r.dev, G = {}; rows.forEach(r => { (G[gOf(r)] = G[gOf(r)] || []).push(r); });
+  const realG = Object.values(G).filter(g => g.some(r => !isTest(r))), shopsN = realG.length, shopsAct = realG.filter(g => g.some(r => r.activated)).length;
+  const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; }), perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(+d + 864e5)).length), pmx = Math.max(1, ...perDay);
+  const tot3 = dc.pc + dc.mobile + dc.unk || 1, a1 = dc.pc / tot3 * 360, a2 = a1 + dc.mobile / tot3 * 360;
+  const RANK = { act: 0, soon: 1, trial: 2, exp: 3 }, COL = ["#0F2744", "#0F9D8A", "#2563EB", "#7C3AED", "#F59E0B", "#DB2777", "#16A34A", "#DC2626"];
+  const match = r => (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : r.st[2] === filter)) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const groups = Object.values(G).filter(g => g.some(match)).map(g => { g = g.slice().sort((x, y) => (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const st = g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
+    const nm = (g.find(r => r.c.name) || {}).c?.name || (g.find(r => r.linkName) || {}).linkName || ""; return { g, st, last, nm, test: g.every(isTest), open: g.some(isOpen) }; }).sort((x, y) => (y.open - x.open) || y.last - x.last);
+  const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A" };
+  const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button>` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
+  const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
+    return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
+      ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? `<span class="badge b-ex">${t("sRevoked")}</span>` : ""}<div class="ac">${actBtns(r)}</div></div>`; };
+  const hwOf = g => hwList.filter(h => g.some(r => r.dev === h.dev));
+  const subOf = g => { const a = g.find(r => r.activated); if (!a) return null; const recs = custList.filter(c => g.some(r => r.dev === c.dev)), paid = recs.reduce((s, c) => s + (+c.total || 0), 0);
+    const pr = recs.find(c => c.plan), known = typeof a.licExp === "number" || !!pr, exp = typeof a.licExp === "number" ? a.licExp : pr ? +pr.exp || 0 : 0, plan = pr ? pr.plan : "";
+    const dl = exp ? Math.ceil((exp * 1000 - Date.now()) / 864e5) : null, to = exp ? new Date(exp * 1000).toLocaleDateString(lang === "ar" ? "ar-EG" : "en-GB", { year: "numeric", month: "short", day: "numeric" }) : "";
+    return { known, exp, plan, dl, to, paid, big: !known ? "✓" : !exp ? t("subLife") : dl <= 0 ? t("subEnded") : t("subLeft", dl), cls: known && exp ? (dl <= 0 ? "x" : dl <= 7 ? "w" : "") : "" }; };
+  const shopCard = x => { const r0 = x.g[0], ph = x.g.map(r => r.phone || r.c.phone).find(Boolean), nm = x.nm || t("noShop"), many = x.g.length > 1, col = COL[[...(x.nm || r0.dev)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
+    const sb = subOf(x.g), inv = Math.max(...x.g.map(r => +r.invoices || 0)), pr = Math.max(...x.g.map(r => +r.products || 0)), pend = r0.link && x.g.length < 2 ? `<div class="lab">${t("waitLink")}</div>` : "";
+    return `<div class="shop ${x.test ? "t" : ""}"><div class="sh-h"><div class="av" style="background:${col}">${esc([...nm][0] || "?")}</div><div class="nm"><b>${esc(nm)}</b><small>${esc(typeName(r0.shopType))} • ${many ? t("devLinked", x.g.length) : t("devSolo")}${r0.link ? " 🔗" : ""}</small></div>
+      <div style="text-align:end"><span class="badge ${x.test ? "b-gray" : x.st[1]}">${x.test ? t("sTest") : t(x.st[0])}</span>${x.open ? `<div style="margin-top:4px"><span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span></div>` : ""}</div></div>
+      <div class="sh-st"><div><b>${nf(inv)}</b><span>${t("invs")}</span></div><div><b>${nf(pr)}</b><span>${t("prods")}</span></div><div><b style="font-size:12.5px">${ago(x.last)}</b><span>${t("lastSeen")}</span></div><div><b style="font-size:13px">${sb ? esc(sb.big) : esc(t("left", r0.daysLeft ?? "?", r0.invLeft ?? "?"))}</b><span>${sb ? t("subT") : t("cLeft")}</span></div></div>
+      ${sb && !x.test ? `<div class="sh-sub ${sb.cls}"><span>💳 <b>${t("subT")}${sb.plan ? ": " + esc(sb.plan) : ""}</b> · ${!sb.known ? t("subUnk") : !sb.exp ? t("subLife") : esc(t("subTo", sb.to)) + " · " + esc(sb.big)}</span><em>${sb.paid ? t("subPaid", nf(sb.paid)) : t("subNone")}</em></div>` : ""}
+      <div class="sh-dv">${x.g.map((r, i) => dvRow(r, i, many)).join("")}${pend}</div>
+      ${hwOf(x.g).length ? `<div class="sh-hw"><span>🖨️ <b>${t("hwBought")}:</b> ${hwOf(x.g).map(h => esc(h.addons)).join("، ")}</span><em>${nf(hwOf(x.g).reduce((a, h) => a + (+h.total || 0), 0))} ${t("egp")}</em></div>` : ""}
+      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${ic("wa")} ${t("wa")}</a>` : ""}</div></div>`; };
+  $("#p-track").innerHTML = `<div class="hero"><div><h1>${t("hGreet")}</h1><p>${t("trackP")}</p></div><div class="hs">
+      <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
+      <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
+      ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
+    <div class="pills">${K.map(([k, v, l]) => `<button class="pill ${filter === k ? "on" : ""}" data-f="${k}"><span class="d" style="background:${pillC[k]}"></span>${t(l)} <i>${nf(v)}</i></button>`).join("")}</div>
     <div class="g3">
-      <div class="card"><h3>${ic("chart")} ${t("byType")}</h3>${Object.keys(byT).length ? `<div class="bars">${Object.entries(byT).sort((a, b) => b[1][0] - a[1][0]).map(([k, [a, b]]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${a / mx * 100}%"></i></div><em><b style="color:var(--navy)">${a}</b> → ${b} ${t("bought")} (${a ? Math.round(b / a * 100) : 0}%)</em></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`}</div>
-      <div class="card"><h3>${ic("devs")} ${t("byDev")}</h3><div class="dev">
-        <div class="d"><div class="di pc">${ic("pc")}</div><div><b>${dc.pc}</b><span>${t("pc")}</span></div></div>
-        <div class="d"><div class="di mob">${ic("mobile")}</div><div><b>${dc.mobile}</b><span>${t("mobile")}</span></div></div>
-        ${dc.unk ? `<div class="d"><div class="di unk">${ic("q")}</div><div><b>${dc.unk}</b><span>${t("unknown")}</span></div></div><p class="mut" style="margin:0">${t("unkNote")}</p>` : ""}</div></div>
-      <div class="card"><h3>${ic("check")} ${t("conv")}</h3><div class="big">${pct}%</div>
-        <div class="tr" style="height:8px;background:#EEF2F7;border-radius:99px;margin:12px 0;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:var(--teal)"></i></div>
-        <p class="mut" style="margin:0">${t("convNote", act, n)}<br>${t("convTip")}</p></div></div>
+      <div class="card"><h3>${ic("chart")} ${t("byType")}</h3>${Object.keys(byT).length ? `<div class="bars">${Object.entries(byT).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, [a, b]]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${a / mx * 100}%"></i></div><em><b style="color:var(--navy)">${a}</b> → ${b} ${t("bought")}</em></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`}</div>
+      <div class="card"><h3>${ic("devs")} ${t("devsMix")}</h3><div style="display:flex;gap:18px;align-items:center"><div class="donut" style="background:conic-gradient(#3730A3 0 ${a1}deg,#16A34A ${a1}deg ${a2}deg,#CBD5E1 ${a2}deg 360deg)"><div>${nf(n)}<small>${t("hDevs")}</small></div></div>
+        <div class="lg"><div><i style="background:#3730A3"></i>${t("pc")}<b>${dc.pc}</b></div><div><i style="background:#16A34A"></i>${t("mobile")}<b>${dc.mobile}</b></div>${dc.unk ? `<div><i style="background:#CBD5E1"></i>${t("unknown")}<b>${dc.unk}</b></div>` : ""}</div></div></div>
+      <div class="card"><h3>${ic("pulse")} ${t("newDevs")}</h3><div class="spark">${perDay.map((v, i) => `<div style="height:${Math.max(3, v / pmx * 100)}%" data-t="${days[i].toISOString().slice(5, 10)}: ${v}"></div>`).join("")}</div><div class="spx"><span>${days[0].toISOString().slice(5, 10)}</span><span>${t("conv")}: <b style="color:var(--teal)">${pct}%</b></span><span>${days[13].toISOString().slice(5, 10)}</span></div></div></div>
     <div class="card"><div class="tools">
+      <div class="seg">${[["shops", t("vShops")], ["devs", t("vDevs")]].map(([k, l]) => `<button data-v="${k}" class="${view === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <div class="search">${ic("search")}<input class="inp" id="q" placeholder="${t("search")}" value="${esc(q)}"></div>
       <div class="seg">${[["all", t("all")], ["pc", t("pc")], ["mobile", t("mobile")]].map(([k, l]) => `<button data-d="${k}" class="${dfilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <span class="mut">${t("devices", list.length)}</span><button class="btn" id="expI">${ic("dl")} ${t("export")}</button></div>
+      <span class="mut">${view === "shops" ? t("shopsN", groups.length, groups.reduce((a, x) => a + x.g.length, 0)) : t("devices", list.length)}</span><button class="btn" id="expI">${ic("dl")} ${t("export")}</button></div>
+    ${view === "shops" ? `${groups.length ? `<div class="shops">${groups.slice(0, showN).map(shopCard).join("")}</div>${groups.length > showN ? `<button class="btn more" id="more">${t("showMore", Math.min(40, groups.length - showN))}</button>` : ""}` : `<p class="mut" style="text-align:center;padding:28px">${t("none")}</p>`}` : `
     <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cNow")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${list.map(r => { const ph = r.phone || r.c.phone, tst = isTest(r); return `<tr style="${tst ? "opacity:.5" : ""}">
       <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? ` <span class="badge" style="background:#FEE2E2;color:#991B1B" title="${esc(revoked[r.dev].reason || "")}">${t("sRevoked")}</span>` : ""}</td>
@@ -381,10 +448,12 @@ function renderTrack() {
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>
+      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
-  $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; renderTrack(); });
+  $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; showN = 40; renderTrack(); });
+  $$("[data-v]").forEach(c => c.onclick = () => { view = c.dataset.v; localStorage.setItem("df_admin_view", view); renderTrack(); });
+  if ($("#more")) $("#more").onclick = () => { showN += 40; renderTrack(); };
   $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; renderTrack(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
   $("#expI").onclick = () => csv("daftarak-devices.csv", [t("cStatus"), t("cDev"), t("cType"), "OS", t("cShop"), t("cPhone"), t("cAct"), t("cFirst"), t("cLast"), t("cInv"), t("cProd"), "Days left", "Invoices left", t("cVer")],
     rows.map(r => [t(r.st[0]), r.dev, t({ pc: "pc", mobile: "mobile", unk: "unknown" }[devType(r)]), r.os || "", r.c.name, r.phone || r.c.phone, typeName(r.shopType), r.first?.toISOString().slice(0, 10), r.last?.toISOString().slice(0, 16), r.invoices, r.products, r.daysLeft, r.invLeft, r.version]));
@@ -397,6 +466,7 @@ function renderTrack() {
     } catch { toast(t("rulesFail")); }
   });
   $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
+  $$("[data-hw]").forEach(b => b.onclick = () => hwModal(b.dataset.hw));
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
@@ -419,7 +489,7 @@ function renderGen() {
     <div class="tools" style="justify-content:center;margin:8px 0"><button class="btn" id="addx">${t("addExtra")}</button></div>
     <div class="f4" style="grid-template-columns:1fr 2fr;margin-bottom:10px"><input class="inp" id="disc" type="number" min="0" placeholder="${t("discPh")}"><input class="inp" id="final" type="number" min="0" placeholder="${t("finalPh")}"></div>
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
-      <select class="inp" id="ctype"><option value="">${t("actType")}</option>${Object.values(L.ar.types).map(x => `<option>${x}</option>`).join("")}</select>
+      <select class="inp" id="ctype"><option value="">${t("actType")}</option>${TYPE_KEYS.map(k => `<option value="${L.ar.types[k]}">${L[lang].types[k] || L.ar.types[k]}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
     <div class="keybox" id="key"></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
     <div class="mut" id="brk" style="text-align:center;margin-top:4px"></div>
@@ -469,9 +539,10 @@ function renderGen() {
     r.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); r.querySelector("button").onclick = () => { r.remove(); upd(); }; $("#extras").appendChild(r); };
   $("#addx").onclick = () => addRow();
   if (prefillDev) { $("#dev").value = prefillDev; const pr = rows.find(r => r.dev === prefillDev); if (pr) { if (pr.phone) $("#cphone").value = pr.phone; const tn = typeName(pr.shopType); if ([...$("#ctype").options].some(o => o.value === tn)) $("#ctype").value = tn; } prefillDev = ""; }
+  const planName = () => { const v = $("#expsel").value; return $("#trial").checked || v === "trh" || v === "trd" ? "تجربة" : ({ "31": "شهر", "182": "6 شهور", "365": "سنة", "0": "دائم" })[v] || ""; };
   const saveSale = async () => { const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
     const items = (c.all ? ["الباقة الكاملة", ...c.ex.map(a => a.name)] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
-    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk });
+    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk, plan: c.add ? "" : planName(), exp: c.add ? 0 : (c.trial ? c.trx : c.exp) });
     await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
   if ($("#toPhone")) $("#toPhone").onclick = async () => {
     const link = location.origin + location.pathname + "#k=" + encodeURIComponent(SECRET()) + "&l=" + encodeURIComponent(LICPRIV());
@@ -507,26 +578,31 @@ function renderGen() {
 function renderCust() {
   const C = Object.values(customers), rev = custList.reduce((a, x) => a + (+x.total || 0), 0);
   const cnt = f => { const o = {}; C.forEach(x => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
-  const trT = v => { const k = Object.keys(L.ar.types).find(k => L.ar.types[k] === v); return k ? L[lang].types[k] : v; };
+  const trT = v => { const k = typeKey(v); return k ? L[lang].types[k] : v; };
   const trS = v => { const i = L.ar.srcs.indexOf(v); return i >= 0 ? L[lang].srcs[i] : v; };
   const rf = {}; C.forEach(x => { if (x.ref) { const r = customers[x.ref]; const k = r && r.name ? r.name + " (" + x.ref + ")" : x.ref; rf[k] = (rf[k] || 0) + 1; } });
   const ad = {}; C.forEach(x => String(x.addons || "").split(" + ").filter(Boolean).forEach(a => ad[a] = (ad[a] || 0) + 1));
-  const K = [[C.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [C.length ? nf(Math.round(rev / C.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [C.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"]];
+  const K = [[C.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [C.length ? nf(Math.round(rev / C.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [C.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"], [nf(hwList.reduce((a, h) => a + (+h.total || 0), 0)), "kHw", "pc", "#FFEDD5", "#9A3412"]];
   $("#p-cust").innerHTML = head(t("custH"), t("custP")) + `
-    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
     <div class="g2"><div class="card"><h3>${t("byType")}</h3>${barsHtml(cnt(x => trT(x.type) || t("notSet")))}</div><div class="card"><h3>${t("bySrc")}</h3>${barsHtml(cnt(x => trS(x.src) || t("notSet")), "var(--blue)")}</div></div>
     <div class="g2"><div class="card"><h3>🏆 ${t("topRef")}</h3>${barsHtml(rf, "var(--orange)")}</div><div class="card"><h3>${t("topAdd")}</h3>${barsHtml(ad, "var(--purple)")}</div></div>
+    <div class="card"><h3>🖨️ ${t("hwH")}</h3><p class="mut" style="margin:-6px 0 12px">${t("hwP")}</p><div class="tools">${canEdit() ? `<button class="btn y" id="hwNew">+ ${t("hwAdd")}</button>` : ""}<button class="btn" id="expHw">${ic("dl")} ${t("export")}</button></div>
+    <div class="tw"><table><thead><tr><th>${t("hwDate")}</th><th>${t("cShop")}</th><th>${t("cDev")}</th><th>${t("hwItem")}</th><th>${t("cAmt")}</th><th>${t("hwNote")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
+    ${hwList.map(h => `<tr><td>${esc(String(h.at).slice(0, 10))}</td><td><b>${esc(h.name || customers[h.dev]?.name || "—")}</b></td><td class="mono">${esc(h.dev)}</td><td>${esc(h.addons)}</td><td><b>${nf(+h.total || 0)}</b></td><td class="mut">${esc(h.note || "")}</td>${canEdit() ? `<td><button class="btn sm" data-dc="${h._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="mut" style="text-align:center;padding:22px">${t("hwNone")}</td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="tools"><button class="btn" id="expC">${ic("dl")} ${t("export")}</button>${canEdit() ? `<button class="btn" id="imp">${ic("file")} ${t("importOld")}</button>` : ""}</div>
     <div class="tw"><table><thead><tr><th>${t("cDate")}</th><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("cSrc")}</th><th>${t("cDev")}</th><th>${t("cAdds")}</th><th>${t("cAmt")}</th><th>${t("cRefBy")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${custList.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(x.addons || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b></td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("custNote")}</p></div>`;
   $("#expC").onclick = () => csv("daftarak-customers.csv", [t("cDate"), t("cShop"), t("cPhone"), t("cAct"), t("cSrc"), t("cDev"), t("cAdds"), t("cAmt"), t("cRefBy")], custList.map(x => [String(x.at).slice(0, 10), x.name, x.phone, trT(x.type), trS(x.src), x.dev, x.addons, x.total, x.ref]));
+  const hn = $("#hwNew"); if (hn) hn.onclick = () => hwModal("");
+  $("#expHw").onclick = () => csv(t("hwExp"), [t("hwDate"), t("cShop"), t("cDev"), t("hwItem"), t("cAmt"), t("hwNote")], hwList.map(h => [String(h.at).slice(0, 10), h.name, h.dev, h.addons, h.total, h.note]));
   const imp = $("#imp"); if (imp) imp.onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const list = JSON.parse(await i.files[0].text()); if (!Array.isArray(list)) throw 0; for (const c of list) await saveCustomer(c); toast(t("impOk", list.length)); await reload(true); } catch { toast(t("impBad")); } }; i.click(); };
   $$("[data-ec]").forEach(b => b.onclick = () => {
     const x = custList.find(c => c._id === b.dataset.ec); if (!x) return; const tr = b.closest("tr"); if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("nt")) tr.nextElementSibling.remove();
     const sel = (id, opts, v) => `<select class="inp" id="${id}" style="min-width:110px"><option value="">—</option>${opts.map(([val, lab]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(lab)}</option>`).join("")}</select>`;
     tr.innerHTML = `<td>${esc(String(x.at).slice(0, 10))}</td><td><input class="inp" id="ec_n" value="${esc(x.name || "")}" placeholder="${t("ecShop")}" style="min-width:150px"></td><td><input class="inp" id="ec_p" value="${esc(x.phone || "")}" placeholder="${t("ecPhone")}" inputmode="tel" style="width:130px"></td>
-      <td>${sel("ec_t", Object.values(L.ar.types).map(v => [v, trT(v)]), x.type || "")}</td><td>${sel("ec_s", L.ar.srcs.map((v, i) => [v, L[lang].srcs[i]]), x.src || "")}</td>
+      <td>${sel("ec_t", [...TYPE_KEYS.map(k => L.ar.types[k]), ...(x.type && !TYPE_KEYS.some(k => L.ar.types[k] === normT(x.type)) ? [x.type] : [])].map(v => [v, trT(v)]), normT(x.type))}</td><td>${sel("ec_s", L.ar.srcs.map((v, i) => [v, L[lang].srcs[i]]), x.src || "")}</td>
       <td class="mono">${esc(x.dev)}</td><td><input class="inp" id="ec_nt" value="${esc(x.note || "")}" placeholder="${t("ecNote")}" style="min-width:160px"><div class="mut" style="font-size:12px;margin-top:3px">${esc(x.addons || t("basic"))}</div></td>
       <td><input class="inp" id="ec_a" type="number" min="0" value="${+x.total || 0}" style="width:90px"></td><td><input class="inp mono" id="ec_r" value="${esc(x.ref || "")}" placeholder="DF-…" style="width:120px"></td>
       <td style="white-space:nowrap"><button class="btn y sm" id="ec_ok">${t("ecSave")}</button> <button class="btn sm" id="ec_no">${t("ecCancel")}</button></td>`;
@@ -537,6 +613,38 @@ function renderCust() {
       try { await setDoc(doc(db, "customers", x._id), upd, { merge: true }); toast(t("ecOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
   });
   $$("[data-dc]").forEach(b => b.onclick = async () => { if (confirm(t("delRow"))) { try { await deleteDoc(doc(db, "customers", b.dataset.dc)); await reload(true); } catch { toast(t("rulesFail")); } } });
+}
+
+/* ================= hardware sales ================= */
+function hwModal(dev) {
+  const shopOf = d => { const r = rows.find(r => r.dev === d) || {}; const c = customers[d] || r.c || {}; return { dev: d, name: c.name || "", phone: c.phone || r.phone || "", type: normT(c.type) || (r.shopType ? (L.ar.types[r.shopType] || r.shopType) : "") }; };
+  const devs = [...new Set([...Object.keys(customers), ...rows.filter(r => !isTest(r)).map(r => r.dev)])];
+  const lab = d => { const s = shopOf(d); return s.name ? `${s.name} • ${d}` : d; };
+  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;display:grid;place-items:center;padding:10px";
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  ov.innerHTML = `<div class="hwm"><h3>🖨️ ${dev ? esc(t("hwFor", shopOf(dev).name || dev)) : t("hwAdd")}</h3>
+    ${dev ? "" : `<label>${t("hwShop")}</label><input class="inp" id="hw_s" list="hw_dl" placeholder="${t("hwShopPh")}" autocomplete="off"><datalist id="hw_dl">${devs.map(d => `<option value="${esc(lab(d))}">`).join("")}</datalist>`}
+    <label>${t("hwItem")}</label><select class="inp" id="hw_i">${HW_ITEMS.map(x => `<option>${x}</option>`).join("")}<option value="__o">${t("hwOther")}</option></select>
+    <input class="inp" id="hw_o" placeholder="${t("hwOtherPh")}" style="display:none;margin-top:6px">
+    <div class="two"><div><label>${t("hwQty")}</label><input class="inp" id="hw_q" type="number" min="1" value="1" inputmode="numeric"></div><div><label>${t("hwPrice")}</label><input class="inp" id="hw_p" type="number" min="0" inputmode="decimal" placeholder="0"></div></div>
+    <label>${t("hwDate")}</label><input class="inp" id="hw_d" type="date" value="${today}">
+    <label>${t("hwNote")}</label><input class="inp" id="hw_n">
+    <div class="tot"><span>${t("hwTotal")}</span><span id="hw_t">0 ${t("egp")}</span></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn y" id="hw_ok" style="flex:1">${t("hwSave")}</button><button class="btn" id="hw_no">${t("cancel")}</button></div></div>`;
+  document.body.appendChild(ov); const q = s => ov.querySelector(s);
+  const tot = () => Math.max(1, Math.round(+q("#hw_q").value || 1)) * Math.max(0, +q("#hw_p").value || 0);
+  const upd = () => { q("#hw_t").textContent = nf(tot()) + " " + t("egp"); q("#hw_o").style.display = q("#hw_i").value === "__o" ? "" : "none"; };
+  ["#hw_q", "#hw_p", "#hw_i"].forEach(s => q(s).oninput = q(s).onchange = upd);
+  const close = () => ov.remove(); q("#hw_no").onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  (q("#hw_s") || q("#hw_p")).focus();
+  q("#hw_ok").onclick = async () => {
+    let d = dev; if (!d) { const v = q("#hw_s").value.trim(), m = v.match(/DF-[A-Z0-9]{6,}/i); d = m ? m[0].toUpperCase() : (devs.find(x => (shopOf(x).name || "") === v) || ""); }
+    if (!d) return toast(t("hwNoShop"));
+    const item = q("#hw_i").value === "__o" ? q("#hw_o").value.trim() : q("#hw_i").value; if (!item) return toast(t("hwNoItem"));
+    const qty = Math.max(1, Math.round(+q("#hw_q").value || 1)), s0 = shopOf(d), ok = q("#hw_ok"); ok.disabled = true;
+    const at = (q("#hw_d").value || today) + "T" + new Date().toISOString().slice(11);
+    try { await saveCustomer({ at, dev: d, name: s0.name, phone: s0.phone, type: s0.type, src: HW, addons: qty > 1 ? `${item} × ${qty}` : item, total: tot(), note: q("#hw_n").value.trim() });
+      close(); toast(t("hwOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
 }
 
 /* ================= downloads (unique devices) ================= */
