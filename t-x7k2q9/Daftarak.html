@@ -3734,7 +3734,7 @@ async function sendStats() {
     const f = { dev: { stringValue: S.meta.deviceId }, shopType: { stringValue: S.settings.shopType || "" }, version: { stringValue: VERSION },
       firstRun: { timestampValue: new Date(S.meta.firstRun).toISOString() }, lastSeen: { timestampValue: now },
       invoices: { integerValue: String(S.invoices.length) }, products: { integerValue: String(S.products.length) },
-      activated: { booleanValue: activated() }, mask: { integerValue: String(licMask()) },
+      activated: { booleanValue: activated() }, mask: { integerValue: String(licMask()) }, licExp: { integerValue: String(activated() ? licExpiry() : 0) },
       daysLeft: { integerValue: String(ti.daysLeft) }, invLeft: { integerValue: String(ti.invLeft) }, expired: { booleanValue: !activated() && ti.expired } };
     window._fbt = t; f.open = { booleanValue: true };
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
