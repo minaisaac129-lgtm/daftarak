@@ -98,6 +98,8 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
 .sh-dv{padding:10px 12px;display:grid;gap:6px}.sh-dv .lab{font-size:11.5px;color:var(--muted);font-weight:800;padding:0 4px}
 .dvr{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#F8FAFC;border:1px solid #EEF1F5}.dvr .dot{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex-shrink:0}.dvr .tx{flex:1;min-width:0;line-height:1.35}.dvr .tx b{font-size:13px}.dvr .tx small{display:block;color:var(--muted);font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dvr .ac{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}.dvr{flex-wrap:wrap;row-gap:8px}.dvr .tx{flex:1 1 calc(100% - 44px)}.dvr .tx .mono{word-break:break-all}.dvr .ac{margin-inline-start:auto}
 .dvr .main{font-size:10.5px;background:var(--y2);color:#854D0E;border-radius:6px;padding:1px 6px;font-weight:800;margin-inline-start:4px}
+.sh-hw{display:flex;gap:8px;align-items:center;justify-content:space-between;margin:0 14px 10px;padding:8px 10px;border-radius:10px;background:#FFF7ED;border:1px solid #FED7AA;font-size:12.5px;color:#7C2D12}.sh-hw em{font-style:normal;font-weight:800;white-space:nowrap;font-family:Inter,Cairo,sans-serif}
+.hwm{background:#fff;border-radius:18px;padding:20px;width:min(440px,94vw);max-height:92vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.3)}.hwm h3{margin:0 0 14px;font-size:17px;color:var(--navy)}.hwm label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 0 4px}.hwm .inp{width:100%;box-sizing:border-box}.hwm .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hwm .tot{margin-top:14px;padding:10px 12px;border-radius:12px;background:var(--soft);display:flex;justify-content:space-between;font-weight:800}
 .sh-f{margin-top:auto;display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid #F1F4F8}.sh-f .mut{flex:1}
 .more{display:block;margin:14px auto 0}
 @media(max-width:760px){.hero{padding:16px}.hero .hs{margin:0;width:100%}.hero .hk{flex:1;min-width:0;padding:8px 10px}.hero .hk b{font-size:20px}.shops{grid-template-columns:1fr}.sh-st b{font-size:13px}.dvr{flex-wrap:wrap}.dvr .ac{width:100%;justify-content:flex-start}}
@@ -135,10 +137,10 @@ const _INST=[_R("DF-7KQ2M9XA",{f:40,l:3,p:"pc",os:"Windows",m:"file",t:"clothes"
 _R("DF-H2J6K8QS",{f:6,l:5,p:"pc",os:"Windows",m:"app",t:"mobile",i:212,pr:340,d:1,il:12,ph:"01112223334"}),_R("DF-M5T1R4YE",{f:9,l:2900,p:"mobile",os:"Android",m:"app",t:"grocery",i:38,pr:90,d:4,il:62}),
 _R("DF-B8D2F6GN",{f:30,l:9000,p:"pc",os:"Windows",m:"file",t:"hardware",i:100,pr:150,e:1,d:0,il:0,ph:"01223334445"}),_R("DF-W3E7U1IP",{f:3,l:12,p:"pc",os:"Windows",m:"app",t:"spices",i:15,pr:44,d:5,il:85,k:"h2",kn:"الكاشير"}),_R("DF-C6X9A2SD",{f:2,l:400,p:"mobile",os:"Android",m:"app",t:"spices",i:15,pr:44,d:5,il:85,k:"h2",kn:"موبايلي"}),
 _R("DF-Q1L5O8KJ",{f:1,l:30,p:"mobile",os:"iOS",m:"app",t:"beauty",i:3,pr:12,d:6,il:97}),_R("DF-V4G7H3NM",{f:60,l:60,p:"pc",os:"Windows",m:"file",t:"grocery",i:5300,pr:1200,a:1,ph:"01098765432"})];
-const _CUST=[{dev:"DF-7KQ2M9XA",name:"بوتيك ليلى",phone:"01001234567",total:1500,at:"2026-11-02"},{dev:"DF-V4G7H3NM",name:"سوبر ماركت النور",phone:"01098765432",total:900,at:"2026-10-12"},{dev:"DF-H2J6K8QS",name:"موبايلات الصفا",phone:"01112223334",total:0,at:""}];
-const _snap=a=>({forEach:f=>a.forEach((x,i)=>f({id:x.dev?x.dev+"_"+i:String(i),data:()=>x,exists:()=>true})),docs:[],size:a.length});
+const _CUST=[{dev:"DF-7KQ2M9XA",name:"بوتيك ليلى",phone:"01001234567",total:1500,at:"2026-11-02"},{dev:"DF-V4G7H3NM",name:"سوبر ماركت النور",phone:"01098765432",total:900,at:"2026-10-12"},{dev:"DF-H2J6K8QS",name:"موبايلات الصفا",phone:"01112223334",total:0,at:""},{dev:"DF-7KQ2M9XA",name:"بوتيك ليلى",phone:"01001234567",src:"__hw",addons:"طابعة فواتير حرارية",total:2800,at:"2026-11-03",note:"ضمان سنة"}];
+const _snap=a=>({forEach:f=>a.forEach((x,i)=>f({id:x._pid||(x._pid=(x.dev?x.dev+"_"+i:String(i))),data:()=>x,exists:()=>true})),docs:[],size:a.length});
 const initializeApp=()=>({}),getAuth=()=>({}),GoogleAuthProvider=function(){},signInWithPopup=async()=>{},signOut=async()=>{},onAuthStateChanged=(a,cb)=>setTimeout(()=>cb({email:"preview@daftarak"}),50);
-const getFirestore=()=>({}),collection=(db,n)=>n,doc=(...a)=>a.slice(1).join("/"),getDoc=async()=>({exists:()=>false}),setDoc=async()=>{},deleteDoc=async()=>{};
+const getFirestore=()=>({}),collection=(db,n)=>n,doc=(...a)=>a.slice(1).join("/"),getDoc=async()=>({exists:()=>false}),setDoc=async(p,d,o)=>{const[c,id]=String(p).split("/");if(c!=="customers")return;const i=_CUST.findIndex(x=>x._pid===id);if(i>=0)_CUST[i]=o&&o.merge?{..._CUST[i],...d}:{...d,_pid:id};else _CUST.push({...d,_pid:id});},deleteDoc=async p=>{const[c,id]=String(p).split("/");const i=_CUST.findIndex(x=>x._pid===id);if(c==="customers"&&i>=0)_CUST.splice(i,1);};
 const getDocs=async n=>_snap(n==="installs"?_INST:n==="customers"?_CUST:[]);
 
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, OWNERS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
@@ -190,7 +192,7 @@ const L = {
   viewerD: "يشوف المتابعة والعملاء والتحميلات، من غير ما يمسح أو يعدّل", editorD: "يشوف كل حاجة، ويقدر يسجّل عملاء ويمسح", addMember: "إضافة عضو", emailPh: "إيميل جوجل (Gmail)", add: "إضافة", remove: "شيل الصلاحية",
   addedBy: "اتضاف {0}", badEmail: "اكتب إيميل صحيح", added: "اتضاف ✓ — يقدر يدخل دلوقتي من نفس اللينك", removed: "اتشالت الصلاحية", confirmRemove: "تشيل صلاحية {0}؟", teamNote: "الأكواد بتتولّد بالمفتاح السري اللي على جهازك بس، فمحدش في الفريق يقدر يولّد أكواد. ابعتلهم لينك اللوحة: ", noMembers: "لسه مفيش حد غيرك", you: "إنت", rulesFail: "الحفظ ما تمش. اتأكد إن قواعد Firestore الجديدة متنشرة.",
   roleBadge: { owner: "صاحب الحساب", editor: "تعديل", viewer: "مشاهدة" }, readOnly: "إنت داخل بصلاحية مشاهدة بس",
-  types: { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة", books: "مكتبة", beauty: "مستحضرات وعطور", spices: "عطارة وبن", decor: "تجهيز محلات وديكور", other: "محل تاني" } },
+  types: { grocery: "بقالة وسوبر ماركت", clothes: "ملابس وأحذية", mobile: "موبايلات وإكسسوارات", hardware: "كهربا وسباكة وخردوات", books: "مكتبة وأدوات مدرسية", beauty: "مستحضرات وعطور", spices: "عطارة وبن ومكسرات", decor: "تجهيز محلات وديكور", other: "محل تاني" } },
  en: { brand: "Daftarak", brandSub: "Admin dashboard", loginTitle: "Daftarak Admin", loginSub: "Sign in with an authorized Google account", loginBtn: "Sign in with Google",
   noAccess: "This account doesn't have access. Ask the owner to add you.", loginFail: "Sign-in failed: ", out: "Sign out", refresh: "Refresh", refreshing: "Refreshing…", updated: "Updated {0}",
   tTrack: "Tracking", tGen: "License keys", tCust: "Customers", tDl: "Downloads", tTeam: "Team", tPush: "Notifications",
@@ -241,8 +243,15 @@ Object.assign(L.ar, { vShops: "المحلات", vDevs: "كل الأجهزة", sh
   newDevs: "أجهزة جديدة آخر 14 يوم", devsMix: "الأجهزة", devLinked: "{0} أجهزة مربوطة ببعض", devSolo: "جهاز واحد", mainDev: "الأساسي", lastSeen: "آخر ظهور", invs: "فواتير", prods: "أصناف", ver: "النسخة", showMore: "اعرض كمان {0}", noShop: "محل من غير اسم", waitLink: "+ أجهزة لسه ما حدّثتش" });
 Object.assign(L.en, { vShops: "Shops", vDevs: "All devices", shopsN: "{0} shops • {1} devices", hGreet: "Hello 👋 here is Daftarak today", hShops: "Shops", hDevs: "Devices", hBuy: "Paying", hOpen: "Open now", hConv: "Conversion",
   newDevs: "New devices, last 14 days", devsMix: "Devices", devLinked: "{0} linked devices", devSolo: "Single device", mainDev: "Main", lastSeen: "Last seen", invs: "Invoices", prods: "Products", ver: "Version", showMore: "Show {0} more", noShop: "Unnamed shop", waitLink: "+ devices not updated yet" });
-Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", other: "محل تاني" });
-Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts" });
+Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", locks: "مفاتيح وكوالين", other: "محل تاني" });
+Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts", locks: "Keys & locks" });
+const TYPE_KEYS = ["grocery", "clothes", "mobile", "hardware", "locks", "books", "beauty", "spices", "decor", "frozen", "butcher", "poultry", "smoke", "veg", "iron", "paints", "sweets", "homeware", "toys", "other"];
+const OLD_T = { "كهربا وسباكة": "hardware", "مكتبة": "books", "عطارة وبن": "spices" };
+const typeKey = v => OLD_T[v] || Object.keys(L.ar.types).find(k => L.ar.types[k] === v) || "";
+const normT = v => { const k = typeKey(v); return k ? L.ar.types[k] : (v || ""); };
+const HW = "__hw", HW_ITEMS = ["طابعة فواتير حرارية", "طابعة باركود (استيكر)", "قارئ باركود", "درج كاش", "جهاز كاشير كامل", "شاشة لمس", "ميزان إلكتروني", "رول ورق فواتير"];
+Object.assign(L.ar, { hwH: "الأجهزة اللي اتباعت للعملاء", hwP: "أي طابعة أو قارئ أو درج كاش نزلته عند عميل، سجّله على محله", hwAdd: "سجّل جهاز اتباع", hwBought: "أجهزة اشتراها", kHw: "مبيعات الأجهزة", hwShop: "المحل", hwShopPh: "اكتب رقم الجهاز أو اسم المحل", hwItem: "الجهاز", hwOther: "حاجة تانية…", hwOtherPh: "اكتب اسم الجهاز", hwQty: "العدد", hwPrice: "سعر القطعة", hwDate: "تاريخ البيع", hwNote: "ملاحظة (سيريال، ضمان…)", hwTotal: "الإجمالي", hwSave: "سجّل البيع", hwOk: "اتسجل على المحل ✓", hwNone: "لسه مفيش أجهزة اتسجلت", hwNoShop: "اختار محل من القايمة", hwNoItem: "اكتب اسم الجهاز", hwExp: "daftarak-devices-sold.csv", egp: "ج", hwFor: "بيع جهاز لـ {0}", cancel: "إلغاء" });
+Object.assign(L.en, { hwH: "Hardware sold to customers", hwP: "Record any printer, scanner or cash drawer you installed at a shop", hwAdd: "Record hardware sale", hwBought: "Hardware bought", kHw: "Hardware sales", hwShop: "Shop", hwShopPh: "Type a device code or shop name", hwItem: "Item", hwOther: "Something else…", hwOtherPh: "Item name", hwQty: "Qty", hwPrice: "Unit price", hwDate: "Sale date", hwNote: "Note (serial, warranty…)", hwTotal: "Total", hwSave: "Save sale", hwOk: "Saved to the shop ✓", hwNone: "No hardware sales yet", hwNoShop: "Pick a shop from the list", hwNoItem: "Enter the item name", hwExp: "daftarak-devices-sold.csv", egp: "EGP", hwFor: "Hardware sale for {0}", cancel: "Cancel" });
 let lang = localStorage.getItem("df_admin_lang") || "ar";
 const t = (k, ...a) => { let s = (L[lang][k] ?? L.ar[k] ?? k); if (typeof s === "string") a.forEach((v, i) => s = s.split(`{${i}}`).join(v)); return s; };
 const nf = n => Number(n || 0).toLocaleString(lang === "ar" ? "en" : "en");
@@ -321,7 +330,7 @@ function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase
 function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
 
 /* ================= auth & roles ================= */
-let rows = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", view = localStorage.getItem("df_admin_view") || "shops", showN = 40, q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "";
+let rows = [], hwList = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", view = localStorage.getItem("df_admin_view") || "shops", showN = 40, q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "";
 const isOwner = () => role === "owner", canEdit = () => role === "owner" || role === "editor";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = t("loginFail") + e.code);
 $("#out").onclick = () => signOut(auth);
@@ -356,8 +365,8 @@ async function reload(redraw) {
   setRefLabel(true);
   try {
     const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
-    custList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
-    custList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
+    custList = []; hwList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+    custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
     revoked = {}; try { (await getDocs(collection(db, "revocations"))).forEach(d => revoked[d.id] = d.data()); } catch {}
@@ -407,13 +416,15 @@ function renderTrack() {
   const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
       ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? `<span class="badge b-ex">${t("sRevoked")}</span>` : ""}<div class="ac">${actBtns(r)}</div></div>`; };
+  const hwOf = g => hwList.filter(h => g.some(r => r.dev === h.dev));
   const shopCard = x => { const r0 = x.g[0], ph = x.g.map(r => r.phone || r.c.phone).find(Boolean), nm = x.nm || t("noShop"), many = x.g.length > 1, col = COL[[...(x.nm || r0.dev)].reduce((a, c) => a + c.charCodeAt(0), 0) % COL.length];
     const inv = Math.max(...x.g.map(r => +r.invoices || 0)), pr = Math.max(...x.g.map(r => +r.products || 0)), pend = r0.link && x.g.length < 2 ? `<div class="lab">${t("waitLink")}</div>` : "";
     return `<div class="shop ${x.test ? "t" : ""}"><div class="sh-h"><div class="av" style="background:${col}">${esc([...nm][0] || "?")}</div><div class="nm"><b>${esc(nm)}</b><small>${esc(typeName(r0.shopType))} • ${many ? t("devLinked", x.g.length) : t("devSolo")}${r0.link ? " 🔗" : ""}</small></div>
       <div style="text-align:end"><span class="badge ${x.test ? "b-gray" : x.st[1]}">${x.test ? t("sTest") : t(x.st[0])}</span>${x.open ? `<div style="margin-top:4px"><span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span></div>` : ""}</div></div>
       <div class="sh-st"><div><b>${nf(inv)}</b><span>${t("invs")}</span></div><div><b>${nf(pr)}</b><span>${t("prods")}</span></div><div><b style="font-size:12.5px">${ago(x.last)}</b><span>${t("lastSeen")}</span></div><div><b style="font-size:13px">${r0.activated ? "✓" : esc(t("left", r0.daysLeft ?? "?", r0.invLeft ?? "?"))}</b><span>${r0.activated ? t("sAct") : t("cLeft")}</span></div></div>
       <div class="sh-dv">${x.g.map((r, i) => dvRow(r, i, many)).join("")}${pend}</div>
-      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${ic("wa")} ${t("wa")}</a>` : ""}</div></div>`; };
+      ${hwOf(x.g).length ? `<div class="sh-hw"><span>🖨️ <b>${t("hwBought")}:</b> ${hwOf(x.g).map(h => esc(h.addons)).join("، ")}</span><em>${nf(hwOf(x.g).reduce((a, h) => a + (+h.total || 0), 0))} ${t("egp")}</em></div>` : ""}
+      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${ic("wa")} ${t("wa")}</a>` : ""}</div></div>`; };
   $("#p-track").innerHTML = `<div class="hero"><div><h1>${t("hGreet")}</h1><p>${t("trackP")}</p></div><div class="hs">
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
@@ -456,6 +467,7 @@ function renderTrack() {
     } catch { toast(t("rulesFail")); }
   });
   $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
+  $$("[data-hw]").forEach(b => b.onclick = () => hwModal(b.dataset.hw));
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
@@ -478,7 +490,7 @@ function renderGen() {
     <div class="tools" style="justify-content:center;margin:8px 0"><button class="btn" id="addx">${t("addExtra")}</button></div>
     <div class="f4" style="grid-template-columns:1fr 2fr;margin-bottom:10px"><input class="inp" id="disc" type="number" min="0" placeholder="${t("discPh")}"><input class="inp" id="final" type="number" min="0" placeholder="${t("finalPh")}"></div>
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
-      <select class="inp" id="ctype"><option value="">${t("actType")}</option>${Object.values(L.ar.types).map(x => `<option>${x}</option>`).join("")}</select>
+      <select class="inp" id="ctype"><option value="">${t("actType")}</option>${TYPE_KEYS.map(k => `<option value="${L.ar.types[k]}">${L[lang].types[k] || L.ar.types[k]}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
     <div class="keybox" id="key"></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
     <div class="mut" id="brk" style="text-align:center;margin-top:4px"></div>
@@ -566,26 +578,31 @@ function renderGen() {
 function renderCust() {
   const C = Object.values(customers), rev = custList.reduce((a, x) => a + (+x.total || 0), 0);
   const cnt = f => { const o = {}; C.forEach(x => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
-  const trT = v => { const k = Object.keys(L.ar.types).find(k => L.ar.types[k] === v); return k ? L[lang].types[k] : v; };
+  const trT = v => { const k = typeKey(v); return k ? L[lang].types[k] : v; };
   const trS = v => { const i = L.ar.srcs.indexOf(v); return i >= 0 ? L[lang].srcs[i] : v; };
   const rf = {}; C.forEach(x => { if (x.ref) { const r = customers[x.ref]; const k = r && r.name ? r.name + " (" + x.ref + ")" : x.ref; rf[k] = (rf[k] || 0) + 1; } });
   const ad = {}; C.forEach(x => String(x.addons || "").split(" + ").filter(Boolean).forEach(a => ad[a] = (ad[a] || 0) + 1));
-  const K = [[C.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [C.length ? nf(Math.round(rev / C.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [C.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"]];
+  const K = [[C.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [C.length ? nf(Math.round(rev / C.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [C.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"], [nf(hwList.reduce((a, h) => a + (+h.total || 0), 0)), "kHw", "pc", "#FFEDD5", "#9A3412"]];
   $("#p-cust").innerHTML = head(t("custH"), t("custP")) + `
-    <div class="kpis" style="grid-template-columns:repeat(4,1fr)">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
     <div class="g2"><div class="card"><h3>${t("byType")}</h3>${barsHtml(cnt(x => trT(x.type) || t("notSet")))}</div><div class="card"><h3>${t("bySrc")}</h3>${barsHtml(cnt(x => trS(x.src) || t("notSet")), "var(--blue)")}</div></div>
     <div class="g2"><div class="card"><h3>🏆 ${t("topRef")}</h3>${barsHtml(rf, "var(--orange)")}</div><div class="card"><h3>${t("topAdd")}</h3>${barsHtml(ad, "var(--purple)")}</div></div>
+    <div class="card"><h3>🖨️ ${t("hwH")}</h3><p class="mut" style="margin:-6px 0 12px">${t("hwP")}</p><div class="tools">${canEdit() ? `<button class="btn y" id="hwNew">+ ${t("hwAdd")}</button>` : ""}<button class="btn" id="expHw">${ic("dl")} ${t("export")}</button></div>
+    <div class="tw"><table><thead><tr><th>${t("hwDate")}</th><th>${t("cShop")}</th><th>${t("cDev")}</th><th>${t("hwItem")}</th><th>${t("cAmt")}</th><th>${t("hwNote")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
+    ${hwList.map(h => `<tr><td>${esc(String(h.at).slice(0, 10))}</td><td><b>${esc(h.name || customers[h.dev]?.name || "—")}</b></td><td class="mono">${esc(h.dev)}</td><td>${esc(h.addons)}</td><td><b>${nf(+h.total || 0)}</b></td><td class="mut">${esc(h.note || "")}</td>${canEdit() ? `<td><button class="btn sm" data-dc="${h._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="mut" style="text-align:center;padding:22px">${t("hwNone")}</td></tr>`}</tbody></table></div></div>
     <div class="card"><div class="tools"><button class="btn" id="expC">${ic("dl")} ${t("export")}</button>${canEdit() ? `<button class="btn" id="imp">${ic("file")} ${t("importOld")}</button>` : ""}</div>
     <div class="tw"><table><thead><tr><th>${t("cDate")}</th><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("cSrc")}</th><th>${t("cDev")}</th><th>${t("cAdds")}</th><th>${t("cAmt")}</th><th>${t("cRefBy")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${custList.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(x.addons || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b></td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("custNote")}</p></div>`;
   $("#expC").onclick = () => csv("daftarak-customers.csv", [t("cDate"), t("cShop"), t("cPhone"), t("cAct"), t("cSrc"), t("cDev"), t("cAdds"), t("cAmt"), t("cRefBy")], custList.map(x => [String(x.at).slice(0, 10), x.name, x.phone, trT(x.type), trS(x.src), x.dev, x.addons, x.total, x.ref]));
+  const hn = $("#hwNew"); if (hn) hn.onclick = () => hwModal("");
+  $("#expHw").onclick = () => csv(t("hwExp"), [t("hwDate"), t("cShop"), t("cDev"), t("hwItem"), t("cAmt"), t("hwNote")], hwList.map(h => [String(h.at).slice(0, 10), h.name, h.dev, h.addons, h.total, h.note]));
   const imp = $("#imp"); if (imp) imp.onclick = () => { const i = document.createElement("input"); i.type = "file"; i.accept = ".json"; i.onchange = async () => { try { const list = JSON.parse(await i.files[0].text()); if (!Array.isArray(list)) throw 0; for (const c of list) await saveCustomer(c); toast(t("impOk", list.length)); await reload(true); } catch { toast(t("impBad")); } }; i.click(); };
   $$("[data-ec]").forEach(b => b.onclick = () => {
     const x = custList.find(c => c._id === b.dataset.ec); if (!x) return; const tr = b.closest("tr"); if (tr.nextElementSibling && tr.nextElementSibling.classList.contains("nt")) tr.nextElementSibling.remove();
     const sel = (id, opts, v) => `<select class="inp" id="${id}" style="min-width:110px"><option value="">—</option>${opts.map(([val, lab]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(lab)}</option>`).join("")}</select>`;
     tr.innerHTML = `<td>${esc(String(x.at).slice(0, 10))}</td><td><input class="inp" id="ec_n" value="${esc(x.name || "")}" placeholder="${t("ecShop")}" style="min-width:150px"></td><td><input class="inp" id="ec_p" value="${esc(x.phone || "")}" placeholder="${t("ecPhone")}" inputmode="tel" style="width:130px"></td>
-      <td>${sel("ec_t", Object.values(L.ar.types).map(v => [v, trT(v)]), x.type || "")}</td><td>${sel("ec_s", L.ar.srcs.map((v, i) => [v, L[lang].srcs[i]]), x.src || "")}</td>
+      <td>${sel("ec_t", [...TYPE_KEYS.map(k => L.ar.types[k]), ...(x.type && !TYPE_KEYS.some(k => L.ar.types[k] === normT(x.type)) ? [x.type] : [])].map(v => [v, trT(v)]), normT(x.type))}</td><td>${sel("ec_s", L.ar.srcs.map((v, i) => [v, L[lang].srcs[i]]), x.src || "")}</td>
       <td class="mono">${esc(x.dev)}</td><td><input class="inp" id="ec_nt" value="${esc(x.note || "")}" placeholder="${t("ecNote")}" style="min-width:160px"><div class="mut" style="font-size:12px;margin-top:3px">${esc(x.addons || t("basic"))}</div></td>
       <td><input class="inp" id="ec_a" type="number" min="0" value="${+x.total || 0}" style="width:90px"></td><td><input class="inp mono" id="ec_r" value="${esc(x.ref || "")}" placeholder="DF-…" style="width:120px"></td>
       <td style="white-space:nowrap"><button class="btn y sm" id="ec_ok">${t("ecSave")}</button> <button class="btn sm" id="ec_no">${t("ecCancel")}</button></td>`;
@@ -596,6 +613,38 @@ function renderCust() {
       try { await setDoc(doc(db, "customers", x._id), upd, { merge: true }); toast(t("ecOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
   });
   $$("[data-dc]").forEach(b => b.onclick = async () => { if (confirm(t("delRow"))) { try { await deleteDoc(doc(db, "customers", b.dataset.dc)); await reload(true); } catch { toast(t("rulesFail")); } } });
+}
+
+/* ================= hardware sales ================= */
+function hwModal(dev) {
+  const shopOf = d => { const r = rows.find(r => r.dev === d) || {}; const c = customers[d] || r.c || {}; return { dev: d, name: c.name || "", phone: c.phone || r.phone || "", type: normT(c.type) || (r.shopType ? (L.ar.types[r.shopType] || r.shopType) : "") }; };
+  const devs = [...new Set([...Object.keys(customers), ...rows.filter(r => !isTest(r)).map(r => r.dev)])];
+  const lab = d => { const s = shopOf(d); return s.name ? `${s.name} • ${d}` : d; };
+  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;display:grid;place-items:center;padding:10px";
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  ov.innerHTML = `<div class="hwm"><h3>🖨️ ${dev ? esc(t("hwFor", shopOf(dev).name || dev)) : t("hwAdd")}</h3>
+    ${dev ? "" : `<label>${t("hwShop")}</label><input class="inp" id="hw_s" list="hw_dl" placeholder="${t("hwShopPh")}" autocomplete="off"><datalist id="hw_dl">${devs.map(d => `<option value="${esc(lab(d))}">`).join("")}</datalist>`}
+    <label>${t("hwItem")}</label><select class="inp" id="hw_i">${HW_ITEMS.map(x => `<option>${x}</option>`).join("")}<option value="__o">${t("hwOther")}</option></select>
+    <input class="inp" id="hw_o" placeholder="${t("hwOtherPh")}" style="display:none;margin-top:6px">
+    <div class="two"><div><label>${t("hwQty")}</label><input class="inp" id="hw_q" type="number" min="1" value="1" inputmode="numeric"></div><div><label>${t("hwPrice")}</label><input class="inp" id="hw_p" type="number" min="0" inputmode="decimal" placeholder="0"></div></div>
+    <label>${t("hwDate")}</label><input class="inp" id="hw_d" type="date" value="${today}">
+    <label>${t("hwNote")}</label><input class="inp" id="hw_n">
+    <div class="tot"><span>${t("hwTotal")}</span><span id="hw_t">0 ${t("egp")}</span></div>
+    <div style="display:flex;gap:8px;margin-top:14px"><button class="btn y" id="hw_ok" style="flex:1">${t("hwSave")}</button><button class="btn" id="hw_no">${t("cancel")}</button></div></div>`;
+  document.body.appendChild(ov); const q = s => ov.querySelector(s);
+  const tot = () => Math.max(1, Math.round(+q("#hw_q").value || 1)) * Math.max(0, +q("#hw_p").value || 0);
+  const upd = () => { q("#hw_t").textContent = nf(tot()) + " " + t("egp"); q("#hw_o").style.display = q("#hw_i").value === "__o" ? "" : "none"; };
+  ["#hw_q", "#hw_p", "#hw_i"].forEach(s => q(s).oninput = q(s).onchange = upd);
+  const close = () => ov.remove(); q("#hw_no").onclick = close; ov.onclick = e => { if (e.target === ov) close(); };
+  (q("#hw_s") || q("#hw_p")).focus();
+  q("#hw_ok").onclick = async () => {
+    let d = dev; if (!d) { const v = q("#hw_s").value.trim(), m = v.match(/DF-[A-Z0-9]{6,}/i); d = m ? m[0].toUpperCase() : (devs.find(x => (shopOf(x).name || "") === v) || ""); }
+    if (!d) return toast(t("hwNoShop"));
+    const item = q("#hw_i").value === "__o" ? q("#hw_o").value.trim() : q("#hw_i").value; if (!item) return toast(t("hwNoItem"));
+    const qty = Math.max(1, Math.round(+q("#hw_q").value || 1)), s0 = shopOf(d), ok = q("#hw_ok"); ok.disabled = true;
+    const at = (q("#hw_d").value || today) + "T" + new Date().toISOString().slice(11);
+    try { await saveCustomer({ at, dev: d, name: s0.name, phone: s0.phone, type: s0.type, src: HW, addons: qty > 1 ? `${item} × ${qty}` : item, total: tot(), note: q("#hw_n").value.trim() });
+      close(); toast(t("hwOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
 }
 
 /* ================= downloads (unique devices) ================= */
