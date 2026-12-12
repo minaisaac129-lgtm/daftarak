@@ -3095,7 +3095,8 @@ async function shareInvoice(inv, kind) {
   toast("بجهز الفاتورة…");
   const blob = await invoicePNG(inv); if (!blob) return toast("مقدرتش أعمل الصورة", "e");
   const pdf = kind === "pdf", fblob = pdf ? await imgToPDF(blob) : blob;
-  const file = new File([fblob], `فاتورة ${invLabel(inv)}.${pdf ? "pdf" : "png"}`.replace(/[\\/:*?"<>|]/g, ""), { type: fblob.type });
+  const lat = String(S.settings.storeName || "").replace(/[^A-Za-z0-9 ]+/g, " ").trim().replace(/\s+/g, "-").slice(0, 30);
+  const file = new File([fblob], `Invoice-${String(invLabel(inv)).replace(/[^\w-]/g, "")}${lat ? "-" + lat : ""}.${pdf ? "pdf" : "png"}`, { type: fblob.type }); // اسم الملف إنجليزي عشان واتساب ويب بيبوّظ الأسامي العربي
   sendFileModal({ title: "📲 ابعت الفاتورة على واتساب", blob, file, text, phone: inv.phone, name: inv.customer, what: pdf ? "الفاتورة PDF" : "صورة الفاتورة" });
 }
 async function shareStatement(cid) {
