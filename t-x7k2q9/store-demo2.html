@@ -74,7 +74,7 @@ label.f{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
 "use strict";
 const FB = { apiKey: "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", projectId: "daftarak-b8a67" };
 const FSB = `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents`;
-const PAY = { cod: ["💵", "كاش عند الاستلام"], card: ["💳", "فيزا مع المندوب"], vf: ["📱", "فودافون كاش"], ip: ["🏦", "إنستاباي"], cr: ["📒", "آجل"] };
+const PAY = { cod: ["💵", "كاش عند الاستلام"], card: ["💳", "فيزا مع المندوب"], vf: ["📱", "فودافون كاش"], ip: ["🏦", "إنستاباي"], cr: ["📒", "آجل على حسابك"] };
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = n => (Math.round(n * 100) / 100).toLocaleString("ar-EG") + " ج.م";
@@ -103,6 +103,15 @@ const DEMO_CAT = { cats: ["بقالة", "ألبان", "مشروبات", "منظ�
 function shell(inner) { $("#app").innerHTML = (DEMO ? `<div class="demo">ده متجر تجريبي للعرض، والطلبات مش بتتبعت لأي محل</div>` : "") + inner; }
 function fail(t, sub) { document.title = "المتجر"; shell(`<div class="center"><div style="font-size:44px">🏪</div><h2 style="color:var(--navy);margin:6px 0">${t}</h2><div style="color:var(--muted)">${sub || ""}</div></div>`); $(".cart") && $(".cart").remove(); }
 
+/* الآجل: بيظهر بس للعميل اللي معاه لينكه الخاص من المحل (كود سري). المحل بينشر بصمة الكود بس */
+let CR = false;
+const CRK = (() => { let k = (new URLSearchParams(location.search).get("k") || "").replace(/[^a-z0-9]/g, "").slice(0, 16); try { if (k) localStorage.setItem(KEY + "_k", k); else k = localStorage.getItem(KEY + "_k") || ""; } catch { } return k; })();
+async function crCheck() {
+  CR = false; if (!CRK || !Array.isArray(ST.ck) || !ST.ck.length || !(window.crypto && crypto.subtle)) return;
+  const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(sid + ":" + CRK)));
+  CR = ST.ck.includes(Array.from(h.slice(0, 10), b => b.toString(16).padStart(2, "0")).join(""));
+}
+const payList = () => (ST.pay || []).filter(p => PAY[p] && p !== "cr").concat(CR ? ["cr"] : []);
 async function boot() {
   if (!DEMO && !/^[a-z0-9]{6,10}$/.test(sid)) return fail("اللينك ده مش كامل", "اتأكد إنك فاتح اللينك اللي المحل بعتهولك زي ما هو.");
   try { [ST, CAT] = DEMO ? [DEMO_ST, DEMO_CAT] : await Promise.all([getDoc("stores/" + sid), getDoc("storeCat/" + sid)]); }
@@ -112,6 +121,7 @@ async function boot() {
   CAT = CAT && Array.isArray(CAT.items) ? CAT : { items: [], cats: [] };
   try { const T = JSON.parse(localStorage.getItem("dfst_testimg") || "null"); if (T && T.items && T.items.length) { CAT = { items: T.items, cats: [""] }; ST = { ...ST, ...(T.st || {}), name: (T.st && T.st.name) || T.name, offers: [] }; } } catch { }
   document.title = ST.name + " | اطلب أونلاين";
+  try { await crCheck(); } catch { CR = false; }
   render(); loadImgs();
 }
 /* صور الأصناف: صور صغيرة في كام مستند، بتتحمّل بعد ما الصفحة تظهر */
@@ -133,7 +143,7 @@ const sub = () => r2(lines().reduce((s, l) => s + l.it.p * l.n, 0));
 const saveCart = () => { try { localStorage.setItem(KEY + "_cart", JSON.stringify(cart)); } catch { } };
 
 function render() {
-  const pays = (ST.pay || []).filter(p => PAY[p] && p !== "cr");
+  const pays = payList();
   shell(`<header><div class="wrap"><div class="hd">${ST.logo && /^data:image\//.test(ST.logo) ? `<img class="lg" src="${esc(ST.logo)}" alt="">` : `<div class="lg ph">🏪</div>`}
       <div style="flex:1;min-width:0"><h1>${esc(ST.name)}</h1><div class="meta">${ST.hours ? "🕘 " + esc(ST.hours) : ""}${ST.area ? "<br>📍 " + esc(ST.area) : ""}</div></div>
       <button class="share" id="share">شارك</button></div>
@@ -185,14 +195,14 @@ function share() {
 }
 
 function checkout() {
-  const L = lines(), s = sub(), fee = +ST.fee || 0, pays = (ST.pay || []).filter(p => PAY[p] && p !== "cr");
+  const L = lines(), s = sub(), fee = +ST.fee || 0, pays = payList();
   sheet(`<h2>طلبك</h2>${L.map(l => `<div class="row"><span>${esc(l.it.n)} × ${l.n.toLocaleString("ar-EG")}</span><b>${fmt(l.it.p * l.n)}</b></div>`).join("")}
     ${fee ? `<div class="row"><span>التوصيل</span><b>${fmt(fee)}</b></div>` : ""}<div class="row" style="border:0;font-size:17px"><b>الإجمالي</b><b>${fmt(s + fee)}</b></div>
     <label class="f">اسمك</label><input class="inp" id="o_n" maxlength="60" value="${esc(me.n || "")}" autocomplete="name">
     <label class="f">رقم موبايلك</label><input class="inp" id="o_p" inputmode="tel" maxlength="16" value="${esc(me.p || "")}" placeholder="01xxxxxxxxx" style="direction:ltr;text-align:right" autocomplete="tel">
     <label class="f">العنوان بالتفصيل</label><textarea class="inp" id="o_a" rows="2" maxlength="300" autocomplete="street-address">${esc(me.a || "")}</textarea>
     <label class="f">ملاحظة (لو فيه)</label><input class="inp" id="o_t" maxlength="300">
-    <label class="f">هتدفع إزاي؟</label>${pays.map((p, i) => `<label class="pay"><input type="radio" name="pay" value="${p}"${i ? "" : " checked"}><span>${PAY[p][0]} ${PAY[p][1]}${p === "vf" && ST.vf ? `<small>رقم المحل: <span dir="ltr">${esc(ST.vf)}</span></small>` : ""}${p === "ip" && ST.ip ? `<small>عنوان المحل: <span dir="ltr">${esc(ST.ip)}</span></small>` : ""}</span></label>`).join("")}
+    <label class="f">هتدفع إزاي؟</label>${pays.map((p, i) => `<label class="pay"><input type="radio" name="pay" value="${p}"${i ? "" : " checked"}><span>${PAY[p][0]} ${PAY[p][1]}${p === "vf" && ST.vf ? `<small>رقم المحل: <span dir="ltr">${esc(ST.vf)}</span></small>` : ""}${p === "ip" && ST.ip ? `<small>عنوان المحل: <span dir="ltr">${esc(ST.ip)}</span></small>` : ""}${p === "cr" ? `<small>المبلغ بيتسجل على حسابك عند المحل</small>` : ""}</span></label>`).join("")}
     <div id="o_m"></div><button class="go" id="o_go" style="width:100%;margin-top:14px">ابعت الطلب</button>
     <div style="text-align:center;margin-top:10px"><button class="x" id="cl">رجوع</button></div>`);
   $("#cl").onclick = close; $("#o_go").onclick = send;
@@ -232,7 +242,7 @@ async function send() {
     btn.textContent = "بنبعت الطلب...";
     if (!DEMO) {
       const t = await token();
-      const body = { writes: [{ update: { name: `projects/${FB.projectId}/databases/(default)/documents/storeOrders/${sid}/o/${oid}`, fields: toF({ cu: t.uid, name: n, phone: p, addr: a, note, items, total: r2(s + fee), fee, pay, st: "new" }) },
+      const body = { writes: [{ update: { name: `projects/${FB.projectId}/databases/(default)/documents/storeOrders/${sid}/o/${oid}`, fields: toF({ cu: t.uid, name: n, phone: p, addr: a, note, items, total: r2(s + fee), fee, pay, st: "new", ...(pay === "cr" && CR ? { k: CRK } : {}) }) },
         updateTransforms: [{ fieldPath: "at", setToServerValue: "REQUEST_TIME" }], currentDocument: { exists: false } }] };
       const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents:commit`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error(r.status === 403 ? "closed" : "net");

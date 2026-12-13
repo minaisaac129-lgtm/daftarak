@@ -2549,6 +2549,7 @@ async function storePublish() {
   const d = { name: (c.name || S.settings.storeName || "متجري").slice(0, 60), logo: safeImg(c.logo) && c.logo.length <= 90000 ? c.logo : "", hours: (c.hours || "").slice(0, 200), area: (c.area || "").slice(0, 200),
     minOrder: Math.max(0, +c.minOrder || 0), fee: Math.max(0, +c.fee || 0), pay: (c.pay || []).filter(p => STORE_PAY.some(x => x[0] === p)), vf: (c.vf || "").slice(0, 20), ip: (c.ip || "").slice(0, 60), open: !!c.open,
     exp: { __ts: S.meta.storeExpRaw }, at: new Date(), v: 1 };
+  if (stCrOn()) { const ck = await stCkList(); if (ck.length) d.ck = ck; }
   const go = () => fsCommit(t, [{ update: { name: FSN("stores/" + S.meta.storeId), fields: fsf(d) } }]);
   try { await go(); } catch (e) { if (e.status !== 403) throw e; await storeSync(true); d.exp = { __ts: S.meta.storeExpRaw }; if (!storeOn()) throw e; await go(); }
   S.meta.storePubAt = new Date().toISOString(); S.meta.storeDirty = false; save(); storeCatPush(true).catch(e => console.warn("cat", e));
@@ -2582,6 +2583,76 @@ async function storeImgPush(t, items) {
   Object.assign(S.meta, { storeImgSig: sig, storeImgN: ch.length }); save(); return ch.length;
 }
 /* ---- 1.10.0: QR المتجر: يتنسخ، يتبعت واتساب، أو يتطبع بوستر يتعلّق في المحل ---- */
+/* ---- 1.10.0: الآجل أونلاين لعملاء معيّنين: كل عميل ليه لينك خاص بيه (كود سري)، وصفحة المتجر بتعرض «آجل» بس لصاحب الكود.
+   اللي بيتنشر على النت بصمة الكود بس (مش الكود ولا اسم ولا رقم العميل)، ودفترك بيتأكد من العميل والرقم والحد قبل ما يسجّل الآجل ---- */
+const stCrNewK = () => (stNewId() + stNewId()).slice(0, 12);
+const stCrOn = () => has("debts");
+const stCrCust = () => liveCust().filter(c => c.stk);
+const stCrLink = c => "https://minaisaac129-lgtm.github.io/daftarak/t-x7k2q9/store-demo2.html?s=" + S.meta.storeId + "&k=" + c.stk;
+const stPh = v => String(v || "").replace(/\D/g, "").slice(-10);
+async function stCk(k) { if (!(window.crypto && crypto.subtle) || !k) return ""; const h = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(S.meta.storeId + ":" + k))); return Array.from(h.slice(0, 10), x => x.toString(16).padStart(2, "0")).join(""); }
+async function stCkList() { const L = []; for (const c of stCrCust().slice(0, 300)) { const h = await stCk(c.stk); if (h) L.push(h); } return L; }
+function stCrCard() {
+  const L = stCrCust(), rest = liveCust().filter(c => !c.stk);
+  const lock = !stCrOn() ? `<p style="margin:6px 0 10px;color:var(--muted);line-height:1.9">الآجل أونلاين محتاج إضافة «الآجل ودفتر الديون» عشان الطلب يتسجل على حساب العميل.</p><button class="btn y" id="stc_buy" type="button">افتح إضافة الآجل</button>` : "";
+  return `<div class="card" style="max-width:760px;margin:10px auto;padding:22px" id="stc">
+    <h3 style="margin:0 0 4px;color:var(--navy)">📒 الآجل أونلاين لعملاء معيّنين</h3>
+    <div style="color:var(--muted);font-size:13px;line-height:1.9">العميل اللي تختاره بياخد لينك خاص بيه، ولما يطلب منه يلاقي «آجل» في طرق الدفع. باقي الناس مش هيشوفوه. الطلب بيتسجل على حسابه في الآجل أول ما يخرج من المحل.</div>
+    ${lock || `${L.length ? `<table class="t" style="margin-top:10px">${L.map(c => { const b = custBalance(c.id); return `<tr><td><b>${esc(c.name)}</b><div style="font-size:12px;color:var(--muted);direction:ltr;text-align:right">${esc(c.phone || "")}</div></td>
+      <td style="font-size:13px">عليه ${fmt(Math.max(0, b))}${num(c.stLim) ? `<br><span style="color:var(--muted)">الحد ${fmt(c.stLim)}</span>` : ""}</td>
+      <td style="white-space:nowrap"><button class="btn g sm" data-stcw="${c.id}" type="button">${I("wa")} ابعتله لينكه</button> <button class="btn o sm" data-stcc="${c.id}" type="button">📋</button> <button class="btn o sm" data-stce="${c.id}" type="button">الحد</button> <button class="icon-btn" data-stcx="${c.id}" title="شيل الآجل" type="button">${I("trash")}</button></td></tr>`; }).join("")}</table>`
+      : `<div class="empty" style="padding:14px">لسه مفيش عملاء ليهم آجل أونلاين</div>`}
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end">
+      <div style="flex:2;min-width:180px"><label class="f">العميل</label><input class="inp" id="stc_n" list="stc_l" placeholder="اسم عميل من الآجل أو عميل جديد"><datalist id="stc_l">${rest.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist></div>
+      <div style="flex:1;min-width:130px"><label class="f">الموبايل</label><input class="inp" id="stc_p" inputmode="tel" style="direction:ltr" placeholder="01xxxxxxxxx"></div>
+      <div style="flex:1;min-width:110px"><label class="f">أقصى آجل (اختياري)</label><input class="inp" id="stc_m" inputmode="decimal" placeholder="من غير حد"></div>
+      <button class="btn p" id="stc_add" type="button">${I("plus")} ضيفه</button></div>
+    ${L.length ? `<div class="banner" style="margin-top:12px">🧪 <span>نسخة تجربة: <button class="btn o sm" id="stc_t1" type="button">طلب آجل تجريبي من ${esc(L[0].name)}</button> <button class="btn o sm" id="stc_t2" type="button">طلب آجل برقم غلط</button></span></div>` : ""}`}
+  </div>`;
+}
+async function stCrPub() {
+  S.meta.storeDirty = true; save();
+  if (!navigator.onLine || !FB || !FB.apiKey) return toast("اتحفظ ✓ وهيتنشر أول ما النت يرجع");
+  try { await storePublish(); toast("✓ اتحدّث في المتجر"); } catch (e) { console.warn(e); toast("اتحفظ ✓ بس النشر ما نفعش دلوقتي، هنجرب تاني لوحدنا", "e"); }
+}
+function stCrSend(c) {
+  if (!c.phone) return toast("مفيش رقم موبايل للعميل ده", "e");
+  const nm = storeCfg().name || S.settings.storeName || "المحل";
+  const t = `أهلاً ${c.name} 👋\nده لينك الطلب أونلاين الخاص بيك من ${nm}. من خلاله تقدر تطلب وتختار «آجل» والحساب يتسجل عندنا.\n${stCrLink(c)}\nاللينك ده ليك انت بس، ياريت ماتبعتهوش لحد.`;
+  window.open(`https://wa.me/${egPhone(c.phone)}?text=${encodeURIComponent(t)}`, "_blank");
+}
+function stCrBind(el) {
+  if ($("#stc_buy", el)) $("#stc_buy", el).onclick = () => upsell("debts");
+  const n = $("#stc_n", el); if (!n) return;
+  n.oninput = () => { const c = liveCust().find(x => x.name === n.value.trim()); if (c && c.phone && !$("#stc_p", el).value) $("#stc_p", el).value = c.phone; };
+  $("#stc_add", el).onclick = async () => {
+    const nm = n.value.trim(), ph = $("#stc_p", el).value.trim(), lim = num($("#stc_m", el).value);
+    if (nm.length < 2) return toast("اكتب اسم العميل", "e");
+    if (stPh(ph).length < 10) return toast("اكتب موبايل العميل صح، بيه بنتأكد إن الطلب منه", "e");
+    let c = liveCust().find(x => x.name === nm);
+    if (!c) { c = { id: uid(), name: nm, phone: ph, created: new Date().toISOString() }; S.customers.push(c); }
+    if (c.stk) return toast("العميل ده عنده آجل أونلاين فعلاً", "e");
+    c.phone = ph; c.stk = stCrNewK(); c.stLim = lim > 0 ? lim : 0;
+    audit("آجل أونلاين", "إضافة " + c.name); go("store"); await stCrPub();
+    const m = modal({ title: "✓ " + esc(c.name) + " بقى عنده آجل أونلاين", body: `<p style="margin-top:0;line-height:1.9">ابعتله لينكه الخاص على واتساب، ومنه يطلب ويختار «آجل».</p>`, foot: `<button class="btn g" id="stc_go">${I("wa")} ابعتله اللينك</button><button class="btn o" id="stc_no">بعدين</button>` });
+    $("#stc_go", m).onclick = () => { m.close(); stCrSend(c); }; $("#stc_no", m).onclick = () => m.close();
+  };
+  const byId = id => S.customers.find(x => x.id === id);
+  const fake = bad => { const c = stCrCust()[0], P = S.products.filter(p => num(p.sell) > 0 && num(p.stock) > 0).slice(0, 2); if (!c || !P.length) return toast("مفيش عميل آجل أو أصناف", "e");
+    const o = { id: uid(), oid: "t" + Date.now().toString(36), no: nextNo("sorders"), at: new Date().toISOString(), cust: c.name, phone: bad ? "01299999999" : c.phone, addr: "عنوان تجريبي", note: "", pay: "cr", fee: Math.max(0, num(storeCfg().fee)),
+      items: P.map(p => ({ pid: p.id, name: p.name, qty: 1, price: num(p.sell), unit: p.unit || "" })), st: "new", hist: [] };
+    soCrVerify(o, c.stk); sOrders().push(o); save(); toast("🛒 وصل طلب آجل تجريبي"); stTab = "ord"; go("store"); };
+  if ($("#stc_t1", el)) $("#stc_t1", el).onclick = () => fake(false);
+  if ($("#stc_t2", el)) $("#stc_t2", el).onclick = () => fake(true);
+  $$("[data-stcw]", el).forEach(b => b.onclick = () => stCrSend(byId(b.dataset.stcw)));
+  $$("[data-stcc]", el).forEach(b => b.onclick = () => navigator.clipboard.writeText(stCrLink(byId(b.dataset.stcc))).then(() => toast("✓ اتنسخ لينك العميل")).catch(() => toast("ما اتنسخش", "e")));
+  $$("[data-stce]", el).forEach(b => b.onclick = () => { const c = byId(b.dataset.stce);
+    const m = modal({ title: "أقصى آجل لـ " + esc(c.name), body: `<input class="inp" id="stc_v" inputmode="decimal" value="${num(c.stLim) || ""}" placeholder="سيبها فاضية من غير حد"><p style="color:var(--muted);font-size:13px">لو الطلب هيعدّي الحد، هيوصلك تنبيه على الطلب وانت تقرر.</p>`, foot: `<button class="btn p" id="stc_s">${I("save")} حفظ</button>` });
+    $("#stc_s", m).onclick = () => { const v = num($("#stc_v", m).value); c.stLim = v > 0 ? v : 0; save(); m.close(); go("store"); }; });
+  $$("[data-stcx]", el).forEach(b => b.onclick = async () => { const c = byId(b.dataset.stcx);
+    if (!(await ask(`تشيل الآجل أونلاين من <b>${esc(c.name)}</b>؟<br><span style="color:var(--muted);font-size:13px">لينكه القديم هيفضل يفتح المتجر عادي بس من غير «آجل». حسابه في الآجل زي ما هو.</span>`))) return;
+    delete c.stk; delete c.stLim; audit("آجل أونلاين", "شيل " + c.name); go("store"); await stCrPub(); });
+}
 
 /* TEST ONLY: يجهّز صور الأصناف بنفس طريقة النشر الحقيقي، بس بدل ما تتبعت لفايربيز بتتحفظ في المتصفح عشان صفحة المتجر التجريبية تعرضها */
 async function stTestImgs() {
@@ -2598,7 +2669,7 @@ async function stTestImgs() {
   const chunks = W.filter(w => w.update).map(w => w.update.fields.m.arrayValue.values.map(v => v.stringValue)), bytes = JSON.stringify(chunks).length;
   const c = storeCfg(), q = id => document.getElementById(id), lg = q("st_lg") && q("st_lg").getAttribute("src") || c.logo || "", pays = [...document.querySelectorAll("[data-pay]")].filter(x => x.checked && /^(cod|card|vf|ip)$/.test(x.dataset.pay)).map(x => x.dataset.pay);
   const st = { name: (q("st_n") ? q("st_n").value.trim() : c.name) || S.settings.storeName || "متجري", logo: /^data:image\//.test(lg) ? lg : "", hours: q("st_h") ? q("st_h").value.trim() : c.hours || "", area: q("st_a") ? q("st_a").value.trim() : c.area || "",
-    minOrder: num(q("st_m") ? q("st_m").value : c.minOrder), fee: num(q("st_f") ? q("st_f").value : c.fee), pay: pays.length ? pays : (c.pay || ["cod"]), vf: q("st_vf") ? q("st_vf").value.trim() : c.vf || "", ip: q("st_ip") ? q("st_ip").value.trim() : c.ip || "", open: q("st_o") ? q("st_o").checked : c.open !== false };
+    minOrder: num(q("st_m") ? q("st_m").value : c.minOrder), fee: num(q("st_f") ? q("st_f").value : c.fee), pay: pays.length ? pays : (c.pay || ["cod"]), vf: q("st_vf") ? q("st_vf").value.trim() : c.vf || "", ip: q("st_ip") ? q("st_ip").value.trim() : c.ip || "", open: q("st_o") ? q("st_o").checked : c.open !== false, ck: stCrOn() ? await stCkList() : [] };
   localStorage.setItem("dfst_testimg", JSON.stringify({ name: st.name, st, items, chunks, at: Date.now() }));
   return { n: chunks.reduce((a, c) => a + c.length, 0), docs: chunks.length, kb: Math.round(bytes / 1024) };
 }
@@ -2619,7 +2690,7 @@ function stQrBind(el) {
   const cp = $("#st_cp", el); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(l).then(() => toast("اللينك اتنسخ ✓", "s")).catch(() => toast(l)); };
   const wa = $("#st_wa", el); if (wa) wa.onclick = () => window.open("https://wa.me/?text=" + encodeURIComponent(`اطلب من ${nm} أونلاين واحنا نوصّلك 🛒\n${l}`), "_blank");
   const pr = $("#st_pr", el); if (pr) pr.onclick = () => stQrPrint(l, nm, c);
-  const ti = $("#st_ti", el); if (ti) ti.onclick = async () => { ti.disabled = true; try { const r = await stTestImgs(); $("#st_tr", el).textContent = `${r.n} صورة في ${r.docs} مستند، الحجم ${r.kb} كيلو`; window.open("store-demo2.html", "_blank"); } catch (e) { $("#st_tr", el).textContent = "ما نفعش: " + e.message; } ti.disabled = false; };
+  const ti = $("#st_ti", el); if (ti) ti.onclick = async () => { ti.disabled = true; try { const r = await stTestImgs(); $("#st_tr", el).textContent = `${r.n} صورة في ${r.docs} مستند، الحجم ${r.kb} كيلو`; window.open("store-demo2.html?s=" + S.meta.storeId, "_blank"); } catch (e) { $("#st_tr", el).textContent = "ما نفعش: " + e.message; } ti.disabled = false; };
   const iq = $("#st_iq", el); if (iq) iq.onchange = () => { S.settings.storeQr = iq.checked; save(); toast(iq.checked ? "✓ الكود هيظهر على الفواتير" : "الكود مش هيظهر على الفواتير", "s"); };
 }
 function stQrPrint(l, nm, c) {
@@ -2699,8 +2770,8 @@ function pStore(el) {
       <div id="st_ipw"><label class="f">عنوان إنستاباي</label><input class="inp" id="st_ip" maxlength="60" value="${esc(c.ip || "")}" placeholder="name@instapay" style="direction:ltr"></div>
       <div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:800"><input type="checkbox" id="st_o"${c.open ? " checked" : ""}> المتجر بيستقبل طلبات دلوقتي</label></div>
     </div>
-    <div class="tools" style="margin-top:16px"><button class="btn g" id="st_save">${I("save")} احفظ وانشر</button></div></div>`;
-  stQrBind(el);
+    <div class="tools" style="margin-top:16px"><button class="btn g" id="st_save">${I("save")} احفظ وانشر</button></div></div>` + (S.meta.storePubAt ? stCrCard() : "");
+  stQrBind(el); stCrBind(el);
   if (S.meta.storePubAt) { storeCatBox(el); stTabsBind(el); }
   let logo = c.logo || "";
   const payOn = p => !!$(`[data-pay="${p}"]`, el).checked, vis = () => { $("#st_vfw", el).style.display = payOn("vf") ? "" : "none"; $("#st_ipw", el).style.display = payOn("ip") ? "" : "none"; };
@@ -2723,8 +2794,8 @@ function pStore(el) {
 }
 /* ---- 1.10.0: طلبات المتجر الإلكتروني جوه دفترك ---- */
 const SOST = { new: ["جديد", "b-gray"], prep: ["بيتجهز", "b-low"], out: ["خرج من المحل", "b-ok"], done: ["اتسلّم", "b-ok"], rej: ["اترفض", "b-out"] };
-const SOPAY = { cod: "كاش", card: "فيزا", vf: "فودافون كاش", ip: "إنستاباي" };
-const SOPAYN = { cod: "كاش عند الاستلام", card: "فيزا مع المندوب", vf: "فودافون كاش", ip: "إنستاباي" };
+const SOPAY = { cod: "كاش", card: "فيزا", vf: "فودافون كاش", ip: "إنستاباي", cr: "آجل" };
+const SOPAYN = { cod: "كاش عند الاستلام", card: "فيزا مع المندوب", vf: "فودافون كاش", ip: "إنستاباي", cr: "📒 آجل على حسابه" };
 const sOrders = () => S.sorders || (S.sorders = []);
 const soTot = o => r2((o.items || []).reduce((a, x) => a + num(x.qty) * num(x.price), 0) + num(o.fee));
 const fsOut = v => !v ? null : "stringValue" in v ? v.stringValue : "integerValue" in v ? +v.integerValue : "doubleValue" in v ? v.doubleValue : "booleanValue" in v ? v.booleanValue
@@ -2750,6 +2821,7 @@ async function storeOrdPull(manual) {
       items.forEach(i => { const p = i.pid && prodById(i.pid); if (p && !isDemo(p)) { i.name = p.name; i.price = num(p.sell); i.unit = p.unit || i.unit; } else i.miss = 1; });
       const o = { id: uid(), oid: id, no: nextNo("sorders"), at: typeof d.at === "string" ? new Date(d.at).toISOString() : new Date().toISOString(), cust: String(d.name || "").slice(0, 60), phone: String(d.phone || "").replace(/[^0-9+]/g, "").slice(0, 16),
         addr: String(d.addr || "").slice(0, 300), note: String(d.note || "").slice(0, 300), pay: SOPAY[d.pay] ? d.pay : "cod", fee: Math.max(0, num(storeCfg().fee)), items, st: "new", hist: [] };
+      if (o.pay === "cr") soCrVerify(o, d.k);
       sOrders().push(o); fresh.push(o);
     }
     S.meta.storeOrdChk = Date.now();
@@ -2763,6 +2835,14 @@ async function storeOrdPull(manual) {
     soPushPending();
     return fresh.length;
   } catch (e) { console.warn("store orders", e); return -1; } finally { soBusy = false; }
+}
+// الآجل بس لعميل الكود ده، وبنتأكد من الرقم والحد
+function soCrVerify(o, k) {
+  const c = stCrOn() && typeof k === "string" && k.length >= 8 ? stCrCust().find(x => x.stk === k) : null;
+  if (!c) { o.pay = "cod"; o.crWarn = "العميل اختار آجل بس اللينك بتاعه مش في قائمة الآجل أونلاين، فالطلب اتحسب كاش عند الاستلام."; return; }
+  o.cid = c.id; o.crName = c.name;
+  if (stPh(c.phone) && stPh(c.phone) !== stPh(o.phone)) o.crWarn = `رقم الموبايل في الطلب مختلف عن رقم ${c.name} عندك. اتأكد إن الطلب منه قبل ما تخرّجه.`;
+  else if (num(c.stLim) && custBalance(c.id) + soTot(o) > num(c.stLim)) o.crWarn = `الطلب ده هيخلّي حساب ${c.name} ${fmt(custBalance(c.id) + soTot(o))}، وده أكتر من الحد بتاعه (${fmt(c.stLim)}).`;
 }
 async function soPush(o, f) {
   const keys = Object.keys(f), t = await fbToken();
@@ -2781,7 +2861,8 @@ function soMakeInvoice(o) {
   const items = o.items.map(i => { const p = !i.miss && prodById(i.pid); return { ...(p ? { pid: p.id } : {}), name: i.name, qty: i.qty, price: i.price, cost: p ? costOf(p) : 0, unit: i.unit }; });
   if (num(o.fee)) items.push({ name: "توصيل", qty: 1, price: num(o.fee), cost: 0, unit: "خدمة" });
   const sub = r2(items.reduce((a, x) => a + x.qty * x.price, 0));
-  const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub, discount: 0, total: sub, method: SOPAY[o.pay] || "كاش", customer: o.cust, cid: "", phone: o.phone.replace(/\D/g, ""), paid: sub, status: "paid",
+  const cc = o.pay === "cr" && o.cid && liveCust().find(x => x.id === o.cid), cr = !!cc;
+  const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub, discount: 0, total: sub, method: cr ? "آجل" : (o.pay === "cr" ? "كاش" : SOPAY[o.pay] || "كاش"), customer: cr ? cc.name : o.cust, cid: cr ? cc.id : "", phone: o.phone.replace(/\D/g, ""), paid: cr ? 0 : sub, status: "paid",
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "", src: "store", sno: o.no };
   inv.items.forEach(x => { const p = x.pid && prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); stockMove(p, -bq(x), 0, "طلب أونلاين", "#" + inv.no); } });
   S.invoices.push(inv); statsSoon(15000);
@@ -2826,6 +2907,7 @@ function storeOrdersView(el) {
       ${o.addr ? `<div style="color:var(--muted);font-size:14px">📍 ${esc(o.addr)}</div>` : ""}${o.note ? `<div style="font-size:14px;margin-top:4px">📝 ${esc(o.note)}</div>` : ""}
       <table class="t" style="margin-top:10px">${o.items.map(i => `<tr><td>${esc(i.name)}${i.miss ? ' <span class="badge b-out">مش لاقيينه في الأصناف</span>' : ""}</td><td style="white-space:nowrap">× ${fmt(i.qty)} ${esc(i.unit || "")}</td><td class="money">${fmt(i.qty * i.price)}</td></tr>`).join("")}
         ${num(o.fee) ? `<tr><td>التوصيل</td><td></td><td class="money">${fmt(o.fee)}</td></tr>` : ""}<tr><td><b>الإجمالي</b></td><td>${esc(SOPAYN[o.pay] || "")}</td><td class="money"><b>${fmt(soTot(o))}</b></td></tr></table>
+      ${o.pay === "cr" && o.crName ? `<div style="font-size:13px;margin-top:8px">📒 هيتسجل على حساب <b>${esc(o.crName)}</b> في الآجل</div>` : ""}${o.crWarn && ["new", "prep"].includes(o.st) ? `<div class="banner y" style="margin:10px 0 0">${I("alert")}<span>${esc(o.crWarn)}</span></div>` : ""}
       ${short.length && ["new", "prep"].includes(o.st) ? `<div class="banner r" style="margin:10px 0 0">${I("alert")}<span>الرصيد عندك أقل من المطلوب في: ${short.map(i => esc(i.name)).join("، ")}</span></div>` : ""}
       ${miss.length && ["new", "prep"].includes(o.st) ? `<div class="banner y" style="margin:10px 0 0">${I("alert")}<span>فيه صنف مش موجود في أصنافك دلوقتي، راجع السعر مع العميل.</span></div>` : ""}
       ${o.msg && o.st === "rej" ? `<div style="color:var(--muted);font-size:13px;margin-top:8px">سبب الرفض: ${esc(o.msg)}</div>` : ""}${o.invNo ? `<div style="color:var(--muted);font-size:13px;margin-top:8px">اتعملت فاتورة ${esc(o.invNo)}</div>` : ""}
