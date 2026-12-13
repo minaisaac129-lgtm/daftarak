@@ -2598,6 +2598,7 @@ function storeCatBox(el) {
 }
 function pStore(el) {
   if (!storeOn()) { storeLocked(el); if (FB && FB.apiKey && navigator.onLine && (!S.meta.storeClaimed || !S.meta.storeChk || Date.now() - S.meta.storeChk > 60e3)) storeSync(true).then(ok => { if (ok && storeOn() && $("#stBuy")) go("store"); }); return; }
+  S.meta.storePubAt = S.meta.storePubAt || new Date().toISOString();
   if (S.meta.storePubAt && stTab === "ord") return storeOrdersView(el);
   const c = storeCfg(), e = storeExp(), ck = p => (c.pay || []).includes(p) ? " checked" : "";
   el.innerHTML = (S.meta.storePubAt ? stTabs(sOrders().filter(o => ["new", "prep", "out"].includes(o.st)).length) : "") + `<div class="card" style="max-width:760px;margin:10px auto;padding:22px">
