@@ -129,7 +129,7 @@ function render() {
     <div class="bar"><input class="search" id="q" placeholder="🔎 دوّر على صنف" value="${esc(q)}" autocomplete="off">
       ${(CAT.cats || []).filter(Boolean).length > 1 ? `<div class="cats"><button class="cat${curCat < 0 ? " on" : ""}" data-c="-1">الكل</button>${CAT.cats.map((c, i) => c ? `<button class="cat${curCat === i ? " on" : ""}" data-c="${i}">${esc(c)}</button>` : "").join("")}</div>` : ""}</div>
     <div class="grid" id="grid"></div>
-    <div class="foot">طلبك بيوصل للمحل على طول · <a href="#" id="track">تابع طلبك</a><br>المتجر شغال بـ <a href="https://daftarak-eg.github.io/" target="_blank" rel="noopener">دفترك</a></div></div>
+    <div class="foot">طلبك بيوصل للمحل على طول، <a href="#" id="track">تابع طلبك</a><br>المتجر شغال بـ <a href="https://daftarak-eg.github.io/" target="_blank" rel="noopener">دفترك</a></div></div>
     <div class="cart"><div class="in"><div><div style="font-weight:800" id="cn"></div><div style="color:var(--muted);font-size:13px" id="ct"></div></div><button class="go" id="go">كمّل الطلب</button></div></div>`);
   $("#q").oninput = e => { q = e.target.value.trim(); grid(); };
   $$("[data-c]").forEach(b => b.onclick = () => { curCat = +b.dataset.c; $$("[data-c]").forEach(x => x.classList.toggle("on", x === b)); grid(); });
@@ -151,7 +151,7 @@ function card(x) {
 function bump(id, d) { const x = item(id); if (!x || !x.a) return; const s = step(x.u); cart[id] = Math.max(0, r2((cart[id] || 0) + d * s)); if (!cart[id]) delete cart[id]; saveCart(); grid(); }
 function bar() {
   const L = lines(), s = sub();
-  $("#cn").textContent = L.length ? `${L.length.toLocaleString("ar-EG")} صنف · ${fmt(s)}` : "السلة فاضية";
+  $("#cn").textContent = L.length ? `${L.length.toLocaleString("ar-EG")} صنف، ${fmt(s)}` : "السلة فاضية";
   $("#ct").textContent = ST.minOrder && s < ST.minOrder ? `فاضل ${fmt(ST.minOrder - s)} على أقل طلب` : ST.fee ? `+ التوصيل ${fmt(ST.fee)}` : "";
   $("#go").disabled = !L.length || ST.open === false || (ST.minOrder && s < ST.minOrder);
 }
@@ -235,7 +235,7 @@ async function track() {
   let H = []; try { H = JSON.parse(localStorage.getItem(KEY + "_orders") || "[]"); } catch { }
   if (!H.length) return sheet(`<h2>طلباتك</h2><div style="color:var(--muted)">لسه ما طلبتش من الموبايل ده.</div><div style="text-align:center;margin-top:12px"><button class="x" id="cl">قفل</button></div>`), $("#cl").onclick = close;
   const o = H[0]; let st = null;
-  sheet(`<h2>آخر طلب</h2><div>رقم الطلب: <b dir="ltr">${esc(o.id.toUpperCase())}</b> · ${fmt(o.total)}</div><div id="ts" style="margin-top:10px;color:var(--muted)">بنشوف حالته...</div><div style="text-align:center;margin-top:12px"><button class="x" id="cl">قفل</button></div>`);
+  sheet(`<h2>آخر طلب</h2><div>رقم الطلب: <b dir="ltr">${esc(o.id.toUpperCase())}</b>، ${fmt(o.total)}</div><div id="ts" style="margin-top:10px;color:var(--muted)">بنشوف حالته...</div><div style="text-align:center;margin-top:12px"><button class="x" id="cl">قفل</button></div>`);
   $("#cl").onclick = close;
   if (DEMO) { $("#ts").innerHTML = `<div class="msg g">المحل بيجهّز طلبك</div>`; return; }
   try { const t = await token(), r = await fetch(`${FSB}/storeOrders/${sid}/o/${o.id}`, { headers: { Authorization: "Bearer " + t.idToken } }); if (r.ok) st = fromF((await r.json()).fields); } catch { }
