@@ -2795,8 +2795,9 @@ function soSet(o, st, msg) {
   if (st === "done") o.doneAt = new Date().toISOString();
   audit("طلب أونلاين", `#${o.no} ${SOST[was][0]} ← ${SOST[st][0]}`);
   save(); soSync(o); topChips();
-  if (inv && o.phone) { const txt = invoiceText(inv) + "\n\nطلبك خرج من المحل وفي الطريق ليك 🛵"; window.open(`https://wa.me/${egPhone(o.phone)}?text=${encodeURIComponent(txt)}`, "_blank"); }
   go("store");
+  // صورة الفاتورة نفسها (زي فاتورة الواتساب في الكاشير)، وجزء من إضافة المتجر فمش محتاجة إضافة الواتساب
+  if (inv && o.phone) shareInvoice(inv, "img", "طلبك خرج من المحل وفي الطريق ليك 🛵");
 }
 function soReject(o) {
   const m = modal({ title: `ترفض الطلب #${o.no}؟`, body: `<p style="margin-top:0">العميل هيشوف إن المحل ما قدرش ينفّذ الطلب. تقدر تكتب له السبب.</p><input class="inp" id="so_r" maxlength="200" placeholder="مثلاً: الصنف خلص، أو العنوان بعيد عن مناطق التوصيل">`,
@@ -3543,7 +3544,7 @@ function sendFileModal(o) {
   const cl = m.close; m.close = () => { cl(); setTimeout(() => { URL.revokeObjectURL(url); URL.revokeObjectURL(furl); }, 60000); };
   return m;
 }
-async function shareInvoice(inv, kind) {
+async function shareInvoice(inv, kind, extra) {
   if (!inv) return;
   if (!kind) {
     const m = modal({ title: "📲 تبعت الفاتورة إزاي؟", body: `<div class="grid" style="grid-template-columns:1fr 1fr;gap:12px">
@@ -3552,7 +3553,7 @@ async function shareInvoice(inv, kind) {
     $$("[data-k]", m).forEach(b => b.onclick = () => { m.close(); shareInvoice(inv, b.dataset.k); });
     return;
   }
-  const text = `أهلاً${inv.customer ? " " + inv.customer : ""} 👋\nدي فاتورتك رقم ${invLabel(inv)} من ${S.settings.storeName || "المحل"}\nالإجمالي: ${fmt(inv.total)} ${cur()}`;
+  const text = `أهلاً${inv.customer ? " " + inv.customer : ""} 👋\nدي فاتورتك رقم ${invLabel(inv)} من ${S.settings.storeName || "المحل"}\nالإجمالي: ${fmt(inv.total)} ${cur()}` + (extra ? "\n" + extra : "");
   toast("بجهز الفاتورة…");
   const blob = await invoicePNG(inv); if (!blob) return toast("مقدرتش أعمل الصورة", "e");
   const pdf = kind === "pdf", fblob = pdf ? await imgToPDF(blob) : blob;
