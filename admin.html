@@ -134,7 +134,7 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, OWNERS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
 const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}, {"bit": 8, "name": "محلات الموبايلات (شراء وبيع المستعمل)", "price": 300}, {"bit": 10, "name": "المحافظ الإلكترونية (مخفية — بتظهر بس لما تفعّلها)", "price": 0}, {"bit": 11, "name": "تحكم كامل للمالك (مخفية)", "price": 900}], EXTRA_BITS = [8, 10, 11], BASE = 699, BUNDLE = 1100, PLAN_P = { 31: 200, 182: 1000, 365: 1700 }, REF = 20, ALL_BIT = 9;
 
@@ -235,9 +235,9 @@ Object.assign(L.ar, { vShops: "المحلات", vDevs: "كل الأجهزة", sh
   newDevs: "أجهزة جديدة آخر 14 يوم", devsMix: "الأجهزة", devLinked: "{0} أجهزة مربوطة ببعض", devSolo: "جهاز واحد", mainDev: "الأساسي", lastSeen: "آخر ظهور", invs: "فواتير", prods: "أصناف", ver: "النسخة", showMore: "اعرض كمان {0}", noShop: "محل من غير اسم", waitLink: "+ أجهزة لسه ما حدّثتش" });
 Object.assign(L.en, { vShops: "Shops", vDevs: "All devices", shopsN: "{0} shops • {1} devices", hGreet: "Hello 👋 here is Daftarak today", hShops: "Shops", hDevs: "Devices", hBuy: "Paying", hOpen: "Open now", hConv: "Conversion",
   newDevs: "New devices, last 14 days", devsMix: "Devices", devLinked: "{0} linked devices", devSolo: "Single device", mainDev: "Main", lastSeen: "Last seen", invs: "Invoices", prods: "Products", ver: "Version", showMore: "Show {0} more", noShop: "Unnamed shop", waitLink: "+ devices not updated yet" });
-Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", locks: "مفاتيح وكوالين", other: "محل تاني" });
-Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts", locks: "Keys & locks" });
-const TYPE_KEYS = ["grocery", "clothes", "mobile", "hardware", "locks", "books", "beauty", "spices", "decor", "frozen", "butcher", "poultry", "smoke", "veg", "iron", "paints", "sweets", "homeware", "toys", "other"];
+Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", locks: "مفاتيح وكوالين", medical: "أجهزة ومستلزمات طبية", other: "محل تاني" });
+Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts", locks: "Keys & locks", medical: "Medical devices & supplies" });
+const TYPE_KEYS = ["grocery", "clothes", "mobile", "hardware", "locks", "medical", "books", "beauty", "spices", "decor", "frozen", "butcher", "poultry", "smoke", "veg", "iron", "paints", "sweets", "homeware", "toys", "other"];
 const OLD_T = { "كهربا وسباكة": "hardware", "مكتبة": "books", "عطارة وبن": "spices" };
 const typeKey = v => OLD_T[v] || Object.keys(L.ar.types).find(k => L.ar.types[k] === v) || "";
 const normT = v => { const k = typeKey(v); return k ? L.ar.types[k] : (v || ""); };
@@ -575,7 +575,70 @@ function renderGen() {
     $("#copy").textContent = t("saving"); await saveSale();
     $("#copy").textContent = t("saved"); setTimeout(() => $("#copy").textContent = t("copySave"), 1600); };
   $("#all").click();   // باقة واحدة: كل المميزات متعلّمة من الأول
+  addRestoreTools(el);
 }
+/* ================= 1.9.9: استرجاع نسخ الأمان ونقل الاشتراك ================= */
+const waNormA = v => { let d = String(v || "").replace(/[^0-9]/g, ""); if (d.startsWith("0020")) d = d.slice(3); else if (d.startsWith("20") && d.length === 12) d = d.slice(1); return d; };
+const devOk = v => /^DF-[A-Z0-9]{8}$/.test(v);
+async function oldLicense(oldDev) {
+  try { const l = await getDoc(doc(db, "licenses", oldDev)); const k = l.exists() && l.data().key;
+    if (k && k.startsWith("DF2.")) { const b = k.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); const p = JSON.parse(atob(b + "=".repeat((4 - b.length % 4) % 4))); if (p.d === oldDev) return { m: p.m, x: p.x || 0 }; } } catch {}
+  const r = rows.find(x => x.dev === oldDev && x.activated); return r ? { m: +r.mask || 1, x: typeof r.licExp === "number" ? r.licExp : 0 } : null;
+}
+async function transferSub(oldDev, newDev, extra = {}) {
+  const lic = await oldLicense(oldDev); if (!lic) return "none";
+  const now = new Date().toISOString(), key = await tokenV2(newDev, lic.m, lic.x);
+  await setDoc(doc(db, "licenses", newDev), { key, mask: lic.m, at: now, by: me || "" });
+  await setDoc(doc(db, "revocations", oldDev), { at: now, reason: "اتنقل الاشتراك لجهاز جديد " + newDev, by: me || "" });
+  const oc = custList.filter(x => x.dev === oldDev).slice(-1)[0] || {};
+  await saveCustomer({ at: now, dev: newDev, name: extra.name || oc.name || "", phone: extra.phone || oc.phone || "", type: oc.type || "", src: oc.src || "", addons: oc.addons || "", total: 0, note: "نقل اشتراك من " + oldDev, plan: oc.plan || (lic.x ? "" : "دائم"), exp: lic.x || 0 });
+  return "ok";
+}
+function addRestoreTools(el) {
+  if (!LICPRIV()) return;
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="card" style="margin-top:16px"><h3>☁️ استرجاع نسخ الأمان</h3><p class="mut" style="margin:-6px 0 12px">العميل يدوس «عندك بيانات على جهاز قديم؟» في البرنامج الجديد ويبعتلك رقم الواتساب وكود الجهاز الجديد.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px"><input class="inp" id="rs_ph" placeholder="رقم الواتساب" inputmode="tel"><input class="inp" id="rs_dev" placeholder="كود الجهاز الجديد DF-…" style="direction:ltr"><button class="btn y" id="rs_find">دوّر</button></div>
+    <div id="rs_out" style="margin-top:12px"></div></div>
+    <div class="card" style="margin-top:16px"><h3>🔁 نقل الاشتراك لجهاز تاني</h3><p class="mut" style="margin:-6px 0 12px">بيفعّل الجهاز الجديد بنفس الإضافات والمدة، ويوقف الجهاز القديم.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><input class="inp" id="tr_old" placeholder="كود الجهاز القديم" style="direction:ltr"><input class="inp" id="tr_new" placeholder="كود الجهاز الجديد" style="direction:ltr">
+    <input class="inp" id="tr_name" placeholder="اسم المحل الجديد (لو اتغير)"><input class="inp" id="tr_ph" placeholder="رقم العميل الجديد (لو اتغير)" inputmode="tel"></div>
+    <div class="tools" style="margin-top:10px"><button class="btn y" id="tr_go">انقل الاشتراك</button></div></div>`;
+  el.appendChild(box);
+  const up = v => String(v || "").trim().toUpperCase();
+  $("#tr_go").onclick = async e => { const o = up($("#tr_old").value), n = up($("#tr_new").value);
+    if (!devOk(o) || !devOk(n) || o === n) return toast("اكتب كودين أجهزة صح ومختلفين");
+    if (!confirm(`هنفعّل ${n} بنفس اشتراك ${o}، و${o} هيتوقف. نكمّل؟`)) return;
+    e.target.disabled = true;
+    try { const r = await transferSub(o, n, { name: $("#tr_name").value.trim(), phone: $("#tr_ph").value.trim() });
+      toast(r === "ok" ? "✓ الاشتراك اتنقل، وهيوصل للجهاز الجديد وهو فاتح على النت" : "الجهاز القديم مش متفعّل، مفيش اشتراك ينتقل"); if (r === "ok") await reload(); }
+    catch (x) { console.error(x); toast("مقدرناش ننقل الاشتراك"); } e.target.disabled = false; };
+  $("#rs_find").onclick = async () => {
+    const ph = waNormA($("#rs_ph").value), nd = up($("#rs_dev").value), out = $("#rs_out");
+    if (ph.length < 10) return toast("اكتب رقم الواتساب صح"); if (!devOk(nd)) return toast("اكتب كود الجهاز الجديد صح");
+    out.innerHTML = `<span class="mut">${t("loading")}</span>`;
+    try {
+      const [bs, rq] = await Promise.all([getDocs(query(collection(db, "bk"), where("phone", "==", ph))), getDocs(query(collection(db, "rsReq"), where("dev", "==", nd)))]);
+      const ts = v => v && v.toDate ? v.toDate().getTime() : 0;
+      const req = rq.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => ts(b.at) - ts(a.at))[0];
+      const cps = bs.docs.map(d => ({ dev: d.id, ...d.data() })).filter(x => x.dev !== nd).sort((a, b) => ts(b.at) - ts(a.at));
+      if (!req) { out.innerHTML = `<div class="warn">الجهاز ${esc(nd)} لسه ما طلبش استرجاع. خلّي العميل يدوس «عندك بيانات على جهاز قديم؟» ويكتب رقمه.</div>`; return; }
+      if (!cps.length) { out.innerHTML = `<div class="warn">مفيش نسخ أمان على الرقم ${esc(ph)}.${req.phone !== ph ? " العميل كتب رقم " + esc(req.phone) + " في طلبه." : ""}</div>`; return; }
+      out.innerHTML = (req.phone !== ph ? `<div class="warn" style="margin-bottom:8px">انتبه: العميل كتب في طلبه رقم ${esc(req.phone)}</div>` : "") + cps.map((x, i) => {
+        const at = x.at && x.at.toDate ? x.at.toDate() : null, act = rows.find(r => r.dev === x.dev && r.activated);
+        return `<div style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px">
+          <div><b>${esc(x.name || "—")}</b> <span class="mono">${esc(x.dev)}</span><br><small class="mut">آخر نسخة: ${at ? at.toLocaleString("ar-EG") : "—"} · ${act ? "متفعّل" : "مش متفعّل"}</small></div>
+          <div style="display:flex;gap:8px;align-items:center">${act ? `<label class="mut" style="font-size:12px"><input type="checkbox" data-tr="${i}" checked> انقل الاشتراك</label>` : ""}<button class="btn y" data-go="${i}">استرجع على ${esc(nd)}</button></div></div>`; }).join("");
+      out.querySelectorAll("[data-go]").forEach(b => b.onclick = async () => { const x = cps[+b.dataset.go], cb = out.querySelector(`[data-tr="${b.dataset.go}"]`), tr = cb && cb.checked;
+        if (!confirm(`نرجّع بيانات ${x.name || x.dev} على الجهاز ${nd}${tr ? " وننقل الاشتراك ونوقف " + x.dev : ""}؟`)) return;
+        b.disabled = true;
+        try { await setDoc(doc(db, "rsGrant", req.uid), { bk: x.dev, phone: ph, dev: nd, exp: new Date(Date.now() + 3 * 864e5), by: me || "", at: new Date().toISOString() });
+          let msg = "✓ اتوافق، والبيانات هترجع على الجهاز الجديد خلال ثواني"; if (tr) msg += (await transferSub(x.dev, nd)) === "ok" ? " والاشتراك اتنقل" : "";
+          toast(msg); b.textContent = "✓"; if (tr) await reload(); } catch (e) { console.error(e); toast("مقدرناش نوافق، اتأكد إن قواعد 1.9.9 اتنشرت"); b.disabled = false; } });
+    } catch (e) { console.error(e); out.innerHTML = `<div class="warn">مقدرناش نجيب النسخ. لو قواعد Firebase الجديدة لسه ما اتنشرتش انشرها الأول.</div>`; }
+  };
+}
+
 
 /* ================= customers ================= */
 function renderCust() {
