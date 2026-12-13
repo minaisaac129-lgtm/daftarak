@@ -148,7 +148,7 @@ function card(x) {
   return `<div class="it${x.a ? "" : " out"}"><div class="n">${esc(x.n)}</div><div class="p">${fmt(x.p)} <span class="u">/ ${esc(x.u || "قطعة")}</span></div>
     ${!x.a ? `<div class="tag">خلص</div>` : closed ? "" : n ? `<div class="qty"><button data-add="${esc(x.i)}">+</button><b>${n.toLocaleString("ar-EG")}</b><button data-dec="${esc(x.i)}">−</button></div>` : `<button class="add" data-add="${esc(x.i)}">أضف</button>`}</div>`;
 }
-function bump(id, d) { const x = item(id); if (!x || !x.a) return; const s = step(x.u); cart[id] = Math.max(0, r2((cart[id] || 0) + d * s)); if (!cart[id]) delete cart[id]; saveCart(); grid(); }
+function bump(id, d) { const x = item(id); if (!x || !x.a) return; const s = step(x.u), c0 = cart[id] || 0; cart[id] = !c0 && d > 0 ? 1 : Math.max(0, r2(c0 + d * s)); if (!cart[id]) delete cart[id]; saveCart(); grid(); }
 function bar() {
   const L = lines(), s = sub();
   $("#cn").textContent = L.length ? `${L.length.toLocaleString("ar-EG")} صنف، ${fmt(s)}` : "السلة فاضية";
