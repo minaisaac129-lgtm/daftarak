@@ -2596,7 +2596,10 @@ async function stTestImgs() {
   try { S.meta.storeImgSig = ""; S.meta.storeImgN = 0; S.meta.storeExpRaw = new Date(Date.now() + 40 * 864e5).toISOString(); await storeImgPush({ idToken: "" }, items); }
   finally { fsCommit = real; P.forEach((p, k) => { p.image = keep[k]; delete p.__ti; }); Object.assign(S.meta, { storeImgSig: m0.sig, storeImgN: m0.n, storeExpRaw: m0.x }); }
   const chunks = W.filter(w => w.update).map(w => w.update.fields.m.arrayValue.values.map(v => v.stringValue)), bytes = JSON.stringify(chunks).length;
-  localStorage.setItem("dfst_testimg", JSON.stringify({ name: storeCfg().name || S.settings.storeName || "متجري", items, chunks, at: Date.now() }));
+  const c = storeCfg(), q = id => document.getElementById(id), lg = q("st_lg") && q("st_lg").getAttribute("src") || c.logo || "", pays = [...document.querySelectorAll("[data-pay]")].filter(x => x.checked && /^(cod|card|vf|ip)$/.test(x.dataset.pay)).map(x => x.dataset.pay);
+  const st = { name: (q("st_n") ? q("st_n").value.trim() : c.name) || S.settings.storeName || "متجري", logo: /^data:image\//.test(lg) ? lg : "", hours: q("st_h") ? q("st_h").value.trim() : c.hours || "", area: q("st_a") ? q("st_a").value.trim() : c.area || "",
+    minOrder: num(q("st_m") ? q("st_m").value : c.minOrder), fee: num(q("st_f") ? q("st_f").value : c.fee), pay: pays.length ? pays : (c.pay || ["cod"]), vf: q("st_vf") ? q("st_vf").value.trim() : c.vf || "", ip: q("st_ip") ? q("st_ip").value.trim() : c.ip || "", open: q("st_o") ? q("st_o").checked : c.open !== false };
+  localStorage.setItem("dfst_testimg", JSON.stringify({ name: st.name, st, items, chunks, at: Date.now() }));
   return { n: chunks.reduce((a, c) => a + c.length, 0), docs: chunks.length, kb: Math.round(bytes / 1024) };
 }
 setTimeout(() => stTestImgs().then(r => console.log("test imgs", r)).catch(e => console.warn(e)), 4000);

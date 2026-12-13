@@ -110,7 +110,7 @@ async function boot() {
   if (!ST) return fail("المتجر ده مش موجود", "ممكن يكون المحل لسه ما فتحهوش.");
   if (!(ST.exp instanceof Date) || ST.exp < new Date()) return fail(`متجر ${esc(ST.name)} مش متاح دلوقتي`, "كلّم المحل مباشرة.");
   CAT = CAT && Array.isArray(CAT.items) ? CAT : { items: [], cats: [] };
-  try { const T = JSON.parse(localStorage.getItem("dfst_testimg") || "null"); if (T && T.items && T.items.length) { CAT = { items: T.items, cats: [""] }; ST = { ...ST, name: T.name, offers: [] }; } } catch { }
+  try { const T = JSON.parse(localStorage.getItem("dfst_testimg") || "null"); if (T && T.items && T.items.length) { CAT = { items: T.items, cats: [""] }; ST = { ...ST, ...(T.st || {}), name: (T.st && T.st.name) || T.name, offers: [] }; } } catch { }
   document.title = ST.name + " | اطلب أونلاين";
   render(); loadImgs();
 }
