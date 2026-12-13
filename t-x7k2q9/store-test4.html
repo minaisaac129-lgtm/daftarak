@@ -2586,7 +2586,7 @@ async function storeImgPush(t, items) {
 /* ---- 1.10.0: الآجل أونلاين لعملاء معيّنين: كل عميل ليه لينك خاص بيه (كود سري)، وصفحة المتجر بتعرض «آجل» بس لصاحب الكود.
    اللي بيتنشر على النت بصمة الكود بس (مش الكود ولا اسم ولا رقم العميل)، ودفترك بيتأكد من العميل والرقم والحد قبل ما يسجّل الآجل ---- */
 const stCrNewK = () => (stNewId() + stNewId()).slice(0, 12);
-const stCrOn = () => has("debts");
+const stCrOn = () => true; // TEST ONLY: the trial device has no debts add-on
 const stCrCust = () => liveCust().filter(c => c.stk);
 const stCrLink = c => "https://minaisaac129-lgtm.github.io/daftarak/t-x7k2q9/store-demo2.html?s=" + S.meta.storeId + "&k=" + c.stk;
 const stPh = v => String(v || "").replace(/\D/g, "").slice(-10);
