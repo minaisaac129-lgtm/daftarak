@@ -397,13 +397,16 @@ function renderTrack() {
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
   const pct = n ? Math.round(act / n * 100) : 0;
-  const gOf = r => r.link ? "L:" + r.link : "S:" + (r.dev || r._id), G = {}; rows.forEach(r => { (G[gOf(r)] = G[gOf(r)] || []).push(r); });
+  const UF = {}, uf = k => { while (UF[k] && UF[k] !== k) k = UF[k]; return k; }, uj = (a, b) => { a = uf(a); b = uf(b); if (a !== b) UF[b] = a; };
+  const phN = r => { const d = String(r.phone || (r.c && r.c.phone) || "").replace(/\D/g, "").replace(/^(002|20)/, "0"); return d.length >= 10 ? "P:" + d : ""; };
+  rows.forEach(r => { const k0 = r.link ? "L:" + r.link : "S:" + (r.dev || r._id); UF[k0] = UF[k0] || k0; const p = phN(r); if (p) { UF[p] = UF[p] || p; uj(p, k0); } });
+  const gOf = r => uf(r.link ? "L:" + r.link : "S:" + (r.dev || r._id)), G = {}; rows.forEach(r => { (G[gOf(r)] = G[gOf(r)] || []).push(r); });
   const realG = Object.values(G).filter(g => g.some(r => !isTest(r))), shopsN = realG.length, shopsAct = realG.filter(g => g.some(r => r.activated)).length;
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; }), perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(+d + 864e5)).length), pmx = Math.max(1, ...perDay);
   const tot3 = dc.pc + dc.mobile + dc.unk || 1, a1 = dc.pc / tot3 * 360, a2 = a1 + dc.mobile / tot3 * 360;
   const RANK = { act: 0, soon: 1, trial: 2, exp: 3 }, COL = ["#0F2744", "#0F9D8A", "#2563EB", "#7C3AED", "#F59E0B", "#DB2777", "#16A34A", "#DC2626"];
   const match = r => (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : r.st[2] === filter)) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
-  const groups = Object.values(G).filter(g => g.some(match)).map(g => { g = g.slice().sort((x, y) => (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const st = g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
+  const groups = Object.values(G).filter(g => g.some(match)).map(g => { const paidD = d => custList.some(c => c.dev === d && (+c.total || 0) > 0) ? 1 : 0; g = g.slice().sort((x, y) => paidD(y.dev) - paidD(x.dev) || (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const st = g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
     const nm = (g.find(r => r.c.name) || {}).c?.name || (g.find(r => r.linkName) || {}).linkName || ""; return { g, st, last, nm, test: g.every(isTest), open: g.some(isOpen) }; }).sort((x, y) => (y.open - x.open) || y.last - x.last);
   const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A" };
   const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button>` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
