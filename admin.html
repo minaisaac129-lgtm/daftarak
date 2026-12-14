@@ -457,6 +457,10 @@ const waMsg = (st, nm) => { const hi = "أهلاً" + (nm ? " " + nm : "") + " �
   if (st === "exp") return hi + "⏰ تجربتك لدفترك خلصت... بس محلك لسه محتاجه!\n\nأصنافك وفواتيرك وكل بياناتك محفوظة زي ما هي، مستنياك ترجع تكمّل 💪\n\n✅ فواتير وكاشير في ثواني\n✅ المخزن والأجل والديون متسجلين\n✅ تقارير ومكسبك يوم بيوم\n🆕 ودلوقتي كمان متجر أونلاين لمحلك\n\nاشترك وكمّل من مكانك:\n📅 شهر بـ 200 ج\n📅 6 شهور بـ 1000 ج\n🔥 سنة بـ 1700 ج (الأوفر)\n\nابعت «اشترك» هنا، والتفعيل يوصلك لوحده والنت شغال 🚀";
   if (st === "soon") return hi + "⏳ تجربتك قربت تخلص! لو البرنامج عاجبك، اشترك دلوقتي وكمّل من غير ما توقف، وكل أصنافك وفواتيرك هتفضل زي ما هي.\n\n📅 شهر بـ 200 ج · 6 شهور بـ 1000 ج · 🔥 سنة بـ 1700 ج\n\nابعت «اشترك» هنا ونفعّلك في دقايق 🚀";
   return hi + "حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏"; };
+/* واتساب ويب بيبوّظ الإيموجي اللي جاية من wa.me، فبنستخدم api.whatsapp.com، وبننسخ الرسالة كمان احتياطي */
+const waHref = (ph, m) => "https://api.whatsapp.com/send?phone=" + waNum(ph) + "&text=" + encodeURIComponent(m);
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-wam]"); if (!a) return;
+  try { navigator.clipboard.writeText(a.dataset.wam).then(() => toast("✓ الرسالة اتنسخت كمان. لو الإيموجي ظهرت غلط، امسح اللي في الخانة واعمل لصق")); } catch { } });
 /* ================= tracking ================= */
 function status(r) {
   if (r.activated) return ["sAct", "b-ok", "act"];
@@ -507,7 +511,7 @@ function renderTrack() {
       ${sb && !x.test ? `<div class="sh-sub ${sb.cls}"><span>💳 <b>${t("subT")}${sb.plan ? ": " + esc(sb.plan) : ""}</b> · ${!sb.known ? t("subUnk") : !sb.exp ? t("subLife") : esc(t("subTo", sb.to)) + " · " + esc(sb.big)}</span><em>${sb.paid ? t("subPaid", nf(sb.paid)) : t("subNone")}</em></div>` : ""}
       <div class="sh-dv">${x.g.map((r, i) => dvRow(r, i, many)).join("")}${pend}</div>
       ${hwOf(x.g).length ? `<div class="sh-hw"><span>🖨️ <b>${t("hwBought")}:</b> ${hwOf(x.g).map(h => esc(h.addons)).join("، ")}</span><em>${nf(hwOf(x.g).reduce((a, h) => a + (+h.total || 0), 0))} ${t("egp")}</em></div>` : ""}
-      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(waMsg(x.test ? "" : x.st[2], x.nm))}">${ic("wa")} ${x.st[2] === "exp" && !x.test ? "رسالة التجربة خلصت" : t("wa")}</a>` : ""}</div></div>`; };
+      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(x.test ? "" : x.st[2], x.nm))}" data-wam="${esc(waMsg(x.test ? "" : x.st[2], x.nm))}">${ic("wa")} ${x.st[2] === "exp" && !x.test ? "رسالة التجربة خلصت" : t("wa")}</a>` : ""}</div></div>`; };
   $("#p-track").innerHTML = `<div class="hero"><div><h1>${t("hGreet")}</h1><p>${t("trackP")}</p></div><div class="hs">
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
@@ -531,7 +535,7 @@ function renderTrack() {
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
-      <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
+      <td>${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(tst ? "" : r.st[2], r.c.name))}" data-wam="${esc(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
       ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
