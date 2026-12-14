@@ -452,6 +452,11 @@ const revBadge = r => { const k = revKind(r.dev); return k === "block" ? ` <span
 const revBtns = r => { const k = revKind(r.dev); if (k === "block") return `<button class="btn sm r" data-blk="${esc(r.dev)}">فك البلوك</button>`;
   return (k === "deact" && r.activated ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="تراجع عن إنهاء التفعيل">↩ تراجع</button>` : r.activated && !k ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="الكود يتلغي والجهاز يرجع لحالته">إنهاء تفعيل</button>` : "") + `<button class="btn sm" data-blk="${esc(r.dev)}" title="بلوك: البرنامج مايفتحش خالص">🚫</button>`; };
 
+/* رسايل واتساب جاهزة حسب حالة المحل */
+const waMsg = (st, nm) => { const hi = "أهلاً" + (nm ? " " + nm : "") + " 👋 معاك فريق دفترك.\n\n";
+  if (st === "exp") return hi + "⏰ تجربتك لدفترك خلصت... بس محلك لسه محتاجه!\n\nأصنافك وفواتيرك وكل بياناتك محفوظة زي ما هي، مستنياك ترجع تكمّل 💪\n\n✅ فواتير وكاشير في ثواني\n✅ المخزن والأجل والديون متسجلين\n✅ تقارير ومكسبك يوم بيوم\n🆕 ودلوقتي كمان متجر أونلاين لمحلك\n\nاشترك وكمّل من مكانك:\n📅 شهر بـ 200 ج\n📅 6 شهور بـ 1000 ج\n🔥 سنة بـ 1700 ج (الأوفر)\n\nابعت «اشترك» هنا، والتفعيل يوصلك لوحده والنت شغال 🚀";
+  if (st === "soon") return hi + "⏳ تجربتك قربت تخلص! لو البرنامج عاجبك، اشترك دلوقتي وكمّل من غير ما توقف، وكل أصنافك وفواتيرك هتفضل زي ما هي.\n\n📅 شهر بـ 200 ج · 6 شهور بـ 1000 ج · 🔥 سنة بـ 1700 ج\n\nابعت «اشترك» هنا ونفعّلك في دقايق 🚀";
+  return hi + "حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏"; };
 /* ================= tracking ================= */
 function status(r) {
   if (r.activated) return ["sAct", "b-ok", "act"];
@@ -502,12 +507,12 @@ function renderTrack() {
       ${sb && !x.test ? `<div class="sh-sub ${sb.cls}"><span>💳 <b>${t("subT")}${sb.plan ? ": " + esc(sb.plan) : ""}</b> · ${!sb.known ? t("subUnk") : !sb.exp ? t("subLife") : esc(t("subTo", sb.to)) + " · " + esc(sb.big)}</span><em>${sb.paid ? t("subPaid", nf(sb.paid)) : t("subNone")}</em></div>` : ""}
       <div class="sh-dv">${x.g.map((r, i) => dvRow(r, i, many)).join("")}${pend}</div>
       ${hwOf(x.g).length ? `<div class="sh-hw"><span>🖨️ <b>${t("hwBought")}:</b> ${hwOf(x.g).map(h => esc(h.addons)).join("، ")}</span><em>${nf(hwOf(x.g).reduce((a, h) => a + (+h.total || 0), 0))} ${t("egp")}</em></div>` : ""}
-      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${ic("wa")} ${t("wa")}</a>` : ""}</div></div>`; };
+      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(waMsg(x.test ? "" : x.st[2], x.nm))}">${ic("wa")} ${x.st[2] === "exp" && !x.test ? "رسالة التجربة خلصت" : t("wa")}</a>` : ""}</div></div>`; };
   $("#p-track").innerHTML = `<div class="hero"><div><h1>${t("hGreet")}</h1><p>${t("trackP")}</p></div><div class="hs">
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
       ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
-    <div class="pills">${K.map(([k, v, l]) => `<button class="pill ${filter === k ? "on" : ""}" data-f="${k}"><span class="d" style="background:${pillC[k]}"></span>${t(l)} <i>${nf(v)}</i></button>`).join("")}</div>
+    ${filter === "exp" ? `<div class="warn" style="margin-bottom:10px">📲 دي المحلات اللي تجربتها خلصت من غير شراء. دوس «رسالة التجربة خلصت» جنب كل محل، هيفتح واتساب والرسالة مكتوبة جاهزة، وانت تدوس إرسال. المحلات اللي مفيش ليها رقم مش هيظهر جنبها الزرار.</div>` : ""}<div class="pills">${K.map(([k, v, l]) => `<button class="pill ${filter === k ? "on" : ""}" data-f="${k}"><span class="d" style="background:${pillC[k]}"></span>${t(l)} <i>${nf(v)}</i></button>`).join("")}</div>
     <div class="g3">
       <div class="card"><h3>${ic("chart")} ${t("byType")}</h3>${Object.keys(byT).length ? `<div class="bars">${Object.entries(byT).sort((a, b) => b[1][0] - a[1][0]).slice(0, 8).map(([k, [a, b]]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${a / mx * 100}%"></i></div><em><b style="color:var(--navy)">${a}</b> → ${b} ${t("bought")}</em></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`}</div>
       <div class="card"><h3>${ic("devs")} ${t("devsMix")}</h3><div style="display:flex;gap:18px;align-items:center"><div class="donut" style="background:conic-gradient(#3730A3 0 ${a1}deg,#16A34A ${a1}deg ${a2}deg,#CBD5E1 ${a2}deg 360deg)"><div>${nf(n)}<small>${t("hDevs")}</small></div></div>
@@ -526,7 +531,7 @@ function renderTrack() {
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
-      <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
+      <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
       ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
