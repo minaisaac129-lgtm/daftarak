@@ -813,7 +813,7 @@ function upsellAdv(feature) {
   $("[data-buy]", m).onclick = () => { m.close(); activationModal(); };
   $$(".plan", m).forEach(e => e.onclick = () => { m.close(); activationModal(+e.dataset.pi); });
 }
-function lockedPage(el, title, desc) { el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><h2 style="color:var(--navy);margin-bottom:8px">🔒 ${esc(title)}</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">${desc}</p><button class="btn y lg" id="lkBuy">اشترك في دفترك من ${PLANS[0].p} ج.م في الشهر</button></div>`; $("#lkBuy", el).onclick = () => upsellAdv(title); }
+function lockedPage(el, title, desc) { el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><h2 style="color:var(--navy);margin-bottom:8px">🔒 ${esc(title)}</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">${desc}</p><div style="margin:0 0 14px">${plansHTML()}</div><button class="btn y lg" id="lkBuy">🔒 افتحها بالاشتراك</button></div>`; $("#lkBuy", el).onclick = () => upsellAdv(title); $$(".plan", el).forEach(e => e.onclick = () => activationModal(+e.dataset.pi)); }
 const canSell = () => activated() || (!lockedOut() && !trialInfo().expired);
 
 /* ---------- toast & modal ---------- */
@@ -2308,8 +2308,8 @@ function pWarehouse(el) {
       <div style="width:72px;height:72px;border-radius:20px;background:#DBEAFE;color:#1E40AF;display:grid;place-items:center;margin:0 auto 14px">${I("folder")}</div>
       <h2 style="color:var(--navy);margin-bottom:8px">📦 المخزن</h2>
       <p style="color:var(--muted);line-height:2;margin-bottom:16px">عندك مخزن جنب المحل؟ اعرف رصيد كل صنف في المحل وفي المخزن، وحوّل بضاعة بينهم بدوسة، واستلم البضاعة الجديدة في المخزن على طول.<br>والبرنامج هيقولك لما صنف يقرب يخلص في المحل وهو موجود في المخزن.</p>
-      <button class="btn y lg" id="buyW">افتح الإضافة دي — ${ADDONS.find(a => a.id === "warehouse").price} ج.م</button></div>`;
-    $("#buyW").onclick = () => upsell("warehouse"); return;
+      <div style="margin:6px 0 14px">${plansHTML()}</div><button class="btn y lg" id="buyW">🔒 افتحها بالاشتراك</button></div>`;
+    $("#buyW").onclick = () => upsell("warehouse"); $$(".plan").forEach(e => e.onclick = () => activationModal(+e.dataset.pi)); return;
   }
   const need = S.products.filter(p => p.stock <= num(p.min) && num(p.wh) > 0);
   const whVal = S.products.reduce((a, p) => a + Math.max(0, num(p.wh)) * costOf(p), 0);
@@ -2347,8 +2347,8 @@ function pDebts(el) {
       <div style="width:72px;height:72px;border-radius:20px;background:#FEF3C7;color:#B45309;display:grid;place-items:center;margin:0 auto 14px">${I("users")}</div>
       <h2 style="color:var(--navy);margin-bottom:8px">📒 الآجل ودفتر الديون</h2>
       <p style="color:var(--muted);line-height:2;margin-bottom:16px">بيع لزباينك على الحساب، واعرف كل زبون عليه كام ودفع إمتى، وابعتله تذكير على واتساب بدوسة.<br>خلاص مفيش كشكول ديون تاني.</p>
-      <button class="btn y lg" id="buyD">افتح الإضافة دي — ${ADDONS.find(a => a.id === "debts").price} ج.م</button></div>`;
-    $("#buyD").onclick = () => upsell("debts"); return;
+      <div style="margin:6px 0 14px">${plansHTML()}</div><button class="btn y lg" id="buyD">🔒 افتحها بالاشتراك</button></div>`;
+    $("#buyD").onclick = () => upsell("debts"); $$(".plan").forEach(e => e.onclick = () => activationModal(+e.dataset.pi)); return;
   }
   const rows = liveCust().map(c => ({ c, bal: custBalance(c.id) })).filter(x => !debtQuery || x.c.name.includes(debtQuery) || (x.c.phone || "").includes(debtQuery)).sort((a, b) => b.bal - a.bal);
   const total = liveCust().reduce((a, c) => a + Math.max(0, custBalance(c.id)), 0);
@@ -3180,8 +3180,8 @@ function pPhones(el) {
       <div style="width:72px;height:72px;border-radius:20px;background:#E0F2FE;color:#0369A1;display:grid;place-items:center;margin:0 auto 14px">${I("phone")}</div>
       <h2 style="color:var(--navy);margin-bottom:8px">📱 شراء وبيع الموبايلات المستعملة</h2>
       <p style="color:var(--muted);line-height:2;margin-bottom:16px">اشتري جهاز من زبون وسجّل بياناته وبيانات الجهاز كاملة (السريال، المساحة، الرامات، البطارية)، اطبعله إيصال شراء، واطبع باركود تلزقه على الجهاز وتبيعه بيه من الكاشير.</p>
-      <button class="btn y lg" id="buyPh">افتح الإضافة دي — ${ADDONS.find(a => a.id === "phones").price} ج.م</button></div>`;
-    $("#buyPh").onclick = () => upsell("phones"); return;
+      <div style="margin:6px 0 14px">${plansHTML()}</div><button class="btn y lg" id="buyPh">🔒 افتحها بالاشتراك</button></div>`;
+    $("#buyPh").onclick = () => upsell("phones"); $$(".plan").forEach(e => e.onclick = () => activationModal(+e.dataset.pi)); return;
   }
   const all = S.products.filter(p => p.ph), q = phQuery.toLowerCase();
   const inStock = all.filter(p => phLoc(p) !== "sold"), m0 = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
@@ -3332,8 +3332,8 @@ function pWallets(el) {
   if (!has("wallets")) {
     el.innerHTML = `<div class="card" style="max-width:640px;margin:30px auto;text-align:center;padding:34px"><div style="font-size:46px">💳</div>
       <h2 style="color:var(--navy);margin:8px 0">حسابات المحافظ ومكن الدفع في محلك</h2><p style="color:var(--muted);line-height:2;margin-bottom:16px">لو محلك بيعمل تحويلات فودافون كاش وإنستاباي، أو عنده مكنة فوري أو أمان أو أوباي: سجّل كل عملية بتعملها لزبون بعمولتها، واعرف رصيد كل خط وكل مكنة، والدرج بيتظبط لوحده في تقفيل الوردية.</p>
-      <button class="btn y lg" id="buyW">🔒 افتحها بالاشتراك من ${PLANS[0].p} ج.م في الشهر</button></div>`;
-    $("#buyW").onclick = () => upsell("wallets"); return;
+      <div style="margin:6px 0 14px">${plansHTML()}</div><button class="btn y lg" id="buyW">🔒 افتحها بالاشتراك</button></div>`;
+    $("#buyW").onclick = () => upsell("wallets"); $$(".plan").forEach(e => e.onclick = () => activationModal(+e.dataset.pi)); return;
   }
   el.innerHTML = walletsHTML(); bindWallets(el, () => { const y = scrollY; pWallets(el); scrollTo(0, y); });
 }
