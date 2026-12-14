@@ -1,9 +1,10 @@
 {
- "version": "1.9.9",
+ "version": "1.10.0",
  "notes": [
-  "☁️ نسخ الأمان الأونلاين: لو الجهاز باظ بياناتك ترجع على أي جهاز جديد",
-  "🔁 نقل الاشتراك لجهاز جديد بكلمة للدعم",
-  "🩺 نشاط جديد: أجهزة ومستلزمات طبية"
+  "🛍️ المتجر الإلكتروني: زباينك يطلبوا من الموبايل والطلب يوصلك جوه دفترك",
+  "📲 التفعيل والتجديد بيوصلوك لوحدهم من غير ما تكتب أي كود",
+  "🧾 كشف حساب المورد يتطبع أو يتبعت صورة على واتساب، وصورة لفاتورة المورد",
+  "💸 مصروف الدرج بدوسة: شاي، مواصلات، أكل"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -24,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.9.9.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.0.json"
 }

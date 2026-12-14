@@ -106,6 +106,30 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
 @media(max-width:760px){.hero{padding:16px}.hero .hs{margin:0;width:100%}.hero .hk{flex:1;min-width:0;padding:8px 10px}.hero .hk b{font-size:20px}.shops{grid-template-columns:1fr}.sh-st b{font-size:13px}.dvr{flex-wrap:wrap}.dvr .ac{width:100%;justify-content:flex-start}}
 @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.g3{grid-template-columns:1fr 1fr}}
 @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.top-in{gap:8px}.nav{order:9;width:100%;overflow:auto;flex-wrap:nowrap}.upd,.me span{display:none}.f4{grid-template-columns:1fr}}
+
+/* 2026-12-14: dark mode + polish */
+.card{transition:box-shadow .2s}.card:hover{box-shadow:0 2px 4px rgba(15,39,68,.06),0 14px 30px rgba(15,39,68,.08)}
+.card h3 .sp{flex:1}
+tbody tr:nth-child(even) td{background:#FBFCFE}
+.fbar{position:sticky;top:64px;z-index:6;padding:12px 14px;margin-bottom:14px}
+.rng{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rng .inp{padding:7px 9px;width:auto}.rng span{color:var(--muted);font-weight:700}
+.lb{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:9px 4px;border-bottom:1px dashed var(--line)}.lb:last-child{border-bottom:0}
+.lb .md{font-size:18px;text-align:center;font-weight:800;color:var(--muted);font-family:Inter,Cairo,sans-serif}.lb b{display:block;color:var(--navy)}.lb small{color:var(--muted);font-size:11.5px}
+.lb .tr{height:6px;background:#EEF2F7;border-radius:99px;margin-top:5px;overflow:hidden}.lb .tr i{display:block;height:100%;background:linear-gradient(90deg,#0F9D8A,#5EEAD4);border-radius:99px}
+.lb em{font-style:normal;font-weight:800;font-family:Inter,Cairo,sans-serif;color:var(--navy);white-space:nowrap}
+html.dark{--bg:#0B1220;--card:#111B2E;--soft:#0F1A2C;--line:#22314A;--muted:#94A3B8;color-scheme:dark}
+html.dark body{color:#E2E8F0}html.dark .top{background:#070D18}
+html.dark .card,html.dark .k,html.dark .shop,html.dark .hwm,html.dark .pill,html.dark .inp,html.dark .member{background:var(--card);border-color:var(--line);color:#E2E8F0}
+html.dark .k.on{background:linear-gradient(180deg,#1E293B,#111B2E)}
+html.dark .ph h1,html.dark .card h3,html.dark .k b,html.dark .sh-h .nm b,html.dark .sh-st b,html.dark .hwm h3,html.dark .lg b,html.dark .bars b,html.dark .dvr .tx b,html.dark .lb b,html.dark .lb em,html.dark .dev .d b,html.dark #tot{color:#E2E8F0!important}
+html.dark .btn{background:#1E293B;color:#E2E8F0}html.dark .btn.p{background:var(--y);color:#0F2744}html.dark .btn.y{background:var(--y);color:#0F2744}html.dark .btn.g{background:#25D366;color:#fff}html.dark .btn.r{background:#451A1A;color:#FCA5A5}
+html.dark .seg,html.dark .bars .tr,html.dark .pill i,html.dark .lb .tr{background:#1E293B}html.dark .seg button.on{background:#334155;color:#fff}html.dark .pill.on{background:var(--y);color:#0F2744;border-color:var(--y)}
+html.dark th{background:#0F1A2C;color:#94A3B8}html.dark td{border-color:#1A2740}html.dark tbody tr:nth-child(even) td{background:#0F1828}html.dark tr:hover td{background:#16233B}
+html.dark .dvr,html.dark .dev .d,html.dark .sh-st,html.dark .msg{background:#0F1A2C;border-color:var(--line)}html.dark .donut div{background:var(--card);color:#E2E8F0}
+html.dark .note,html.dark .sh-sub{background:#0C1E3A;border-color:#1E3A8A;color:#BFDBFE}html.dark .warn{background:#2A1215;border-color:#7F1D1D;color:#FCA5A5}html.dark .sh-hw{background:#2A1A0C;border-color:#7C2D12;color:#FED7AA}
+html.dark .keybox{border-color:var(--y);color:var(--y)}html.dark .adds label{border-color:var(--line)}
+html.dark .b-gray{background:#1E293B;color:#CBD5E1}html.dark .b-ok{background:#052E1A;color:#86EFAC}html.dark .b-tr{background:#0C1E3A;color:#93C5FD}html.dark .b-soon{background:#2A1E05;color:#FCD34D}html.dark .b-ex{background:#2A1215;color:#FCA5A5}
+html.dark #curinfo{background:#052E1A!important;border-color:#16A34A!important}html.dark #trnote{background:#2A1E05!important;color:#FCD34D}html.dark .toast{background:#1E293B}
 </style></head><body>
 <div class="top"><div class="top-in">
   <div class="brand"><svg width="36" height="36" viewBox="0 0 128 128"><rect width="128" height="128" rx="30" fill="#FACC15"/><path d="M38 26h52a6 6 0 0 1 6 6v68l-8-6-8 6-8-6-8 6-8-6-8 6-8-6-8 6V32a6 6 0 0 1 6-6z" fill="#0F2744"/></svg>
@@ -114,7 +138,7 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
   <div class="sp"></div>
   <span class="upd hide" id="upd"></span>
   <button class="tbtn hide" id="ref"></button>
-  <button class="tbtn" id="lang"></button>
+  <button class="tbtn" id="thm" title="الوضع الليلي">🌙</button><button class="tbtn" id="lang"></button>
   <div class="me hide" id="me"><div class="av" id="av"></div></div>
   <button class="tbtn hide" id="out"></button>
 </div></div>
@@ -134,7 +158,7 @@ td{padding:10px 12px;border-bottom:1px solid #F1F4F8;white-space:nowrap}tr:hover
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getFirestore, collection, getDocs, getDoc, doc, setDoc, deleteDoc, query, where, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 const cfg = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"}, OWNERS = ["mina.isaac129@gmail.com", "mifouad@noon.com"], GH_REPO = "minaisaac129-lgtm/daftarak";
 const ADDONS = [{"bit": 1, "name": "لوجو المحل على الفاتورة", "price": 100}, {"bit": 2, "name": "الآجل ودفتر الديون", "price": 200}, {"bit": 4, "name": "طباعة ملصقات الباركود", "price": 100}, {"bit": 5, "name": "إرسال الفاتورة على واتساب", "price": 100}, {"bit": 7, "name": "المخزن", "price": 150}, {"bit": 6, "name": "أكتر من مستخدم (مديرين وكاشيرية)", "price": 200}, {"bit": 8, "name": "محلات الموبايلات (شراء وبيع المستعمل)", "price": 300}, {"bit": 10, "name": "المحافظ الإلكترونية (مخفية — بتظهر بس لما تفعّلها)", "price": 0}, {"bit": 11, "name": "تحكم كامل للمالك (مخفية)", "price": 900}], EXTRA_BITS = [8, 10, 11], BASE = 699, BUNDLE = 1100, PLAN_P = { 31: 200, 182: 1000, 365: 1700 }, REF = 20, ALL_BIT = 9;
 
@@ -158,7 +182,7 @@ const L = {
   pWa: "📲 مش مفعّلين التنبيهات بس سايبين رقم واتساب", pWaP: "الأجهزة دي مش هيوصلها إشعار. ابعتلهم نفس الرسالة على واتساب بدوسة:", pWaNone: "مفيش أجهزة في الفئة دي سايبة رقم من غير تنبيهات", pWaBtn: "ابعت واتساب",
   pInApp: "📣 أي رسالة بتبعتها بتظهر كمان جوه البرنامج أول ما الزبون يفتحه (كمبيوتر أو موبايل)، حتى لو التنبيهات مقفولة.",
   trackH: "متابعة الأجهزة", trackP: "كل جهاز اشتغل عليه البرنامج واتصل بالإنترنت مرة على الأقل",
-  kAll: "إجمالي الأجهزة", kTrial: "في فترة التجربة", kSoon: "تجربتهم قربت تخلص", kExp: "خلصت التجربة من غير شراء", kAct: "اشتروا", kLive: "نشطين آخر 3 أيام",
+  kAll: "كل المحلات", kTrial: "في فترة التجربة", kSoon: "تجربتهم قربت تخلص", kExp: "خلصت التجربة من غير شراء", kAct: "اشتروا", kLive: "نشطين آخر 3 أيام",
   byType: "حسب نوع النشاط", bought: "اشتروا", conv: "نسبة الشراء", convNote: "اشترى {0} من {1} جهاز. أجهزة التجربة بتاعتك مش محسوبة.", convTip: "💡 أقرب ناس للشراء: «تجربتهم قربت تخلص» وسايبين رقمهم.",
   byDev: "حسب نوع الجهاز", pc: "كمبيوتر", mobile: "موبايل", unknown: "مش معروف", unkNote: "«مش معروف» = أجهزة على نسخة قديمة، هيبان نوعها أول ما تتحدث.",
   mApp: "تطبيق", mBrowser: "متصفح", mFile: "ملف", cNow: "دلوقتي", openNow: "فاتح دلوقتي", closed: "مقفول", lastAt: "آخر مرة {0}", kOpen: "فاتحين دلوقتي", openNote: "«فاتح دلوقتي» = البرنامج مفتوح على الجهاز وبيبعت إشارة كل 15 دقيقة (من نسخة 1.6.6). لو الجهاز اتقفل أو النت فصل، بيتحول «مقفول» خلال حوالي 20 دقيقة.",
@@ -306,11 +330,21 @@ async function tokenTrial(dev, mask, expSec) {
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("DF2." + pl)));
   return "DF2." + pl + "." + b(sig);
 }
-async function tokenV2(dev, mask, expSec) {
+/* تجربة هدية: البرنامج كله وكل الإضافات (ما عدا المخفية) لحد expSec، وبعدها الجهاز يرجع لحالته */
+async function tokenGift(dev, expSec) {
   const b = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   const raw = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
   const key = await crypto.subtle.importKey("pkcs8", raw(LICPRIV()), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
-  const pl = b(new TextEncoder().encode(JSON.stringify({ v: 2, d: dev.trim().toUpperCase(), m: mask | 1, t: Math.floor(Date.now() / 1000), ...(expSec ? { x: expSec } : {}) })));
+  const m = ADDONS.filter(a => a.bit !== 11).reduce((x, a) => x | 1 << a.bit, 0);
+  const pl = b(new TextEncoder().encode(JSON.stringify({ v: 2, d: dev.trim().toUpperCase(), m, t: Math.floor(Date.now() / 1000), x: expSec, tr: 1, g: 1 })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("DF2." + pl)));
+  return "DF2." + pl + "." + b(sig);
+}
+async function tokenV2(dev, mask, expSec, fSec) {
+  const b = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const raw = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
+  const key = await crypto.subtle.importKey("pkcs8", raw(LICPRIV()), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const pl = b(new TextEncoder().encode(JSON.stringify({ v: 2, d: dev.trim().toUpperCase(), m: mask | 1, t: Math.floor(Date.now() / 1000), ...(expSec ? { x: expSec } : {}), ...(fSec ? { f: fSec } : {}) })));
   const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("DF2." + pl)));
   return "DF2." + pl + "." + b(sig);
 }
@@ -330,6 +364,9 @@ $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e
 $("#out").onclick = () => signOut(auth);
 $("#lang").onclick = () => { lang = lang === "ar" ? "en" : "ar"; localStorage.setItem("df_admin_lang", lang); applyLang(); if (role) show(tab); };
 $("#ref").onclick = () => reload(true);
+const setTheme = d => { document.documentElement.classList.toggle("dark", d); $("#thm").textContent = d ? "☀️" : "🌙"; localStorage.setItem("df_admin_theme", d ? "dark" : "light"); };
+setTheme((localStorage.getItem("df_admin_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark");
+$("#thm").onclick = () => setTheme(!document.documentElement.classList.contains("dark"));
 onAuthStateChanged(auth, async u => {
   role = null; me = u && u.email ? u.email.toLowerCase() : "";
   if (u && OWNERS.includes(me)) role = "owner";
@@ -364,6 +401,8 @@ async function reload(redraw) {
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
     revoked = {}; try { (await getDocs(collection(db, "revocations"))).forEach(d => revoked[d.id] = d.data()); } catch {}
+    lics = {}; try { (await getDocs(collection(db, "licenses"))).forEach(d => lics[d.id] = d.data()); } catch {}
+    buildShops();
     if (isOwner()) { members = []; try { (await getDocs(collection(db, "admins"))).forEach(d => members.push({ email: d.id, ...d.data() })); } catch {} }
     lastLoad = new Date(); stamp();
   } finally { setRefLabel(false); }
@@ -378,6 +417,41 @@ const head = (h, p, extra = "") => `<div class="ph"><div><h1>${h}</h1><p>${p}</p
 const barsHtml = (obj, color = "var(--teal)") => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...e.map(x => x[1]));
   return e.length ? `<div class="bars">${e.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${v / mx * 100}%;background:${color}"></i></div><b>${v}</b></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`; };
 
+/* ================= shops: كل محل مرة واحدة (أجهزته المربوطة + نفس الرقم) ================= */
+let SHOPS = [], shopOfDev = {}, lics = {}, trFrom = "", trTo = "", cuFrom = "", cuTo = "", cuQ = "", cuType = "", topBy = "inv";
+const isoL = x => new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+const phKey = p => { const d = String(p || "").replace(/\D/g, "").replace(/^(002|20)/, "0"); return d.length >= 10 ? "P:" + d : ""; };
+const revKind = d => revoked[d] ? (revoked[d].k || "deact") : "";
+function buildShops() {
+  const UF = {}, f = k => { while (UF[k] && UF[k] !== k) k = UF[k]; return k; }, j = (a, b) => { UF[a] = UF[a] || a; UF[b] = UF[b] || b; a = f(a); b = f(b); if (a !== b) UF[b] = a; }, dk = d => "D:" + d;
+  rows.forEach(r => { const k = dk(r.dev || r._id); UF[k] = UF[k] || k; if (r.link) j("L:" + r.link, k); const p = phKey(r.phone); if (p) j(p, k); });
+  custList.forEach(c => { if (!c.dev) return; const k = dk(c.dev); UF[k] = UF[k] || k; const p = phKey(c.phone); if (p) j(p, k); });
+  const G = {}, add = (k, fn) => { const r = f(k); fn(G[r] = G[r] || { rows: [], sales: [], devs: new Set() }); };
+  rows.forEach(r => add(dk(r.dev || r._id), g => { g.rows.push(r); if (r.dev) g.devs.add(r.dev); }));
+  custList.forEach(c => c.dev && add(dk(c.dev), g => { g.sales.push(c); g.devs.add(c.dev); }));
+  const RK = { act: 0, soon: 1, trial: 2, exp: 3 }; shopOfDev = {};
+  SHOPS = Object.values(G).map((g, i) => { const sl = g.sales.slice().sort((a, b) => String(a.at).localeCompare(String(b.at))), rv = sl.slice().reverse(), w = g.rows;
+    const test = w.length ? w.every(isTest) : false, paid = sl.reduce((a, x) => a + (+x.total || 0), 0), act = w.some(r => r.activated && !isTest(r)), buyer = !test && (act || paid > 0);
+    const fst = Math.min(...w.map(r => +r.first || Infinity)), blk = [...g.devs].some(d => revKind(d) === "block");
+    const x = { i, rows: w, sales: sl, devs: [...g.devs], test, paid, act, buyer, blk,
+      name: (rv.find(c => c.name) || {}).name || (w.find(r => r.linkName) || {}).linkName || "", phone: (rv.find(c => c.phone) || {}).phone || (w.find(r => r.phone) || {}).phone || "",
+      type: (sl.find(c => c.type) || {}).type || (w[0] ? L.ar.types[w[0].shopType] || "" : ""), first: isFinite(fst) ? new Date(fst) : null,
+      inv: Math.max(0, ...w.map(r => +r.invoices || 0)), prods: Math.max(0, ...w.map(r => +r.products || 0)), lastBuy: sl.length ? String(sl[sl.length - 1].at).slice(0, 10) : "",
+      adds: [...new Set(sl.flatMap(c => String(c.addons || "").split(" + ").filter(Boolean)))] };
+    x.st = blk ? "blk" : buyer ? "act" : (w.map(r => r.st[2]).sort((a, b) => RK[a] - RK[b])[0] || "trial");
+    x.devs.forEach(d => shopOfDev[d] = i); return x; });
+}
+const shopOf = d => SHOPS[shopOfDev[d]];
+const rngHtml = (p, f, to) => `<div class="rng"><span>📅 من</span><input type="date" class="inp" id="${p}F" value="${f}"><span>لحد</span><input type="date" class="inp" id="${p}T" value="${to}">${[["7", "7 أيام"], ["30", "30 يوم"], ["m", "الشهر ده"], ["", "الكل"]].map(([k, l]) => `<button class="btn sm" data-${p}q="${k}">${l}</button>`).join("")}</div>`;
+const rngBind = (p, set, redraw) => { const go = () => { set($("#" + p + "F").value, $("#" + p + "T").value); redraw(); }; $("#" + p + "F").onchange = go; $("#" + p + "T").onchange = go;
+  $$(`[data-${p}q]`).forEach(b => b.onclick = () => { const k = b.dataset[p + "q"], d = new Date(); let fr = ""; if (k === "m") fr = isoL(new Date(d.getFullYear(), d.getMonth(), 1)); else if (k) { const x = new Date(); x.setDate(x.getDate() - (+k - 1)); fr = isoL(x); } set(fr, k ? isoL(d) : ""); redraw(); }); };
+const tokPl = k => { try { const p = String(k || "").split(".")[1]; return JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - p.length % 4) % 4))))); } catch { return null; } };
+const giftOf = d => { const p = lics[d] && tokPl(lics[d].tkey); return p && p.tr && p.x * 1000 > Date.now() ? p : null; };
+const giftBadge = r => { const g = giftOf(r.dev); return g ? ` <span class="badge" style="background:#F3E8FF;color:#6B21A8">🎁 ${g.g ? "هدية" : "تجربة إضافة"} لحد ${new Date(g.x * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}</span>` : ""; };
+const revBadge = r => { const k = revKind(r.dev); return k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">🚫 بلوك</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="هيتطبق أول ما الجهاز يفتح على النت">⏳ إنهاء تفعيل</span>` : ""; };
+const revBtns = r => { const k = revKind(r.dev); if (k === "block") return `<button class="btn sm r" data-blk="${esc(r.dev)}">فك البلوك</button>`;
+  return (k === "deact" && r.activated ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="تراجع عن إنهاء التفعيل">↩ تراجع</button>` : r.activated && !k ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="الكود يتلغي والجهاز يرجع لحالته">إنهاء تفعيل</button>` : "") + `<button class="btn sm" data-blk="${esc(r.dev)}" title="بلوك: البرنامج مايفتحش خالص">🚫</button>`; };
+
 /* ================= tracking ================= */
 function status(r) {
   if (r.activated) return ["sAct", "b-ok", "act"];
@@ -388,31 +462,33 @@ function status(r) {
 function renderTrack() {
   const real = rows.filter(r => !isTest(r)), live3 = r => r.last && Date.now() - r.last < 3 * 864e5;
   const n = real.length, act = real.filter(r => r.activated).length, cnt = s => real.filter(r => r.st[2] === s).length;
-  const K = [["all", n, "kAll", "devs", "#E0E7FF", "#3730A3"], ["trial", cnt("trial"), "kTrial", "clock", "#DBEAFE", "#1E40AF"], ["soon", cnt("soon"), "kSoon", "fire", "#FEF3C7", "#B45309"],
-    ["exp", cnt("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", act, "kAct", "check", "#DCFCE7", "#166534"], ["open", real.filter(isOpen).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"]];
+  const inR = x => { if (!trFrom && !trTo) return true; if (!x || !x.first) return false; const d = isoL(x.first); return (!trFrom || d >= trFrom) && (!trTo || d <= trTo); };
+  const RG = SHOPS.filter(x => !x.test && x.rows.length && inR(x)), cntS = s => RG.filter(x => x.st === s).length, stOf = r => (shopOf(r.dev) || {}).st || r.st[2], rOk = r => inR(shopOf(r.dev));
+  const K = [["all", RG.length, "kAll", "devs", "#E0E7FF", "#3730A3"], ["trial", cntS("trial"), "kTrial", "clock", "#DBEAFE", "#1E40AF"], ["soon", cntS("soon"), "kSoon", "fire", "#FEF3C7", "#B45309"],
+    ["exp", cntS("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", cntS("act"), "kAct", "check", "#DCFCE7", "#166534"], ["open", RG.filter(x => x.rows.some(isOpen)).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"], ...(cntS("blk") ? [["blk", cntS("blk"), "🚫 بلوك", "x", "#FEE2E2", "#991B1B"]] : [])];
   const byT = {}; real.forEach(r => { const k = typeName(r.shopType); byT[k] = byT[k] || [0, 0]; byT[k][0]++; if (r.activated) byT[k][1]++; });
   const mx = Math.max(1, ...Object.values(byT).map(v => v[0]));
   const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
-  let list = rows.filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : r.st[2] === filter));
+  let list = rows.filter(r => rOk(r)).filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stOf(r) === filter));
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
-  const pct = n ? Math.round(act / n * 100) : 0;
+  const pct = RG.length ? Math.round(cntS("act") / RG.length * 100) : 0;
   const UF = {}, uf = k => { while (UF[k] && UF[k] !== k) k = UF[k]; return k; }, uj = (a, b) => { a = uf(a); b = uf(b); if (a !== b) UF[b] = a; };
   const phN = r => { const d = String(r.phone || (r.c && r.c.phone) || "").replace(/\D/g, "").replace(/^(002|20)/, "0"); return d.length >= 10 ? "P:" + d : ""; };
   rows.forEach(r => { const k0 = r.link ? "L:" + r.link : "S:" + (r.dev || r._id); UF[k0] = UF[k0] || k0; const p = phN(r); if (p) { UF[p] = UF[p] || p; uj(p, k0); } });
-  const gOf = r => uf(r.link ? "L:" + r.link : "S:" + (r.dev || r._id)), G = {}; rows.forEach(r => { (G[gOf(r)] = G[gOf(r)] || []).push(r); });
-  const realG = Object.values(G).filter(g => g.some(r => !isTest(r))), shopsN = realG.length, shopsAct = realG.filter(g => g.some(r => r.activated)).length;
+  const G = {}; rows.forEach(r => { const k = shopOfDev[r.dev] ?? "X" + r._id; (G[k] = G[k] || []).push(r); });
+  const shopsN = RG.length, shopsAct = cntS("act");
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; }), perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(+d + 864e5)).length), pmx = Math.max(1, ...perDay);
   const tot3 = dc.pc + dc.mobile + dc.unk || 1, a1 = dc.pc / tot3 * 360, a2 = a1 + dc.mobile / tot3 * 360;
   const RANK = { act: 0, soon: 1, trial: 2, exp: 3 }, COL = ["#0F2744", "#0F9D8A", "#2563EB", "#7C3AED", "#F59E0B", "#DB2777", "#16A34A", "#DC2626"];
-  const match = r => (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : r.st[2] === filter)) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
-  const groups = Object.values(G).filter(g => g.some(match)).map(g => { const paidD = d => custList.some(c => c.dev === d && (+c.total || 0) > 0) ? 1 : 0; g = g.slice().sort((x, y) => paidD(y.dev) - paidD(x.dev) || (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const st = g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
+  const match = r => rOk(r) && (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stOf(r) === filter)) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const groups = Object.values(G).filter(g => g.some(match)).map(g => { const paidD = d => custList.some(c => c.dev === d && (+c.total || 0) > 0) ? 1 : 0; g = g.slice().sort((x, y) => paidD(y.dev) - paidD(x.dev) || (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const S0 = shopOf(g[0].dev), st = S0 && S0.blk ? ["🚫 بلوك", "b-ex", "blk"] : S0 && S0.buyer ? ["sAct", "b-ok", "act"] : g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
     const nm = (g.find(r => r.c.name) || {}).c?.name || (g.find(r => r.linkName) || {}).linkName || ""; return { g, st, last, nm, test: g.every(isTest), open: g.some(isOpen) }; }).sort((x, y) => (y.open - x.open) || y.last - x.last);
-  const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A" };
-  const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button>` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
+  const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A", blk: "#991B1B" };
+  const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `${revBtns(r)}` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
   const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
-      ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? `<span class="badge b-ex">${t("sRevoked")}</span>` : ""}<div class="ac">${actBtns(r)}</div></div>`; };
+      ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${revBadge(r)}${giftBadge(r)}<div class="ac">${actBtns(r)}</div></div>`; };
   const hwOf = g => hwList.filter(h => g.some(r => r.dev === h.dev));
   const subOf = g => { const a = g.find(r => r.activated); if (!a) return null; const recs = custList.filter(c => g.some(r => r.dev === c.dev)), paid = recs.reduce((s, c) => s + (+c.total || 0), 0);
     const pr = recs.find(c => c.plan), known = typeof a.licExp === "number" || !!pr, exp = typeof a.licExp === "number" ? a.licExp : pr ? +pr.exp || 0 : 0, plan = pr ? pr.plan : "";
@@ -439,35 +515,37 @@ function renderTrack() {
       <div class="card"><h3>${ic("pulse")} ${t("newDevs")}</h3><div class="spark">${perDay.map((v, i) => `<div style="height:${Math.max(3, v / pmx * 100)}%" data-t="${days[i].toISOString().slice(5, 10)}: ${v}"></div>`).join("")}</div><div class="spx"><span>${days[0].toISOString().slice(5, 10)}</span><span>${t("conv")}: <b style="color:var(--teal)">${pct}%</b></span><span>${days[13].toISOString().slice(5, 10)}</span></div></div></div>
     <div class="card"><div class="tools">
       <div class="seg">${[["shops", t("vShops")], ["devs", t("vDevs")]].map(([k, l]) => `<button data-v="${k}" class="${view === k ? "on" : ""}">${l}</button>`).join("")}</div>
-      <div class="search">${ic("search")}<input class="inp" id="q" placeholder="${t("search")}" value="${esc(q)}"></div>
+      ${rngHtml("tr", trFrom, trTo)}<div class="search">${ic("search")}<input class="inp" id="q" placeholder="${t("search")}" value="${esc(q)}"></div>
       <div class="seg">${[["all", t("all")], ["pc", t("pc")], ["mobile", t("mobile")]].map(([k, l]) => `<button data-d="${k}" class="${dfilter === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <span class="mut">${view === "shops" ? t("shopsN", groups.length, groups.reduce((a, x) => a + x.g.length, 0)) : t("devices", list.length)}</span><button class="btn" id="expI">${ic("dl")} ${t("export")}</button></div>
     ${view === "shops" ? `${groups.length ? `<div class="shops">${groups.slice(0, showN).map(shopCard).join("")}</div>${groups.length > showN ? `<button class="btn more" id="more">${t("showMore", Math.min(40, groups.length - showN))}</button>` : ""}` : `<p class="mut" style="text-align:center;padding:28px">${t("none")}</p>`}` : `
     <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cNow")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${list.map(r => { const ph = r.phone || r.c.phone, tst = isTest(r); return `<tr style="${tst ? "opacity:.5" : ""}">
-      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revoked[r.dev] ? ` <span class="badge" style="background:#FEE2E2;color:#991B1B" title="${esc(revoked[r.dev].reason || "")}">${t("sRevoked")}</span>` : ""}</td>
+      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revBadge(r)}${giftBadge(r)}</td>
       <td>${nowCell(r)}</td><td class="mono">${esc(r.dev)}</td>
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(ph)}?text=${encodeURIComponent("أهلاً 👋 معاك فريق دفترك. حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏")}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("revokeTip")}">${revoked[r.dev] ? "↩" : "⛔"}</button> ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
+      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
+  rngBind("tr", (a, b) => { trFrom = a; trTo = b; showN = 40; }, renderTrack);
   $$("[data-d]").forEach(c => c.onclick = () => { dfilter = c.dataset.d; showN = 40; renderTrack(); });
   $$("[data-v]").forEach(c => c.onclick = () => { view = c.dataset.v; localStorage.setItem("df_admin_view", view); renderTrack(); });
   if ($("#more")) $("#more").onclick = () => { showN += 40; renderTrack(); };
   $("#q").oninput = e => { q = e.target.value; const pos = e.target.selectionStart; renderTrack(); $("#q").focus(); $("#q").setSelectionRange(pos, pos); };
   $("#expI").onclick = () => csv("daftarak-devices.csv", [t("cStatus"), t("cDev"), t("cType"), "OS", t("cShop"), t("cPhone"), t("cAct"), t("cFirst"), t("cLast"), t("cInv"), t("cProd"), "Days left", "Invoices left", t("cVer")],
     rows.map(r => [t(r.st[0]), r.dev, t({ pc: "pc", mobile: "mobile", unk: "unknown" }[devType(r)]), r.os || "", r.c.name, r.phone || r.c.phone, typeName(r.shopType), r.first?.toISOString().slice(0, 10), r.last?.toISOString().slice(0, 16), r.invoices, r.products, r.daysLeft, r.invLeft, r.version]));
-  $$("[data-rev]").forEach(b => b.onclick = async () => {
-    const dev = b.dataset.rev;
-    try {
-      if (revoked[dev]) { if (!confirm(t("unrevokeQ", dev))) return; await deleteDoc(doc(db, "revocations", dev)); toast(t("unrevokedOk")); }
-      else { const reason = prompt(t("revokeReason"), t("revokeDefault")); if (reason === null) return; await setDoc(doc(db, "revocations", dev), { at: new Date().toISOString(), reason: String(reason).slice(0, 200), by: me }); toast(t("revokedOk")); }
-      await reload(true);
-    } catch { toast(t("rulesFail")); }
-  });
+  const revSet = async (dev, k, q, def) => { const reason = prompt(q, def); if (reason === null) return false; await setDoc(doc(db, "revocations", dev), { at: new Date().toISOString(), reason: String(reason).slice(0, 200), by: me, k }); return true; };
+  $$("[data-rev]").forEach(b => b.onclick = async () => { const dev = b.dataset.rev;
+    try { if (revKind(dev) === "deact") { if (!confirm(`نتراجع عن إنهاء التفعيل للجهاز ${dev}؟`)) return; await deleteDoc(doc(db, "revocations", dev)); toast("اتراجعنا، والجهاز فاضل مفعّل"); }
+      else if (await revSet(dev, "deact", `إنهاء تفعيل ${dev}:\nالكود بيتلغي، والبرنامج يرجع لحالته (فترة التجربة لو لسه فيها، أو التجربة خلصت). البيانات بتفضل محفوظة.\n\nالسبب (اختياري، بيظهر للعميل):`, "")) toast("تمام، التفعيل هيتلغي أول ما الجهاز يفتح على النت");
+      await reload(true); } catch { toast(t("rulesFail")); } });
+  $$("[data-blk]").forEach(b => b.onclick = async () => { const dev = b.dataset.blk;
+    try { if (revKind(dev) === "block") { if (!confirm(`نفك البلوك عن ${dev}؟ هيرجع لحالته اللي كان عليها.`)) return; await deleteDoc(doc(db, "revocations", dev)); toast("البلوك اتشال"); }
+      else if (await revSet(dev, "block", `بلوك للجهاز ${dev}:\nالبرنامج مش هيفتح خالص على الجهاز ده لحد ما تفك البلوك. البيانات بتفضل محفوظة.\n\nالسبب (بيظهر للعميل):`, t("revokeDefault"))) toast("🚫 اتعمل بلوك، وهيتطبق أول ما الجهاز يفتح على النت");
+      await reload(true); } catch { toast(t("rulesFail")); } });
   $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
   $$("[data-hw]").forEach(b => b.onclick = () => hwModal(b.dataset.hw));
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
@@ -485,55 +563,71 @@ function renderGen() {
     <div id="refres" style="font-weight:700;margin-top:6px;min-height:20px;text-align:center"></div>
     <div class="tools" style="justify-content:center;margin-top:6px"><button class="btn" id="none">${t("baseOnly")}</button><button class="btn y" id="all">⭐ ${t("fullB")}</button></div>
     <div class="mut" id="subnote" style="display:none;text-align:center;font-weight:700;margin:10px 0;line-height:1.8">⭐ الاشتراك فيه كل المميزات. الموبايلات المستعملة بتظهر بس لو نشاط العميل محل موبايلات.</div><div class="adds">${ADDONS.map(a => `<label><input type="checkbox" data-bit="${a.bit}"> ${esc(a.name)}<b>${a.price} ج</b></label>`).join("")}</div>
-    <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="31" selected>${t("exp1m")}</option><option value="182">${t("exp6m")}</option><option value="365">${t("exp1y")}</option><option value="0">${t("expPerm")}</option><option value="trh">🎁 تجربة بالساعات</option><option value="trd">🎁 تجربة بالأيام</option></select></label>
+    <div class="tools" style="justify-content:center;margin-top:6px"><label style="font-weight:700">${t("expLbl")}: <select class="inp" id="expsel" style="width:auto;display:inline-block"><option value="31" selected>${t("exp1m")}</option><option value="182">${t("exp6m")}</option><option value="365">${t("exp1y")}</option><option value="rng">📅 فترة من/إلى</option><option value="0">${t("expPerm")}</option><option value="trh">🎁 تجربة هدية بالساعات</option><option value="trd">🎁 تجربة هدية بالأيام</option></select></label>
       <input class="inp" id="trn" type="number" min="1" value="24" style="width:90px;display:none" title="عدد الساعات أو الأيام"><input type="checkbox" id="trial" style="display:none"></div>
-    <div id="trnote" class="mut" style="display:none;font-size:12px;text-align:center;background:#FEF3C7;border-radius:10px;padding:6px 10px;margin-top:6px">🎁 تجربة للإضافات المعلّمة بس — بتتبعت بـ «تفعيل عن بُعد»، ولما المدة تخلص الإضافة بتتقفل والبرنامج يفضل شغال، ومش بتتسجل كبيعة</div>
+    <div id="rngbox" class="tools" style="display:none;justify-content:center;margin-top:6px;font-weight:700">من <input class="inp" type="date" id="rgF" style="width:auto"> لحد <input class="inp" type="date" id="rgT" style="width:auto"><span class="mut" id="rgN"></span></div>
+    <div id="trnote" class="mut" style="display:none;font-size:12px;text-align:center;background:#FEF3C7;border-radius:10px;padding:6px 10px;margin-top:6px">🎁 تجربة هدية: البرنامج كله وكل الإضافات بتتفتح عند العميل للمدة دي، من غير ما تختار حاجة. أول ما تخلص يرجع لوحده لحالته (فترة التجربة، أو التجربة خلصت، أو اشتراكه لو مفعّل). بتتبعت بـ «تفعيل عن بُعد» ومش بتتسجل كبيعة.</div>
+    <div id="storeRow" class="adds" style="display:none;margin:4px 0 8px"><label><input type="checkbox" id="stOn"> 🏪 المتجر الإلكتروني <select class="inp" id="stM" style="width:auto;margin-inline-start:auto;padding:5px 8px"><option value="1">شهر 150 ج</option><option value="6">6 شهور 700 ج</option><option value="12">سنة 1200 ج</option></select></label></div>
     <div id="extras" style="display:grid;gap:6px"></div>
     <div class="tools" style="justify-content:center;margin:8px 0"><button class="btn" id="addx">${t("addExtra")}</button></div>
     <div class="f4" style="grid-template-columns:1fr 2fr;margin-bottom:10px"><input class="inp" id="disc" type="number" min="0" placeholder="${t("discPh")}"><input class="inp" id="final" type="number" min="0" placeholder="${t("finalPh")}"></div>
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
       <select class="inp" id="ctype"><option value="">${t("actType")}</option>${TYPE_KEYS.map(k => `<option value="${L.ar.types[k]}">${L[lang].types[k] || L.ar.types[k]}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
-    <div class="keybox" id="key"></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
+    <div class="keybox" id="key" hidden></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
     <div class="mut" id="brk" style="text-align:center;margin-top:4px"></div>
-    <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="copy" style="margin-top:12px;padding:12px 20px">${t("copySave")}</button><button class="btn" id="remote" style="margin-top:12px;padding:12px 20px;background:var(--teal);color:#fff;border-color:var(--teal)">${t("remote")}</button></div>
-    <div class="msg" id="msg"></div></div>`;
+    <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="remote" style="margin-top:12px;padding:12px 20px;background:var(--teal);color:#fff;border-color:var(--teal)">${t("remote")}</button></div>
+    <div class="msg" id="msg" hidden></div></div>`;
   const curOf = d => rows.filter(r => r.dev === d && r.activated).reduce((a, r) => a | (+r.mask || 0), 0);
+  const curExp = d => Math.max(0, ...rows.filter(r => r.dev === d && r.activated).map(r => +r.licExp || 0));
+  const cur = () => $("#dev").value.trim().toUpperCase(), addOn = () => !!(curOf(cur()) & 1) && !!$("#addmode") && $("#addmode").checked;
+  const rngF = () => { const v = $("#rgF").value, x = v ? Math.floor(new Date(v + "T00:00:00").getTime() / 1000) : 0; return x > Date.now() / 1000 ? x : 0; };
+  const rngX = () => { const v = $("#rgT").value; return v ? Math.floor(new Date(v + "T23:59:59").getTime() / 1000) : 0; };
+  const rngDays = () => Math.max(1, Math.round((new Date(($("#rgT").value || isoL(new Date())) + "T23:59:59") - new Date(($("#rgF").value || isoL(new Date())) + "T00:00:00")) / 864e5));
+  const rngPrice = () => { const m = Math.max(1, Math.round(rngDays() / 30)); return m >= 12 ? Math.round(1700 * m / 12) : m >= 6 ? Math.round(1000 * m / 6) : 200 * m; };
+  const STP = { 1: 150, 6: 700, 12: 1200 }, STN = { 1: "شهر", 6: "6 شهور", 12: "سنة" };
   const maskNames = m => (m >> ALL_BIT & 1 ? ["الباقة الكاملة"] : ADDONS.filter(a => !EXTRA_BITS.includes(a.bit) && (m >> a.bit & 1)).map(a => a.name)).concat(ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (m >> a.bit & 1)).map(a => a.name));
   const calc = () => { const d = $("#dev").value.trim().toUpperCase(); let mask = 1, sum = BASE; const names = [];
-    const cm = curOf(d), addMode = !PLAN_P[$("#expsel").value] && !!(cm & 1) && !!$("#addmode") && $("#addmode").checked;
+    const cm = curOf(d), addMode = !!(cm & 1) && !!$("#addmode") && $("#addmode").checked;
     if (addMode) { let s2 = 0; const nn = [];
       $$("[data-bit]").forEach(c => { const bit = +c.dataset.bit; if (c.checked && !(cm >> bit & 1)) { mask |= 1 << bit; const a = ADDONS.find(x => x.bit == bit); s2 += a.price; nn.push(a.name); } });
+      const store = $("#stOn").checked ? +$("#stM").value : 0; if (store) { s2 += STP[store]; nn.push("المتجر الإلكتروني (" + STN[store] + ")"); }
       mask |= cm; const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
       const total = s2 + extras.reduce((a, x) => a + x.a, 0), manDisc = Math.max(0, +$("#disc").value || 0);
       const fin = $("#final").value.trim() === "" ? Math.max(0, total - manDisc) : Math.max(0, +$("#final").value || 0);
-      return { d, mask, names: nn, all: false, ex: [], total, pkg: s2, extras, disc: manDisc, refDisc: 0, manDisc, fin, brk: "إضافة على التفعيل الحالي: " + (nn.join(" + ") || "—") + " = " + fin, rd: "", rawRef: "", selfRef: false, exp: 0, add: true, cur: cm, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; }
+      return { d, mask, names: nn, all: false, ex: [], total, pkg: s2, extras, disc: manDisc, refDisc: 0, manDisc, fin, brk: "إضافة على التفعيل الحالي: " + (nn.join(" + ") || "—") + " = " + fin, rd: "", rawRef: "", selfRef: false, exp: curExp(d), add: true, cur: cm, store, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; }
     $$("[data-bit]").forEach(c => { if (c.checked) { mask |= 1 << +c.dataset.bit; const a = ADDONS.find(x => x.bit == c.dataset.bit); sum += a.price; names.push(a.name); } });
     let ex = ADDONS.filter(a => EXTRA_BITS.includes(a.bit) && (mask >> a.bit & 1)), all = ADDONS.filter(a => !EXTRA_BITS.includes(a.bit)).every(a => mask >> a.bit & 1);
     /* الاشتراك (شهر / 6 شهور / سنة) فيه كل المميزات، والموبايلات المستعملة بتظهر لوحدها لمحلات الموبايلات بس */
-    if (PLAN_P[$("#expsel").value]) { mask = 1; sum = BASE; ADDONS.forEach(a => mask |= 1 << a.bit); all = true; ex = []; names.length = 0; names.push(...ADDONS.map(a => a.name)); }
+    if (PLAN_P[$("#expsel").value] || $("#expsel").value === "rng") { mask = 1; sum = BASE; ADDONS.forEach(a => mask |= 1 << a.bit); all = true; ex = []; names.length = 0; names.push(...ADDONS.map(a => a.name)); }
     if (all) mask |= 1 << ALL_BIT;
-    const pp = PLAN_P[$("#expsel").value], pkg = all ? (pp ?? BUNDLE) + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
+    const pp = $("#expsel").value === "rng" ? rngPrice() : PLAN_P[$("#expsel").value], pkg = all ? (pp ?? BUNDLE) + ex.reduce((x, a) => x + a.price, 0) : sum, rd = refDev($("#ref").value.trim());
     const extras = $$("#extras .xr").map(r => ({ n: r.querySelector(".xn").value.trim(), a: +r.querySelector(".xa").value || 0 })).filter(x => x.n || x.a);
     const xsum = extras.reduce((a, x) => a + x.a, 0), total = pkg + xsum;
     const refDisc = rd && rd !== d ? Math.round(pkg * REF / 100) : 0, manDisc = Math.max(0, +$("#disc").value || 0), disc = refDisc + manDisc;
     const fin = $("#final").value.trim() === "" ? Math.max(0, total - disc) : Math.max(0, +$("#final").value || 0);
     const parts = [(all ? (pp ? "اشتراك " + $("#expsel").selectedOptions[0].text : "الباقة الكاملة") + (ex.length ? " + " + ex.map(a => a.name).join(" + ") : "") : "الأساسي" + (names.length ? " + " + names.length + " إضافة" : "")) + " " + pkg, ...extras.map(x => (x.n || "بند") + " " + x.a)];
     if (refDisc) parts.push("− ترشيح " + refDisc); if (manDisc) parts.push("− خصم " + manDisc);
-    return { d, mask, names, all, ex, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; };
+    return { d, mask, names, all, ex, total, pkg, extras, disc, refDisc, manDisc, fin, brk: parts.join(" ، ") + " = " + fin, rd: rd && rd !== d ? rd : "", rawRef: $("#ref").value.trim(), selfRef: rd && rd === d, exp: $("#expsel").value === "rng" ? rngX() : +$("#expsel").value ? Math.floor(Date.now() / 1000) + (+$("#expsel").value) * 86400 : 0, from: $("#expsel").value === "rng" ? rngF() : 0, trial: $("#trial").checked, trx: Math.floor(Date.now() / 1000) + Math.max(1, +$("#trn").value || 1) * ($("#expsel").value === "trh" ? 3600 : 86400) }; };
   const upd = async () => {
-    { const tv = $("#expsel").value, tr = tv === "trh" || tv === "trd"; $("#trial").checked = tr; $("#trn").style.display = tr ? "inline-block" : "none"; $("#trnote").style.display = tr ? "block" : "none"; }
+    { const tv = $("#expsel").value, tr = (tv === "trh" || tv === "trd") && !addOn(); $("#trial").checked = tr; $("#trn").style.display = tr ? "inline-block" : "none"; $("#trnote").style.display = tr ? "block" : "none"; }
     { const d = $("#dev").value.trim().toUpperCase(), cm = /^DF-[A-Z0-9]{8}$/.test(d) ? curOf(d) : 0, box = $("#curinfo");
-      if (cm & 1) { const was = $("#addmode") ? $("#addmode").checked : true; if (box.dataset.dev !== d) { box.dataset.dev = d; box.innerHTML = `✅ الجهاز ده مفعّل دلوقتي بـ: ${maskNames(cm).map(esc).join("، ") || "البرنامج بس"}<br><label><input type="checkbox" id="addmode" ${was ? "checked" : ""}> ضيف على تفعيله الحالي — علّم الإضافة الجديدة بس، وهيتحسب سعرها بس</label>`; $("#addmode").onchange = upd; } box.style.display = "block"; }
+      if (cm & 1) { const was = $("#addmode") ? $("#addmode").checked : true; if (box.dataset.dev !== d) { box.dataset.dev = d; const sh = shopOf(d) || {}, ce = curExp(d);
+        box.innerHTML = `✅ ${sh.name ? "«" + esc(sh.name) + "» " : "الجهاز ده "}مفعّل دلوقتي بـ: ${maskNames(cm).map(esc).join("، ") || "البرنامج بس"}${ce ? " · لحد " + new Date(ce * 1000).toLocaleDateString("ar-EG") : ""}<div style="margin-top:8px"><div class="seg" style="display:inline-flex"><button type="button" data-am="1" class="${was ? "on" : ""}">➕ إضافة على تفعيله</button><button type="button" data-am="0" class="${was ? "" : "on"}">🔄 تجديد أو باقة جديدة</button></div></div><input type="checkbox" id="addmode" ${was ? "checked" : ""} style="display:none">`;
+        box.querySelectorAll("[data-am]").forEach(b => b.onclick = () => { $("#addmode").checked = b.dataset.am === "1"; box.querySelectorAll("[data-am]").forEach(x => x.classList.toggle("on", x === b)); upd(); });
+        if (sh.name && !$("#cname").value) $("#cname").value = sh.name; if (sh.phone && !$("#cphone").value) $("#cphone").value = sh.phone; if (sh.type && !$("#ctype").value && [...$("#ctype").options].some(o => o.value === normT(sh.type))) $("#ctype").value = normT(sh.type); } box.style.display = "block"; }
       else { box.style.display = "none"; box.dataset.dev = ""; box.innerHTML = ""; } }
-    { const sp = !!PLAN_P[$("#expsel").value]; $("#none").parentElement.style.display = sp ? "none" : ""; el.querySelector(".adds").style.display = sp ? "none" : ""; $("#subnote").style.display = sp ? "block" : "none"; if ($("#addmode")) $("#addmode").parentElement.style.display = sp ? "none" : ""; }
+    { const v = $("#expsel").value, am = addOn(), tr = (v === "trh" || v === "trd") && !am, sub = (!!PLAN_P[v] || v === "rng") && !am, cm2 = curOf(cur());
+      $("#none").parentElement.style.display = sub || tr || am ? "none" : ""; el.querySelector(".adds").style.display = sub || tr ? "none" : ""; $("#subnote").style.display = sub ? "block" : "none";
+      $("#rngbox").style.display = v === "rng" && !am ? "flex" : "none"; $("#rgN").textContent = v === "rng" ? `(${rngDays()} يوم)` : ""; $("#expsel").closest(".tools").style.display = am ? "none" : ""; $("#storeRow").style.display = am ? "grid" : "none";
+      $$("[data-bit]").forEach(c => { const own = am && (cm2 >> +c.dataset.bit & 1); c.closest("label").style.display = own ? "none" : ""; if (own) c.checked = false; }); }
     const c = calc();
     $("#refres").textContent = c.rawRef ? (c.rd ? t("refOk", c.rd, REF) : c.selfRef ? t("refSelf") : t("refBad")) : "";
     $("#refres").style.color = c.rd ? "#16A34A" : "#DC2626";
     $("#tot").textContent = t("total", c.fin) + (c.all ? t("fullNote") : "") + (c.fin !== c.total ? t("afterRef", c.total) : ""); $("#brk").textContent = t("calcLine", c.brk);
     if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#key").textContent = ""; $("#msg").textContent = ""; return; }
-    if (c.trial) { const nm = ADDONS.filter(a => c.mask >> a.bit & 1).map(a => a.name); $("#key").textContent = nm.length ? "🎁 تجربة: " + nm.join("، ") + " — لحد " + new Date(c.trx * 1000).toLocaleString("ar-EG") : "علّم الإضافة اللي عايز تجرّبها"; $("#key").style.cssText = ""; $("#tot").textContent = "تجربة — مش بتتحسب بيعة"; $("#brk").textContent = ""; $("#msg").textContent = ""; return; }
-    const k = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask); $("#key").textContent = k; $("#key").style.cssText = LICPRIV() ? "word-break:break-all;font-size:12px;line-height:1.5" : "";
+    if (c.trial) { const nm = ADDONS.filter(a => c.mask >> a.bit & 1).map(a => a.name); $("#key").textContent = "🎁 هدية: البرنامج كله مفتوح لحد " + new Date(c.trx * 1000).toLocaleString("ar-EG"); $("#key").style.cssText = ""; $("#tot").textContent = "هدية — مش بتتحسب بيعة"; $("#brk").textContent = ""; $("#msg").textContent = ""; return; }
+    const k = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp, c.from) : keyFor(c.d, c.mask); $("#key").textContent = k; $("#key").style.cssText = LICPRIV() ? "word-break:break-all;font-size:12px;line-height:1.5" : "";
     if (c.add && !c.trial) { $("#msg").textContent = c.names.length ? `تم ✅\n\nاتضافتلك: ${c.names.join("، ")}\n\nلو البرنامج مفتوح على النت هتشتغل عندك خلال دقايق لوحدها. ولو محتاج الكود:\n${k}` : ""; return; }
     $("#msg").textContent = `شكرًا لاختيارك دفترك 🎉\n\nكود التفعيل بتاعك:\n${k}\n${c.all ? "\n⭐ الباقة الكاملة: كل الإضافات مفعّلة (وأي إضافة جديدة هتنزل هتتفتحلك لوحدها)\n" + (c.ex.length ? "➕ " + c.ex.map(a => a.name).join("، ") + "\n" : "") : c.names.length ? "\nالإضافات المفعّلة:\n• " + c.names.join("\n• ") + "\n" : ""}${c.extras.filter(x => x.n).length ? "\nوكمان: " + c.extras.filter(x => x.n).map(x => x.n).join("، ") + "\n" : ""}\nكود الترشيح بتاعك (ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين): ${refCodeFor(c.d)}\n\nافتح البرنامج ← الإعدادات ← «تفعيل البرنامج» ← اكتب الكود.\nلو احتجت أي مساعدة إحنا موجودين 🙏` + (c.exp && LICPRIV() ? "\n\n" + t("expLine", new Date(c.exp * 1000).toISOString().slice(0, 10)) : ""); };
   el.querySelectorAll("input,select").forEach(i => i.addEventListener("input", upd)); $$("[data-bit]").forEach(c => c.onchange = upd);
@@ -541,12 +635,14 @@ function renderGen() {
     r.innerHTML = `<input class="inp xn" placeholder="${t("extraName")}" value="${esc(n)}"><input class="inp xa" type="number" placeholder="${t("extraAmt")}" value="${a}"><button class="btn sm">${ic("trash")}</button>`;
     r.querySelectorAll("input").forEach(i => i.addEventListener("input", upd)); r.querySelector("button").onclick = () => { r.remove(); upd(); }; $("#extras").appendChild(r); };
   $("#addx").onclick = () => addRow();
+  { const d2 = new Date(); $("#rgF").value = isoL(d2); d2.setMonth(d2.getMonth() + 1); $("#rgT").value = isoL(d2); $("#stOn").onchange = upd; $("#stM").onchange = upd; }
   if (prefillDev) { $("#dev").value = prefillDev; const pr = rows.find(r => r.dev === prefillDev); if (pr) { if (pr.phone) $("#cphone").value = pr.phone; const tn = typeName(pr.shopType); if ([...$("#ctype").options].some(o => o.value === tn)) $("#ctype").value = tn; } prefillDev = ""; }
-  const planName = () => { const v = $("#expsel").value; return $("#trial").checked || v === "trh" || v === "trd" ? "تجربة" : ({ "31": "شهر", "182": "6 شهور", "365": "سنة", "0": "دائم" })[v] || ""; };
+  const planName = () => { const v = $("#expsel").value; return v === "rng" ? "من " + $("#rgF").value + " لحد " + $("#rgT").value : $("#trial").checked || v === "trh" || v === "trd" ? "تجربة" : ({ "31": "شهر", "182": "6 شهور", "365": "سنة", "0": "دائم" })[v] || ""; };
   const saveSale = async () => { const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
+    if (c.add && c.store) await storeAct(c.d, c.store);
     const items = (c.all ? ["الباقة الكاملة", ...c.ex.map(a => a.name)] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
     await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk, plan: c.add ? "" : planName(), exp: c.add ? 0 : (c.trial ? c.trx : c.exp) });
-    await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
+    await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#stOn").checked = false; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
   if ($("#toPhone")) $("#toPhone").onclick = async () => {
     const link = location.origin + location.pathname + "#k=" + encodeURIComponent(SECRET()) + "&l=" + encodeURIComponent(LICPRIV());
     const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.6);z-index:9999;display:grid;place-items:center";
@@ -560,23 +656,128 @@ function renderGen() {
   };
   $("#remote").onclick = async () => { const c = calc(); if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#dev").focus(); return; }
     const b = $("#remote");
-    if (c.trial) { if (!LICPRIV()) return toast("محتاج المفتاح الخاص"); if (!(c.mask & ~1 & ~(1 << ALL_BIT))) return toast("علّم الإضافة اللي عايز تجرّبها"); b.disabled = true; b.textContent = t("remoting");
-      try { const tkey = await tokenTrial(c.d, c.mask, c.trx); await setDoc(doc(db, "licenses", c.d), { tkey, tat: new Date().toISOString(), tby: me || "" }, { merge: true }); toast("🎁 التجربة اتبعتت — هتوصل للعميل خلال دقايق وهو فاتح البرنامج على النت"); b.textContent = "✓"; } catch (e) { console.error(e); toast(t("remoteFail")); b.textContent = t("remote"); }
+    if (c.trial) { if (!LICPRIV()) return toast("محتاج المفتاح الخاص"); b.disabled = true; b.textContent = t("remoting");
+      try { const tkey = await tokenGift(c.d, c.trx); await setDoc(doc(db, "licenses", c.d), { tkey, tat: new Date().toISOString(), tby: me || "" }, { merge: true }); toast("🎁 الهدية اتبعتت، وهتوصل للعميل خلال دقايق وهو فاتح البرنامج على النت"); b.textContent = "✓"; actShow(actInfo(c, "gift")); } catch (e) { console.error(e); toast(e && e.message === "nostore" ? "المحل لسه ما فتحش صفحة المتجر وهو على النت" : t("remoteFail")); b.textContent = t("remote"); }
       b.disabled = false; setTimeout(() => b.textContent = t("remote"), 2500); return; }
     if (c.add && !c.names.length) return toast("علّم الإضافة الجديدة اللي عايز تضيفها");
+    if ($("#expsel").value === "rng" && !c.add && (!c.exp || c.exp * 1000 < Date.now())) return toast("اختار تاريخ «لحد» بعد النهارده");
     b.disabled = true; b.textContent = t("remoting");
-    try { const key = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp) : keyFor(c.d, c.mask);
-      await setDoc(doc(db, "licenses", c.d), { key, mask: c.mask, at: new Date().toISOString(), by: me || "" });
-      await saveSale(); toast(t("remoted")); b.textContent = "✓"; } catch (e) { console.error(e); toast(t("remoteFail")); b.textContent = t("remote"); }
+    try { const key = LICPRIV() ? await tokenV2(c.d, c.mask, c.exp, c.from) : keyFor(c.d, c.mask);
+      if (!c.add || c.mask !== (c.cur | 1)) await setDoc(doc(db, "licenses", c.d), { key, mask: c.mask, at: new Date().toISOString(), by: me || "" });
+      if (revKind(c.d) === "deact") await deleteDoc(doc(db, "revocations", c.d));
+      const info = actInfo(c, c.add ? "add" : "new"); await saveSale(); toast(t("remoted")); b.textContent = "✓"; actShow(info); } catch (e) { console.error(e); toast(e && e.message === "nostore" ? "المحل لسه ما فتحش صفحة المتجر وهو على النت" : t("remoteFail")); b.textContent = t("remote"); }
     b.disabled = false; setTimeout(() => b.textContent = t("remote"), 2500); };
+  const actInfo = (c, kind) => { const sh = shopOf(c.d) || {};
+    return { kind, dev: c.d, name: $("#cname").value.trim() || sh.name || "", phone: $("#cphone").value.trim() || sh.phone || "", plan: planName(), all: c.all,
+      names: c.names.slice(), end: kind === "gift" ? c.trx : kind === "add" ? curExp(c.d) : c.exp, ref: refCodeFor(c.d) }; };
   $("#none").onclick = () => { $$("[data-bit]").forEach(c => c.checked = false); upd(); };
   $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = !EXTRA_BITS.includes(+c.dataset.bit) || c.checked); upd(); };
-  $("#copy").onclick = async () => { if ($("#trial").checked) return toast("التجربة بتتبعت بـ «تفعيل عن بُعد» بس"); if (!$("#msg").textContent) return; navigator.clipboard.writeText($("#msg").textContent).catch(() => {});
-    $("#copy").textContent = t("saving"); await saveSale();
-    $("#copy").textContent = t("saved"); setTimeout(() => $("#copy").textContent = t("copySave"), 1600); };
   $("#all").click();   // باقة واحدة: كل المميزات متعلّمة من الأول
   addRestoreTools(el);
+  addStoreTools(el);
 }
+/* ---- 1.10.0: صورة التفعيل باسم العميل + رسالة قصيرة تتبعت معاها ---- */
+const SUPPORT_WA = "01557854717";
+const arDate = x => new Date(x * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+function actCaption(o) {
+  const nm = o.name ? " يا " + o.name : "";
+  if (o.kind === "gift") return `هدية من دفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
+  if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.`;
+  return `مبروك${nm} 🎉\nاشتراكك في دفترك اتفعّل${o.end ? " وشغال لحد " + arDate(o.end) : ""}.\nبعتلك في الصورة كل اللي محتاجه. نورتنا، وأي وقت تحتاج حاجة إحنا معاك 🤝`;
+}
+async function actImg(o) {
+  try { await document.fonts.load("900 40px Cairo"); await document.fonts.load("700 26px Cairo"); } catch { }
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  x.direction = "rtl"; const FF = (w, z) => `${w} ${z}px Cairo, Tahoma, sans-serif`;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0F2744"); g.addColorStop(1, "#17375E"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rr = (a, b, c, d, r, f) => { x.beginPath(); x.roundRect(a, b, c - a, d - b, r); x.fillStyle = f; x.fill(); };
+  const tx = (t, X, Y, z, w = 800, col = "#fff", al = "right") => { x.font = FF(w, z); x.fillStyle = col; x.textAlign = al; x.textBaseline = "top"; x.fillText(t, X, Y); };
+  const fit = (t, z, w, max) => { x.font = FF(w, z); while (z > 24 && x.measureText(t).width > max) { z -= 2; x.font = FF(w, z); } return z; };
+  const wrap = (t, z, w, max) => { x.font = FF(w, z); const out = []; let ln = ""; for (const wd of t.split(" ")) { const tt = ln ? ln + " " + wd : wd; if (x.measureText(tt).width > max && ln) { out.push(ln); ln = wd; } else ln = tt; } if (ln) out.push(ln); return out; };
+  rr(964, 40, 1024, 100, 16, "#FACC15"); tx("د", 994, 44, 36, 900, "#0F2744", "center");
+  tx("دفترك", 946, 38, 38, 900); tx("برنامج الكاشير لمحلك", 946, 84, 18, 700, "#CBD5E1");
+  const big = o.kind === "gift" ? "هدية ليك" : o.kind === "add" ? "تم بنجاح" : "مبروك";
+  tx(big + (o.name ? " يا" : ""), W / 2, 150, 60, 900, "#fff", "center");
+  if (o.name) { const z = fit(o.name, 84, 900, 960); tx(o.name, W / 2, 228, z, 900, "#FACC15", "center"); }
+  const head = o.kind === "gift" ? "البرنامج كله مفتوح عندك هدية من دفترك" : o.kind === "add" ? "الإضافة الجديدة اتفعّلت على جهازك" : "اشتراكك في دفترك اتفعّل";
+  tx(head, W / 2, o.name ? 350 : 250, 34, 800, "#E2E8F0", "center");
+  let y = o.name ? 420 : 320;
+  rr(56, y, 1024, y + 200, 28, "#FFFFFF");
+  const pl = o.kind === "add" ? "اتضافتلك: " + o.names.join("، ") : o.kind === "gift" ? "تجربة البرنامج كامل بكل الإضافات" : (o.plan ? "اشتراك " + o.plan : "الاشتراك") + (o.all ? " · كل المميزات" : "");
+  tx(pl, W / 2, y + 30, fit(pl, 32, 800, 900), 800, "#0F2744", "center");
+  tx(o.end ? "شغال لحد " + arDate(o.end) : "اشتراك دائم", W / 2, y + 92, 52, 900, "#0D9488", "center");
+  y += 230;
+  tx("تعليمات مهمة", 1024, y, 34, 900, "#FACC15"); y += 56;
+  const L = [o.kind === "add" ? "افتح البرنامج والنت شغال، والإضافة هتشتغل لوحدها خلال دقايق" : "افتح البرنامج والنت شغال، والتفعيل بيوصلك لوحده خلال دقايق",
+    "فعّل «نسخ الأمان الأونلاين» من الإعدادات، عشان لو الجهاز باظ بياناتك ترجع على أي جهاز",
+    "فعّل «النسخ التلقائي» على الكمبيوتر، والأحسن يكون الفولدر على فلاشة",
+    o.kind === "gift" ? "لما الهدية تخلص البرنامج يرجع زي ما كان، وبياناتك كلها محفوظة" : "قبل ما الاشتراك يخلص هنفكّرك، والتجديد بيوصلك لوحده برضه"];
+  for (const t of L) { x.beginPath(); x.arc(1010, y + 22, 15, 0, 7); x.fillStyle = "#16A34A"; x.fill();
+    x.strokeStyle = "#fff"; x.lineWidth = 4; x.beginPath(); x.moveTo(1003, y + 22); x.lineTo(1008, y + 28); x.lineTo(1018, y + 16); x.stroke();
+    for (const ln of wrap(t, 31, 700, 910)) { tx(ln, 984, y, 31, 700, "#F1F5F9"); y += 52; } y += 22; }
+  rr(56, H - 110, 1024, H - 36, 24, "rgba(255,255,255,.08)");
+  tx("أي سؤال؟ كلمنا واتساب", 990, H - 92, 28, 900, "#fff"); tx(SUPPORT_WA, 90, H - 96, 36, 900, "#FACC15", "left");
+  return cv;
+}
+async function actShow(o) {
+  const cv = await actImg(o), url = cv.toDataURL("image/png"), cap = actCaption(o), ph = String(o.phone || "").replace(/\D/g, "");
+  const wa = ph ? "https://wa.me/" + (ph.startsWith("0") ? "2" + ph : ph) + "?text=" + encodeURIComponent(cap) : "";
+  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:9999;display:grid;place-items:center;padding:16px;overflow:auto";
+  ov.innerHTML = `<div style="background:var(--card,#fff);color:inherit;border-radius:20px;padding:18px;max-width:460px;width:100%;direction:rtl;text-align:center">
+    <h3 style="margin:0 0 10px">صورة التفعيل لـ ${esc(o.name || o.dev)}</h3><img src="${url}" alt="" style="width:100%;border-radius:12px">
+    <textarea class="inp" id="acCap" rows="4" style="margin-top:10px;width:100%;box-sizing:border-box">${esc(cap)}</textarea>
+    <div class="tools" style="justify-content:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <button class="btn y" id="acCp">📋 انسخ الصورة</button><a class="btn" id="acDl" download="daftarak-${esc(o.dev)}.png" href="${url}">⬇️ نزّل الصورة</a>
+      <button class="btn" id="acTx">انسخ الرسالة</button>${wa ? `<a class="btn g" id="acWa" target="_blank" href="${wa}">واتساب العميل</a>` : ""}<button class="btn" id="acX">قفل</button></div>
+    <p class="mut" style="font-size:12px;margin:8px 0 0">${wa ? "دوس «واتساب العميل» والرسالة هتكون مكتوبة، والصق الصورة معاها." : "مفيش رقم موبايل للعميل، نزّل الصورة وابعتها مع الرسالة."}</p></div>`;
+  document.body.appendChild(ov);
+  const q = id => ov.querySelector(id), capNow = () => q("#acCap").value;
+  q("#acX").onclick = () => ov.remove();
+  q("#acTx").onclick = () => navigator.clipboard.writeText(capNow()).then(() => toast("✓ الرسالة اتنسخت")).catch(() => toast("ما اتنسختش"));
+  q("#acCp").onclick = () => cv.toBlob(b => navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(() => toast("✓ الصورة اتنسخت، الصقها في واتساب")).catch(() => toast("المتصفح ما سمحش بالنسخ، نزّل الصورة")));
+  if (q("#acWa")) q("#acWa").onclick = () => { q("#acWa").href = "https://wa.me/" + (ph.startsWith("0") ? "2" + ph : ph) + "?text=" + encodeURIComponent(capNow()); };
+}
+async function storeAct(dev, m) {
+  const cs = await getDocs(query(collection(db, "storeOwn"), where("dev", "==", dev))); if (!cs.size) throw new Error("nostore");
+  const x = cs.docs.map(d => ({ sid: d.id, ...d.data() })).sort((a, b) => (b.at && b.at.toMillis ? b.at.toMillis() : 0) - (a.at && a.at.toMillis ? a.at.toMillis() : 0))[0];
+  const sb = await getDoc(doc(db, "storeSubs", x.sid)), cu = sb.exists() && sb.data().exp ? sb.data().exp.toMillis() : 0, d = new Date(Math.max(Date.now(), cu)); d.setMonth(d.getMonth() + m);
+  await setDoc(doc(db, "storeSubs", x.sid), { exp: Timestamp.fromMillis(d.getTime()), owner: x.owner, dev, plan: m, at: Timestamp.now(), by: me || "" });
+}
+/* ================= 1.10.0: تفعيل المتجر الإلكتروني ================= */
+function addStoreTools(el) {
+  if (!LICPRIV()) return;
+  const box = document.createElement("div");
+  box.innerHTML = `<div class="card" style="margin-top:16px"><h3>🏪 تفعيل المتجر الإلكتروني</h3><p class="mut" style="margin:-6px 0 12px">المحل يفتح صفحة «المتجر الإلكتروني» في البرنامج وهو على النت مرة واحدة، وبعدها تكتب كود جهازه هنا وتختار المدة. الأسعار: شهر 150، 6 شهور 700، سنة 1200 ج.م.</p>
+    <div style="display:grid;grid-template-columns:1fr auto;gap:10px"><input class="inp" id="st_dev" placeholder="كود الجهاز DF-…" style="direction:ltr"><button class="btn y" id="st_find">دوّر</button></div>
+    <div id="st_out" style="margin-top:12px"></div></div>`;
+  el.appendChild(box);
+  const ts = v => v && v.toDate ? v.toDate().getTime() : 0, dt = ms => new Date(ms).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+  const show = async dev => {
+    const out = $("#st_out"); out.innerHTML = `<span class="mut">${t("loading")}</span>`;
+    try {
+      const cs = await getDocs(query(collection(db, "storeOwn"), where("dev", "==", dev)));
+      if (!cs.size) { out.innerHTML = `<div class="warn">الجهاز ${esc(dev)} لسه ما فتحش صفحة المتجر وهو على النت. خلّي المحل يفتح «المتجر الإلكتروني» مرة والنت شغال، وبعدها دوّر تاني.</div>`; return; }
+      const list = await Promise.all(cs.docs.map(async d => { const s = await getDoc(doc(db, "storeSubs", d.id)); return { sid: d.id, ...d.data(), sub: s.exists() ? s.data() : null }; }));
+      list.sort((a, b) => ts(b.at) - ts(a.at));
+      out.innerHTML = list.map(x => { const e = x.sub ? ts(x.sub.exp) : 0, on = e > Date.now();
+        return `<div class="card" style="margin:0 0 10px;padding:12px"><b>${esc(x.name || "محل")}</b> <span class="mut" style="direction:ltr">· ${esc(x.sid)}</span><div style="margin:6px 0 10px">${on ? `✅ شغال لحد ${dt(e)}` : e ? `⛔ خلص ${dt(e)}` : "لسه ما اتفعّلش"}</div>
+          <div class="tools"><button class="btn y" data-st="${x.sid}" data-m="1">شهر 150</button><button class="btn y" data-st="${x.sid}" data-m="6">6 شهور 700</button><button class="btn y" data-st="${x.sid}" data-m="12">سنة 1200</button>${on ? `<button class="btn" data-st="${x.sid}" data-m="0">وقّف المتجر</button>` : ""}</div></div>`; }).join("");
+      out.querySelectorAll("[data-st]").forEach(b => b.onclick = async () => {
+        const x = list.find(y => y.sid === b.dataset.st), m = +b.dataset.m, cur = x.sub ? ts(x.sub.exp) : 0;
+        let exp;
+        if (m) { const d = new Date(Math.max(Date.now(), cur)); d.setMonth(d.getMonth() + m); exp = d.getTime(); }
+        else exp = Date.now();
+        if (!confirm(m ? `هنفعّل متجر «${x.name || ""}» (${dev}) لحد ${dt(exp)}. نكمّل؟` : `هنوقف متجر «${x.name || ""}» دلوقتي. الطلبات القديمة هتفضل عنده. نكمّل؟`)) return;
+        b.disabled = true;
+        try { await setDoc(doc(db, "storeSubs", x.sid), { exp: Timestamp.fromMillis(exp), owner: x.owner, dev, plan: m, at: Timestamp.now(), by: me || "" });
+          toast(m ? "✓ المتجر اتفعّل، وهيظهر عند المحل أول ما يفتح الصفحة على النت" : "✓ المتجر اتوقف"); await show(dev); }
+        catch (er) { console.error(er); toast("مقدرناش نحفظ. اتأكد إن قواعد 1.10.0 متنشرة"); b.disabled = false; }
+      });
+    } catch (er) { console.error(er); out.innerHTML = `<div class="warn">مقدرناش نقرا. اتأكد إن قواعد 1.10.0 متنشرة.</div>`; }
+  };
+  $("#st_find").onclick = () => { const d = String($("#st_dev").value || "").trim().toUpperCase(); if (!devOk(d)) return toast("اكتب كود الجهاز صح"); show(d); };
+}
+
 /* ================= 1.9.9: استرجاع نسخ الأمان ونقل الاشتراك ================= */
 const waNormA = v => { let d = String(v || "").replace(/[^0-9]/g, ""); if (d.startsWith("0020")) d = d.slice(3); else if (d.startsWith("20") && d.length === 12) d = d.slice(1); return d; };
 const devOk = v => /^DF-[A-Z0-9]{8}$/.test(v);
@@ -642,24 +843,40 @@ function addRestoreTools(el) {
 
 /* ================= customers ================= */
 function renderCust() {
-  const C = Object.values(customers), rev = custList.reduce((a, x) => a + (+x.total || 0), 0);
-  const cnt = f => { const o = {}; C.forEach(x => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
   const trT = v => { const k = typeKey(v); return k ? L[lang].types[k] : v; };
   const trS = v => { const i = L.ar.srcs.indexOf(v); return i >= 0 ? L[lang].srcs[i] : v; };
-  const rf = {}; C.forEach(x => { if (x.ref) { const r = customers[x.ref]; const k = r && r.name ? r.name + " (" + x.ref + ")" : x.ref; rf[k] = (rf[k] || 0) + 1; } });
-  const ad = {}; C.forEach(x => String(x.addons || "").split(" + ").filter(Boolean).forEach(a => ad[a] = (ad[a] || 0) + 1));
-  const K = [[C.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [C.length ? nf(Math.round(rev / C.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [C.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"], [nf(hwList.reduce((a, h) => a + (+h.total || 0), 0)), "kHw", "pc", "#FFEDD5", "#9A3412"]];
-  $("#p-cust").innerHTML = head(t("custH"), t("custP")) + `
-    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}</span></div>`).join("")}</div>
-    <div class="g2"><div class="card"><h3>${t("byType")}</h3>${barsHtml(cnt(x => trT(x.type) || t("notSet")))}</div><div class="card"><h3>${t("bySrc")}</h3>${barsHtml(cnt(x => trS(x.src) || t("notSet")), "var(--blue)")}</div></div>
-    <div class="g2"><div class="card"><h3>🏆 ${t("topRef")}</h3>${barsHtml(rf, "var(--orange)")}</div><div class="card"><h3>${t("topAdd")}</h3>${barsHtml(ad, "var(--purple)")}</div></div>
+  const inC = x => { const d = String(x.at || "").slice(0, 10); return (!cuFrom || d >= cuFrom) && (!cuTo || d <= cuTo); }, ranged = !!(cuFrom || cuTo), ql = cuQ.trim().toLowerCase();
+  const sales = custList.filter(x => inC(x) && (!cuType || normT(x.type) === cuType) && (!ql || [x.name, x.phone, x.dev].join(" ").toLowerCase().includes(ql)));
+  const B = SHOPS.filter(x => x.buyer && (!cuType || normT(x.type) === cuType) && (!ql || [x.name, x.phone, ...x.devs].join(" ").toLowerCase().includes(ql)) && (!ranged || x.sales.some(inC)));
+  const rev = sales.reduce((a, x) => a + (+x.total || 0), 0), hw = hwList.filter(inC);
+  const cnt = f => { const o = {}; B.forEach(x => { const k = f(x); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const rf = {}; sales.forEach(x => { if (x.ref) { const r = shopOf(x.ref); const k = r && r.name ? r.name : x.ref; rf[k] = (rf[k] || 0) + 1; } });
+  const ad = {}; sales.forEach(x => String(x.addons || "").split(" + ").filter(Boolean).forEach(a => ad[a] = (ad[a] || 0) + 1));
+  const src = {}; sales.forEach(x => { const k = trS(x.src) || t("notSet"); src[k] = (src[k] || 0) + 1; });
+  const K = [[B.length, "kCust", "users", "#DCFCE7", "#166534"], [nf(rev), "kRev", "chart", "#FEF9C3", "#854D0E"], [B.length ? nf(Math.round(rev / B.length)) : 0, "kAvg", "pulse", "#E0E7FF", "#3730A3"], [sales.filter(x => x.ref).length, "kRef", "team", "#FCE7F3", "#9D174D"], [nf(hw.reduce((a, h) => a + (+h.total || 0), 0)), "kHw", "pc", "#FFEDD5", "#9A3412"]];
+  const tv = x => topBy === "prods" ? x.prods : topBy === "paid" ? x.paid : x.inv, TOP = B.slice().sort((a, b) => tv(b) - tv(a)).slice(0, 10), tmx = Math.max(1, ...TOP.map(tv)), unit = { inv: "فاتورة", prods: "صنف", paid: "ج" }[topBy];
+  const stB = x => x.blk ? `<span class="badge b-ex">🚫 بلوك</span>` : x.rows.some(r => r.activated) ? `<span class="badge b-ok">${t("sAct")}</span>` : `<span class="badge b-gray">مش مفعّل دلوقتي</span>`;
+  $("#p-cust").innerHTML = head(t("custH"), "كل محل بيتحسب مرة واحدة، حتى لو عنده كذا جهاز مربوط") + `
+    <div class="card fbar"><div class="tools" style="margin:0"><div class="search">${ic("search")}<input class="inp" id="cq" placeholder="دوّر باسم المحل أو الرقم أو كود الجهاز" value="${esc(cuQ)}"></div>${rngHtml("cu", cuFrom, cuTo)}
+      <select class="inp" id="ctp" style="width:auto"><option value="">كل الأنشطة</option>${TYPE_KEYS.map(k => `<option value="${L.ar.types[k]}" ${cuType === L.ar.types[k] ? "selected" : ""}>${L[lang].types[k] || L.ar.types[k]}</option>`).join("")}</select></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">${K.map(([v, l, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${t(l)}${ranged ? " (في الفترة)" : ""}</span></div>`).join("")}</div>
+    <div class="g2"><div class="card"><h3>🏆 أكتر العملاء شغل<span class="sp"></span><div class="seg">${[["inv", "فواتير"], ["prods", "أصناف"], ["paid", "دفعوا"]].map(([k, l]) => `<button data-tb="${k}" class="${topBy === k ? "on" : ""}">${l}</button>`).join("")}</div></h3>
+      ${TOP.length ? TOP.map((x, i) => `<div class="lb"><span class="md">${i < 3 ? ["🥇", "🥈", "🥉"][i] : i + 1}</span><div><b>${esc(x.name || x.devs[0] || "—")}</b><small>${esc(trT(x.type) || t("notSet"))} · ${x.devs.length > 1 ? x.devs.length + " أجهزة مربوطة" : "جهاز واحد"}</small><div class="tr"><i style="width:${tv(x) / tmx * 100}%"></i></div></div><em>${nf(tv(x))} ${unit}</em></div>`).join("") : `<span class="mut">${t("noneYet")}</span>`}</div>
+      <div class="card"><h3>${t("byType")}</h3>${barsHtml(cnt(x => trT(x.type) || t("notSet")))}</div></div>
+    <div class="g3"><div class="card"><h3>${t("bySrc")}</h3>${barsHtml(src, "var(--blue)")}</div><div class="card"><h3>🤝 ${t("topRef")}</h3>${barsHtml(rf, "var(--orange)")}</div><div class="card"><h3>${t("topAdd")}</h3>${barsHtml(ad, "var(--purple)")}</div></div>
+    <div class="card"><h3>👥 العملاء <span class="mut" style="font-weight:600">(${B.length})</span></h3><div class="tw"><table><thead><tr><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>الأجهزة</th><th>${t("cAdds")}</th><th>دفع</th><th>فواتير</th><th>أصناف</th><th>آخر شرا</th><th>الحالة</th><th></th></tr></thead><tbody>
+      ${B.slice().sort((a, b) => b.lastBuy.localeCompare(a.lastBuy) || b.paid - a.paid).map(x => `<tr><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td class="mono" style="font-size:11.5px">${x.devs.map(esc).join("<br>")}</td><td style="white-space:normal;min-width:160px">${esc(x.adds.join("، ") || (x.paid ? t("basic") : "مفيش بيعة متسجلة"))}</td><td><b>${nf(x.paid)}</b></td><td>${nf(x.inv)}</td><td>${nf(x.prods)}</td><td>${esc(x.lastBuy || "—")}</td><td>${stB(x)}</td><td>${x.phone ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(x.phone)}">${ic("wa")}</a>` : ""}</td></tr>`).join("") || `<tr><td colspan="11" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div></div>
     <div class="card"><h3>🖨️ ${t("hwH")}</h3><p class="mut" style="margin:-6px 0 12px">${t("hwP")}</p><div class="tools">${canEdit() ? `<button class="btn y" id="hwNew">+ ${t("hwAdd")}</button>` : ""}<button class="btn" id="expHw">${ic("dl")} ${t("export")}</button></div>
     <div class="tw"><table><thead><tr><th>${t("hwDate")}</th><th>${t("cShop")}</th><th>${t("cDev")}</th><th>${t("hwItem")}</th><th>${t("cAmt")}</th><th>${t("hwNote")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
-    ${hwList.map(h => `<tr><td>${esc(String(h.at).slice(0, 10))}</td><td><b>${esc(h.name || customers[h.dev]?.name || "—")}</b></td><td class="mono">${esc(h.dev)}</td><td>${esc(h.addons)}</td><td><b>${nf(+h.total || 0)}</b></td><td class="mut">${esc(h.note || "")}</td>${canEdit() ? `<td><button class="btn sm" data-dc="${h._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="mut" style="text-align:center;padding:22px">${t("hwNone")}</td></tr>`}</tbody></table></div></div>
-    <div class="card"><div class="tools"><button class="btn" id="expC">${ic("dl")} ${t("export")}</button>${canEdit() ? `<button class="btn" id="imp">${ic("file")} ${t("importOld")}</button>` : ""}</div>
+    ${hw.map(h => `<tr><td>${esc(String(h.at).slice(0, 10))}</td><td><b>${esc(h.name || customers[h.dev]?.name || "—")}</b></td><td class="mono">${esc(h.dev)}</td><td>${esc(h.addons)}</td><td><b>${nf(+h.total || 0)}</b></td><td class="mut">${esc(h.note || "")}</td>${canEdit() ? `<td><button class="btn sm" data-dc="${h._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="mut" style="text-align:center;padding:22px">${t("hwNone")}</td></tr>`}</tbody></table></div></div>
+    <div class="card"><h3>🧾 سجل البيعات <span class="mut" style="font-weight:600">(${sales.length})</span></h3><div class="tools"><button class="btn" id="expC">${ic("dl")} ${t("export")}</button>${canEdit() ? `<button class="btn" id="imp">${ic("file")} ${t("importOld")}</button>` : ""}</div>
     <div class="tw"><table><thead><tr><th>${t("cDate")}</th><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("cSrc")}</th><th>${t("cDev")}</th><th>${t("cAdds")}</th><th>${t("cAmt")}</th><th>${t("cRefBy")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
-    ${custList.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(x.addons || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b></td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
+    ${sales.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(x.addons || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b></td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("custNote")}</p></div>`;
+  { const qi = $("#cq"); qi.oninput = e => { cuQ = e.target.value; const pos = e.target.selectionStart; renderCust(); $("#cq").focus(); $("#cq").setSelectionRange(pos, pos); }; }
+  rngBind("cu", (a, b) => { cuFrom = a; cuTo = b; }, renderCust);
+  $("#ctp").onchange = e => { cuType = e.target.value; renderCust(); };
+  $$("[data-tb]").forEach(b => b.onclick = () => { topBy = b.dataset.tb; renderCust(); });
   $("#expC").onclick = () => csv("daftarak-customers.csv", [t("cDate"), t("cShop"), t("cPhone"), t("cAct"), t("cSrc"), t("cDev"), t("cAdds"), t("cAmt"), t("cRefBy")], custList.map(x => [String(x.at).slice(0, 10), x.name, x.phone, trT(x.type), trS(x.src), x.dev, x.addons, x.total, x.ref]));
   const hn = $("#hwNew"); if (hn) hn.onclick = () => hwModal("");
   $("#expHw").onclick = () => csv(t("hwExp"), [t("hwDate"), t("cShop"), t("cDev"), t("hwItem"), t("cAmt"), t("hwNote")], hwList.map(h => [String(h.at).slice(0, 10), h.name, h.dev, h.addons, h.total, h.note]));
