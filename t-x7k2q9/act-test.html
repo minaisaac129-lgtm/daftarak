@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&display=swap" rel="stylesheet">
+<style>body{font-family:Cairo;background:#eee}.btn{padding:8px 12px;border-radius:10px;border:1px solid #ccc;background:#fff;text-decoration:none;color:#000;display:inline-block}.btn.y{background:#FACC15}.btn.g{background:#16A34A;color:#fff}.tools{display:flex}.inp{font:inherit}</style></head><body>
+<button id="a">جديد</button><button id="b">إضافة</button><button id="c">هدية</button>
+<script>const REF=10;const esc=s=>String(s).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");const toast=m=>console.log(m);
+/* ---- 1.10.0: صورة التفعيل باسم العميل + رسالة قصيرة تتبعت معاها ---- */
+const SUPPORT_WA = "01557854717";
+const arDate = x => new Date(x * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
+function actCaption(o) {
+  const nm = o.name ? " يا " + o.name : "";
+  if (o.kind === "gift") return `هدية من دفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
+  if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.`;
+  return `مبروك${nm} 🎉\nاشتراكك في دفترك اتفعّل${o.end ? " وشغال لحد " + arDate(o.end) : ""}.\nبعتلك في الصورة كل اللي محتاجه. نورتنا، وأي وقت تحتاج حاجة إحنا معاك 🤝`;
+}
+async function actImg(o) {
+  try { await document.fonts.load("900 40px Cairo"); await document.fonts.load("700 26px Cairo"); } catch { }
+  const W = 1080, H = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const x = cv.getContext("2d");
+  x.direction = "rtl"; const FF = (w, z) => `${w} ${z}px Cairo, Tahoma, sans-serif`;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#0F2744"); g.addColorStop(1, "#17375E"); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rr = (a, b, c, d, r, f) => { x.beginPath(); x.roundRect(a, b, c - a, d - b, r); x.fillStyle = f; x.fill(); };
+  const tx = (t, X, Y, z, w = 800, col = "#fff", al = "right") => { x.font = FF(w, z); x.fillStyle = col; x.textAlign = al; x.textBaseline = "top"; x.fillText(t, X, Y); };
+  const fit = (t, z, w, max) => { x.font = FF(w, z); while (z > 24 && x.measureText(t).width > max) { z -= 2; x.font = FF(w, z); } return z; };
+  const wrap = (t, z, w, max) => { x.font = FF(w, z); const out = []; let ln = ""; for (const wd of t.split(" ")) { const tt = ln ? ln + " " + wd : wd; if (x.measureText(tt).width > max && ln) { out.push(ln); ln = wd; } else ln = tt; } if (ln) out.push(ln); return out; };
+  rr(964, 40, 1024, 100, 16, "#FACC15"); tx("د", 994, 44, 36, 900, "#0F2744", "center");
+  tx("دفترك", 946, 38, 38, 900); tx("برنامج الكاشير لمحلك", 946, 84, 18, 700, "#CBD5E1");
+  const big = o.kind === "gift" ? "هدية ليك" : o.kind === "add" ? "تم بنجاح" : "مبروك";
+  tx(big + (o.name ? " يا" : ""), W / 2, 150, 60, 900, "#fff", "center");
+  if (o.name) { const z = fit(o.name, 84, 900, 960); tx(o.name, W / 2, 228, z, 900, "#FACC15", "center"); }
+  const head = o.kind === "gift" ? "البرنامج كله مفتوح عندك هدية من دفترك" : o.kind === "add" ? "الإضافة الجديدة اتفعّلت على جهازك" : "اشتراكك في دفترك اتفعّل";
+  tx(head, W / 2, o.name ? 350 : 250, 34, 800, "#E2E8F0", "center");
+  let y = o.name ? 420 : 320;
+  rr(56, y, 1024, y + 200, 28, "#FFFFFF");
+  const pl = o.kind === "add" ? "اتضافتلك: " + o.names.join("، ") : o.kind === "gift" ? "تجربة البرنامج كامل بكل الإضافات" : (o.plan ? "اشتراك " + o.plan : "الاشتراك") + (o.all ? " · كل المميزات" : "");
+  tx(pl, W / 2, y + 30, fit(pl, 32, 800, 900), 800, "#0F2744", "center");
+  tx(o.end ? "شغال لحد " + arDate(o.end) : "اشتراك دائم", W / 2, y + 92, 52, 900, "#0D9488", "center");
+  y += 230;
+  if (o.kind !== "gift") { rr(56, y, 1024, y + 110, 24, "#FACC15");
+    tx("كود الترشيح بتاعك: " + o.ref, W / 2, y + 14, 32, 900, "#0F2744", "center"); tx(`ابعته لأصحابك وخدوا خصم ${REF}% انتو الاتنين`, W / 2, y + 62, 24, 700, "#713F12", "center"); y += 140; }
+  tx("تعليمات مهمة", 1024, y, 34, 900, "#FACC15"); y += 56;
+  const L = [o.kind === "add" ? "افتح البرنامج والنت شغال، والإضافة هتشتغل لوحدها خلال دقايق" : "افتح البرنامج والنت شغال، والتفعيل بيوصلك لوحده خلال دقايق",
+    "فعّل «نسخ الأمان الأونلاين» من الإعدادات، عشان لو الجهاز باظ بياناتك ترجع على أي جهاز",
+    "فعّل «النسخ التلقائي» على الكمبيوتر، والأحسن يكون الفولدر على فلاشة",
+    o.kind === "gift" ? "لما الهدية تخلص البرنامج يرجع زي ما كان، وبياناتك كلها محفوظة" : "قبل ما الاشتراك يخلص هنفكّرك، والتجديد بيوصلك لوحده برضه"];
+  for (const t of L) { x.beginPath(); x.arc(1010, y + 18, 14, 0, 7); x.fillStyle = "#16A34A"; x.fill();
+    x.strokeStyle = "#fff"; x.lineWidth = 4; x.beginPath(); x.moveTo(1003, y + 18); x.lineTo(1008, y + 24); x.lineTo(1018, y + 12); x.stroke();
+    for (const ln of wrap(t, 27, 700, 920)) { tx(ln, 984, y, 27, 700, "#F1F5F9"); y += 44; } y += 14; }
+  rr(56, H - 110, 1024, H - 36, 24, "rgba(255,255,255,.08)");
+  tx("أي سؤال؟ كلمنا واتساب", 990, H - 92, 28, 900, "#fff"); tx(SUPPORT_WA, 90, H - 96, 36, 900, "#FACC15", "left");
+  return cv;
+}
+async function actShow(o) {
+  const cv = await actImg(o), url = cv.toDataURL("image/png"), cap = actCaption(o), ph = String(o.phone || "").replace(/\D/g, "");
+  const wa = ph ? "https://wa.me/" + (ph.startsWith("0") ? "2" + ph : ph) + "?text=" + encodeURIComponent(cap) : "";
+  const ov = document.createElement("div"); ov.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,.7);z-index:9999;display:grid;place-items:center;padding:16px;overflow:auto";
+  ov.innerHTML = `<div style="background:var(--card,#fff);color:inherit;border-radius:20px;padding:18px;max-width:460px;width:100%;direction:rtl;text-align:center">
+    <h3 style="margin:0 0 10px">صورة التفعيل لـ ${esc(o.name || o.dev)}</h3><img src="${url}" alt="" style="width:100%;border-radius:12px">
+    <textarea class="inp" id="acCap" rows="4" style="margin-top:10px;width:100%;box-sizing:border-box">${esc(cap)}</textarea>
+    <div class="tools" style="justify-content:center;margin-top:10px;flex-wrap:wrap;gap:8px">
+      <button class="btn y" id="acCp">📋 انسخ الصورة</button><a class="btn" id="acDl" download="daftarak-${esc(o.dev)}.png" href="${url}">⬇️ نزّل الصورة</a>
+      <button class="btn" id="acTx">انسخ الرسالة</button>${wa ? `<a class="btn g" id="acWa" target="_blank" href="${wa}">واتساب العميل</a>` : ""}<button class="btn" id="acX">قفل</button></div>
+    <p class="mut" style="font-size:12px;margin:8px 0 0">${wa ? "دوس «واتساب العميل» والرسالة هتكون مكتوبة، والصق الصورة معاها." : "مفيش رقم موبايل للعميل، نزّل الصورة وابعتها مع الرسالة."}</p></div>`;
+  document.body.appendChild(ov);
+  const q = id => ov.querySelector(id), capNow = () => q("#acCap").value;
+  q("#acX").onclick = () => ov.remove();
+  q("#acTx").onclick = () => navigator.clipboard.writeText(capNow()).then(() => toast("✓ الرسالة اتنسخت")).catch(() => toast("ما اتنسختش"));
+  q("#acCp").onclick = () => cv.toBlob(b => navigator.clipboard.write([new ClipboardItem({ "image/png": b })]).then(() => toast("✓ الصورة اتنسخت، الصقها في واتساب")).catch(() => toast("المتصفح ما سمحش بالنسخ، نزّل الصورة")));
+  if (q("#acWa")) q("#acWa").onclick = () => { q("#acWa").href = "https://wa.me/" + (ph.startsWith("0") ? "2" + ph : ph) + "?text=" + encodeURIComponent(capNow()); };
+}
+
+const now=Math.floor(Date.now()/1000);
+a.onclick=()=>actShow({kind:"new",dev:"DF-TEST0001",name:"سوبر ماركت الأمل",phone:"01000000000",plan:"سنوي",all:1,names:[],end:now+365*864e2,ref:"R9YHL-59VFK7"});
+b.onclick=()=>actShow({kind:"add",dev:"DF-TEST0001",name:"محل النور",phone:"",plan:"",names:["المخزن","الموبايلات"],end:now+200*864e2,ref:"R9YHL-59VFK7"});
+c.onclick=()=>actShow({kind:"gift",dev:"DF-TEST0001",name:"",phone:"",names:[],end:now+7*864e2,ref:"X"});
+</script></body></html>
