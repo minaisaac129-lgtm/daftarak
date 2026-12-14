@@ -2665,7 +2665,7 @@ function stCrCard() {
       <td style="white-space:nowrap"><button class="btn g sm" data-stcw="${c.id}" type="button">${I("wa")} ابعتله لينكه</button> <button class="btn o sm" data-stcc="${c.id}" type="button">📋</button> <button class="btn o sm" data-stce="${c.id}" type="button">الحد</button> <button class="icon-btn" data-stcx="${c.id}" title="شيل الآجل" type="button">${I("trash")}</button></td></tr>`; }).join("")}</table>`
       : `<div class="empty" style="padding:14px">لسه مفيش عملاء ليهم آجل أونلاين</div>`}
     <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end">
-      <div style="flex:2;min-width:180px"><label class="f">العميل</label><input class="inp" id="stc_n" list="stc_l" placeholder="اسم عميل من الآجل أو عميل جديد"><datalist id="stc_l">${rest.map(c => `<option value="${esc(c.name)}">`).join("")}</datalist></div>
+      <div style="flex:2;min-width:180px"><label class="f">العميل</label><select class="inp" id="stc_s"><option value="">${rest.length ? "اختار عميل من عملاء الآجل (" + rest.length + ")" : "مفيش عملاء آجل لسه، اكتب اسم جديد تحت"}</option>${rest.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar")).map(c => `<option value="${esc(c.id)}">${esc(c.name)}${c.phone ? " · " + esc(c.phone) : ""}</option>`).join("")}</select><input class="inp" id="stc_n" style="margin-top:6px" placeholder="أو اكتب اسم عميل جديد"></div>
       <div style="flex:1;min-width:130px"><label class="f">الموبايل</label><input class="inp" id="stc_p" inputmode="tel" style="direction:ltr" placeholder="01xxxxxxxxx"></div>
       <div style="flex:1;min-width:110px"><label class="f">أقصى آجل (اختياري)</label><input class="inp" id="stc_m" inputmode="decimal" placeholder="من غير حد"></div>
       <button class="btn p" id="stc_add" type="button">${I("plus")} ضيفه</button></div>`}
@@ -2685,12 +2685,13 @@ function stCrSend(c) {
 function stCrBind(el) {
   if ($("#stc_buy", el)) $("#stc_buy", el).onclick = () => upsell("debts");
   const n = $("#stc_n", el); if (!n) return;
+  const sl = $("#stc_s", el); if (sl) sl.onchange = () => { const c = liveCust().find(x => x.id === sl.value); if (c) { n.value = c.name; $("#stc_p", el).value = c.phone || ""; } };
   n.oninput = () => { const c = liveCust().find(x => x.name === n.value.trim()); if (c && c.phone && !$("#stc_p", el).value) $("#stc_p", el).value = c.phone; };
   $("#stc_add", el).onclick = async () => {
     const nm = n.value.trim(), ph = $("#stc_p", el).value.trim(), lim = num($("#stc_m", el).value);
     if (nm.length < 2) return toast("اكتب اسم العميل", "e");
     if (stPh(ph).length < 10) return toast("اكتب موبايل العميل صح، بيه بنتأكد إن الطلب منه", "e");
-    let c = liveCust().find(x => x.name === nm);
+    let c = (sl && sl.value && liveCust().find(x => x.id === sl.value && x.name === nm)) || liveCust().find(x => x.name === nm);
     if (!c) { c = { id: uid(), name: nm, phone: ph, created: new Date().toISOString() }; S.customers.push(c); }
     if (c.stk) return toast("العميل ده عنده آجل أونلاين فعلاً", "e");
     c.phone = ph; c.stk = stCrNewK(); c.stLim = lim > 0 ? lim : 0;
