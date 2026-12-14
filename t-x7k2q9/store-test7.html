@@ -4113,14 +4113,8 @@ function pSettings(el) {
       <div class="card" style="margin-bottom:16px"><h3>${I("shield")} التفعيل</h3>
         <div style="line-height:2">رقم الجهاز: <b style="font-family:monospace;font-size:16px;letter-spacing:1px">${S.meta.deviceId}</b><br>
         الحالة: ${activated() ? '<span class="badge b-ok">مفعّل ✓</span>' : `<span class="badge b-low">تجريبي</span>`}${licExpiry() ? `<br>الاشتراك لحد: <b>${dshow(new Date(licExpiry() * 1000))}</b>` : activated() ? `<br>الاشتراك: <b>دائم ♾️</b>` : ""}</div>
-        <button class="btn ${activated() ? "o" : "y"}" style="margin-top:10px" data-act>${activated() ? (licExpiry() ? "إدخال كود جديد (تجديد الاشتراك)" : "إدخال كود جديد") : "تفعيل البرنامج"}</button></div>
+        <button class="btn ${activated() ? "o" : "y"}" style="margin-top:10px" data-act>${activated() ? (licExpiry() ? "التفعيل وتجديد الاشتراك" : "حالة التفعيل") : "تفعيل البرنامج"}</button></div>
 
-      ${activated() ? `<div class="card" style="margin-bottom:16px;border:2px dashed var(--yellow)"><h3>🎁 رشّح دفترك لصاحبك.. وكسبوا انتو الاتنين</h3>
-        <p style="color:var(--muted);line-height:1.9;margin-bottom:10px">صاحبك ياخد <b>خصم ${REF_DISCOUNT}%</b> على البرنامج بالكود بتاعك، وإنت تاخد <b>خصم ${REF_DISCOUNT}%</b> على تجديد اشتراكك.</p>
-        <div class="row"><div class="inp" style="background:var(--soft);font-family:monospace;font-size:20px;font-weight:800;letter-spacing:2px;text-align:center">${refCodeFor(S.meta.deviceId)}</div><button class="btn o" id="cpRef">نسخ</button></div>
-        <a class="btn y" style="text-decoration:none;margin-top:10px" target="_blank" href="https://wa.me/?text=${encodeURIComponent(`جرّب برنامج دفترك للكاشير وإدارة المحل 👌 أنا بستخدمه في محلي.
-حمّله من هنا: https://minaisaac129-lgtm.github.io/daftarak/
-ولما تفعّله اكتب كود الترشيح ده وخد خصم ${REF_DISCOUNT}%: ${refCodeFor(S.meta.deviceId)}`)}">${I("wa")} ابعته لصاحبك على واتساب</a></div>` : ""}
 
       <div class="card" style="margin-bottom:16px"><h3>${I("refresh")} التحديثات</h3>
         <p style="color:var(--muted);line-height:1.9">النسخة الحالية: <b>${VERSION}</b> ${updateInfo ? `<br><b style="color:var(--orange)">في نسخة جديدة ${esc(updateInfo.version)} متاحة!</b>` : ""}</p>
@@ -4698,10 +4692,7 @@ function activationModal(pre) {
     body: `${S.meta.revoked ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⛔ <b>التفعيل موقوف على الجهاز ده</b>${S.meta.revoked.reason ? ": " + esc(S.meta.revoked.reason) : ""}.<br>بياناتك كلها محفوظة وتقدر تنزّل نسخة أمان منها من الإعدادات. لو ده بالغلط كلم الدعم.</div>` : licExpired() ? `<div class="banner r" style="display:block;line-height:1.9;margin-bottom:10px">⏳ <b>كود التفعيل انتهت مدته.</b> اطلب كود تجديد من الدعم — بياناتك محفوظة.</div>` : ""}${on ? `<div class="banner" style="background:#DCFCE7;color:#166534">${I("shield")} البرنامج مفعّل. لو جددت اشتراكك، التجديد بيوصلك لوحده والنت شغال.</div>` : `
       <div class="banner ${t.expired ? "r" : "y"}">${t.expired ? "الفترة التجريبية خلصت — بياناتك كلها محفوظة ومستنياك." : `فاضل ${t.daysLeft} أيام أو ${t.invLeft} فاتورة في الفترة التجريبية.`}</div>
       <div style="text-align:center;font-weight:700;margin-bottom:2px">اختار الباقة اللي تناسبك 👇 <span style="color:var(--muted);font-weight:600;font-size:13px">(كلها فيها كل المميزات)</span></div><div id="plansBox" style="margin-bottom:18px">${plansHTML()}</div><div style="text-align:center;font-weight:700;color:var(--navy);margin:-4px 0 14px">💵 بتدفع الاشتراك بإنستاباي أو فودافون كاش</div>${freePaidHTML()}`}
-      ${on ? "" : `<label class="f">🎁 حد رشّحلك البرنامج؟ اكتب كود الترشيح وخد خصم ${REF_DISCOUNT}%</label>
-      <input class="inp" id="refIn" placeholder="مثلاً R9YHL-59VFK7" style="text-align:center;font-family:monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:6px">
-      <div id="refRes" style="font-weight:700;min-height:22px;margin-bottom:10px"></div>
-      <div id="buyF" style="border:1.5px solid var(--line,#E2E8F0);border-radius:12px;padding:10px;margin-bottom:12px"><div style="font-weight:800;margin-bottom:6px">بيانات المحل (لازم تتملا)</div>
+      ${on ? "" : `<div id="buyF" style="border:1.5px solid var(--line,#E2E8F0);border-radius:12px;padding:10px;margin-bottom:12px"><div style="font-weight:800;margin-bottom:6px">بيانات المحل (لازم تتملا)</div>
       <input class="inp" id="bf_n" maxlength="60" placeholder="اسم المحل" value="${esc(S.settings.storeName || "")}" style="margin-bottom:6px">
       <input class="inp" id="bf_p" inputmode="tel" maxlength="15" placeholder="رقم واتساب للمتابعة" value="${esc(S.settings.phone || "")}" style="margin-bottom:6px;direction:ltr;text-align:right">
       <select class="inp" id="bf_t"><option value="">نوع النشاط</option>${Object.keys(SHOPS).map(k => `<option value="${k}"${S.settings.shopType === k ? " selected" : ""}>${SHOPS[k][0]} ${SHOPS[k][1]}</option>`).join("")}</select></div>`}
