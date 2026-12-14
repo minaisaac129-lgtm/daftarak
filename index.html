@@ -244,6 +244,55 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 .pc .save{display:inline-block;background:#DCFCE7;color:#166534;font-weight:900;font-size:14px;padding:5px 14px;border-radius:99px;margin:-8px 0 16px}
 .pc.best{border:2px solid #FACC15;box-shadow:0 20px 40px -20px rgba(234,179,8,.6);position:relative}
 .pc.best{background:linear-gradient(160deg,#FDE68A 0%,#FACC15 55%,#F59E0B 100%);color:#0F2744;border:0;transform:scale(1.03);box-shadow:0 30px 60px -25px rgba(217,119,6,.75)}.pc.best .sub,.pc.best .amt small{color:#713F12}.pc.best .once{color:#0F2744}.pc.best li svg{color:#0F2744}.pc.best .was{color:#B91C1C}.pc.best .save{background:#0F2744;color:#FACC15}.pc .ribbon.y{background:#0F2744;color:#FACC15;box-shadow:0 6px 14px -6px rgba(15,39,68,.6)}@media (max-width:900px){.pc.best{transform:none}}
+
+/* 1.10.0 online store showcase */
+.sshow{position:relative;overflow:hidden;background:radial-gradient(900px 420px at 85% -10%,rgba(250,204,21,.22),transparent 60%),radial-gradient(700px 380px at 0% 110%,rgba(15,157,138,.28),transparent 60%),linear-gradient(160deg,#0B1D35 0%,#0F2744 45%,#17375E 100%);color:#fff;padding:78px 0}
+.sshow .wrap{display:grid;grid-template-columns:1.1fr .9fr;gap:52px;align-items:center}
+.ss-fire{display:inline-block;font-weight:900;font-size:17px;color:#fff;background:linear-gradient(90deg,#DC2626,#F97316,#FACC15);padding:8px 16px;border-radius:12px;margin-bottom:14px;box-shadow:0 12px 30px -12px rgba(249,115,22,.8)}
+.ss-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.ss-tag{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;padding:6px 13px;border-radius:99px;background:var(--y);color:var(--navy)}
+.ss-tag.o{background:rgba(255,255,255,.1);color:#FDE68A;border:1px solid rgba(250,204,21,.45)}
+.sshow h2{font-size:44px;line-height:1.3;margin:0 0 14px;font-weight:900;letter-spacing:-.5px}
+.sshow h2 em{font-style:normal;color:var(--y);position:relative;white-space:nowrap}
+.sshow h2 em:after{content:"";position:absolute;inset:auto 0 4px 0;height:10px;background:rgba(250,204,21,.25);border-radius:6px;z-index:-1}
+.ss-sub{font-size:18px;line-height:1.9;color:#CBD5E1;margin:0 0 24px}
+.ss-pts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 26px}
+.ss-pts div{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:12px 14px;font-size:14.5px;line-height:1.7;color:#E2E8F0}
+.ss-pts b{display:block;color:#fff;font-size:15.5px}
+.ss-pts i{font-style:normal;font-size:22px;line-height:1.2}
+.ss-price{display:flex;gap:10px;margin:0 0 10px}
+.ss-pl{flex:1;text-align:center;border-radius:16px;padding:14px 6px 12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);position:relative}
+.ss-pl small{display:block;color:#CBD5E1;font-weight:700;font-size:13px}
+.ss-pl b{display:block;font-size:28px;font-weight:900;line-height:1.3}
+.ss-pl b span{font-size:14px;font-weight:700;margin-inline-start:3px}
+.ss-pl.best{background:linear-gradient(160deg,#FDE68A,#FACC15 60%,#F59E0B);color:var(--navy);border:0;box-shadow:0 16px 34px -14px rgba(250,204,21,.8)}
+.ss-pl.best small{color:#713F12}
+.ss-pl em{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;font-style:normal;font-size:11px;font-weight:800;padding:2px 10px;border-radius:99px;background:var(--navy);color:var(--y)}
+.ss-note{color:#94A3B8;font-size:13px;margin:0 0 22px}
+.ss-cta{display:flex;gap:12px;flex-wrap:wrap}
+.ss-phone{position:relative;justify-self:center;width:300px;border-radius:40px;background:#0B1220;padding:12px;box-shadow:0 40px 80px -30px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.08);transform:rotate(-3deg)}
+.ss-scr{border-radius:30px;overflow:hidden;background:#F8FAFC;color:var(--text);min-height:560px}
+.ss-top{background:var(--navy);color:#fff;padding:22px 16px 16px;display:flex;align-items:center;gap:10px}
+.ss-logo{width:40px;height:40px;border-radius:12px;background:var(--y);color:var(--navy);display:grid;place-items:center;font-weight:900;font-size:18px}
+.ss-top b{display:block;font-size:16px}.ss-top small{color:#94A3B8;font-size:11.5px}
+.ss-offer{margin:12px;border-radius:14px;padding:12px 14px;background:linear-gradient(120deg,#DC2626,#F97316);color:#fff;font-weight:800;font-size:14px;display:flex;justify-content:space-between;align-items:center}
+.ss-offer span{background:#fff;color:#DC2626;border-radius:99px;padding:2px 9px;font-size:12px}
+.ss-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px}
+.ss-it{background:#fff;border-radius:14px;padding:10px;box-shadow:0 4px 14px -8px rgba(15,39,68,.3);font-size:12.5px}
+.ss-it i{display:grid;place-items:center;height:62px;border-radius:10px;background:#F1F5F9;font-style:normal;font-size:30px;margin-bottom:6px}
+.ss-it b{display:block;font-size:13px}.ss-it s{color:#94A3B8;font-size:11px;margin-inline-start:4px}
+.ss-it u{text-decoration:none;color:var(--teal);font-weight:800}
+.ss-add{margin-top:6px;text-align:center;background:var(--navy);color:#fff;border-radius:8px;padding:4px;font-weight:800;font-size:11.5px}
+.ss-bar{margin:12px;border-radius:14px;background:var(--wa);color:#fff;text-align:center;font-weight:800;padding:12px;font-size:14px}
+.ss-ping{position:absolute;top:70px;right:-70px;background:#fff;color:var(--text);border-radius:16px;padding:11px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 22px 44px -16px rgba(0,0,0,.55);transform:rotate(3deg);animation:ssPing 3.2s ease-in-out infinite;min-width:220px}
+.ss-ping i{font-style:normal;width:36px;height:36px;border-radius:10px;background:#DCFCE7;display:grid;place-items:center;font-size:19px}
+.ss-ping b{display:block;font-size:13.5px}.ss-ping small{color:var(--muted);font-size:12px}
+.ss-qr{position:absolute;bottom:60px;left:-58px;background:#fff;color:var(--navy);border-radius:16px;padding:10px 12px;font-weight:800;font-size:12.5px;text-align:center;box-shadow:0 22px 44px -16px rgba(0,0,0,.55);transform:rotate(4deg)}
+.ss-qr div{width:64px;height:64px;margin:0 auto 6px;border-radius:8px;background:conic-gradient(#0F2744 25%,#fff 0 50%,#0F2744 0 75%,#fff 0) 0 0/16px 16px;border:5px solid #fff;outline:2px solid #0F2744}
+@keyframes ssPing{0%,100%{transform:rotate(3deg) translateY(0)}50%{transform:rotate(3deg) translateY(-8px)}}
+@media (max-width:960px){.sshow{padding:56px 0}.sshow .wrap{grid-template-columns:1fr;gap:56px}.sshow h2{font-size:32px}.ss-phone{width:270px}.ss-ping{right:-30px}.ss-qr{left:-30px}}
+@media (max-width:520px){.ss-pts{grid-template-columns:1fr}.ss-pl b{font-size:23px}.ss-ping{right:-14px;min-width:190px}.ss-qr{left:-14px}.sshow h2 em{white-space:normal}}
+@media (prefers-reduced-motion:reduce){.ss-ping{animation:none}}
 </style>
 </head>
 <body>
@@ -332,6 +381,45 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   </div>
 </div>
 
+<section class="sshow" id="store">
+  <div class="wrap">
+    <div class="reveal">
+      <div class="ss-fire">🔥🔥 التحديث المنتظر من عملاء دفترك نزل 🔥🔥</div>
+      <div class="ss-tags"><span class="ss-tag">🆕 دفترك 1.10.0</span><span class="ss-tag o">⭐ اشتراك إضافي للمتجر</span></div>
+      <h2>محلك بقى له <em>متجر أونلاين</em><br>وزباينك يطلبوا من الموبايل</h2>
+      <p class="ss-sub">لينك وكود QR باسم محلك ولوجوه. الزبون يفتحه من أي موبايل، يختار ويطلب، والطلب يوصلك جوه دفترك على طول. من غير تطبيق للزبون ومن غير عمولة على الطلبات.</p>
+      <div class="ss-pts">
+        <div><i>📦</i><span><b>الكتالوج جاهز لوحده</b>أصنافك وأسعارك من البرنامج، وتخفي اللي انت عايزه</span></div>
+        <div><i>🔔</i><span><b>الطلب يرن عندك</b>إشعار بكل طلب، ومتابعة لحد ما يخرج من المحل</span></div>
+        <div><i>🔥</i><span><b>عروض وخصومات</b>ثبّت عروضك فوق، وابعت رسالة العرض لعملائك</span></div>
+        <div><i>💵</i><span><b>الدفع اللي يريحك</b>كاش مع المندوب، فودافون كاش، إنستاباي أو آجل</span></div>
+      </div>
+      <div class="ss-price">
+        <div class="ss-pl"><small>شهر</small><b>150<span>ج</span></b></div>
+        <div class="ss-pl"><em>🔥 الأكثر طلبًا</em><small>6 شهور</small><b>700<span>ج</span></b></div>
+        <div class="ss-pl best"><em>👑 الأكثر توفيرًا</em><small>سنة</small><b>1,200<span>ج</span></b></div>
+      </div>
+      <p class="ss-note">اشتراك المتجر منفصل عن اشتراك البرنامج، وبيتفعّل من عندنا بعد الدفع.</p>
+      <div class="ss-cta"><a class="btn btn-y" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%D8%8C%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D9%85%D8%AA%D8%AC%D8%B1%20%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%20%D9%84%D9%85%D8%AD%D9%84%D9%8A%20%D9%85%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank" rel="noopener">🏪 عايز متجر لمحلي</a><a class="btn btn-ghost" href="#features" data-ss="1">اتفرّج عليه جوه البرنامج</a></div>
+    </div>
+    <div class="ss-phone reveal" aria-hidden="true">
+      <div class="ss-ping"><i>🛒</i><span><b>طلب جديد من المتجر</b><small>4 أصناف · 385 ج · فودافون كاش</small></span></div>
+      <div class="ss-qr"><div></div>امسح واطلب</div>
+      <div class="ss-scr">
+        <div class="ss-top"><div class="ss-logo">م</div><span><b>ماركت النور</b><small>مفتوح دلوقتي · توصيل للمنطقة</small></span></div>
+        <div class="ss-offer">عروض الأسبوع 🔥<span>خصم 15%</span></div>
+        <div class="ss-grid">
+          <div class="ss-it"><i>🧃</i><b>عصير مانجو</b><u>18 ج</u><s>22 ج</s><div class="ss-add">+ أضف</div></div>
+          <div class="ss-it"><i>🧀</i><b>جبنة رومي</b><u>95 ج</u><div class="ss-add">+ أضف</div></div>
+          <div class="ss-it"><i>🍫</i><b>شيكولاتة</b><u>25 ج</u><s>30 ج</s><div class="ss-add">+ أضف</div></div>
+          <div class="ss-it"><i>☕</i><b>بن محوّج</b><u>120 ج</u><div class="ss-add">+ أضف</div></div>
+        </div>
+        <div class="ss-bar">🛍️ إتمام الطلب · 4 أصناف · 385 ج</div>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section class="ba">
   <div class="wrap">
     <div class="sh reveal"><span class="k">الفرق</span><h2>نفس محلك.. بس من غير صداع</h2><p>دوس واتفرّج على الفرق بين يومك دلوقتي ويومك مع دفترك</p></div>
@@ -343,7 +431,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 <section id="features">
   <div class="wrap">
     <div class="sh reveal"><span class="k">المميزات</span><h2>كل اللي محلك محتاجه.. في مكان واحد</h2><p>دي صور حقيقية من البرنامج — دوس على أي ميزة وشوفها</p></div>
-    <div class="newstrip reveal"><b>🆕 جديد في دفترك 1.10.0:</b><button data-t="1">المتجر الإلكتروني لمحلك</button><button data-t="1">عروض وخصومات تظهر لزباينك</button><button data-t="17">مصروف من درج الوردية</button></div>
+    <div class="newstrip reveal"><b>🆕 جديد في دفترك 1.10.0:</b><a href="#store" style="font-weight:800;color:#B45309;text-decoration:none;margin-inline-end:6px">🏪 المتجر الإلكتروني ←</a><button data-t="1">المتجر الإلكتروني لمحلك</button><button data-t="1">عروض وخصومات تظهر لزباينك</button><button data-t="17">مصروف من درج الوردية</button></div>
     <div class="tabs">
       <div class="tablist" id="tablist"></div>
       <div class="shot"><img id="shotimg" src="img/cashier-pos.webp" alt=""><p id="shotcap"></p></div>
@@ -578,6 +666,7 @@ let cur=0,timer;
 function show(i){cur=i;tl.querySelectorAll(".tab").forEach((t,j)=>t.classList.toggle("on",j===i));si.style.opacity=0;setTimeout(()=>{si.src="img/"+F[i][3]+".webp";si.alt=F[i][1];sc.textContent=F[i][4];si.style.opacity=1},180)}
 tl.querySelectorAll(".tab").forEach(t=>t.onclick=()=>{clearInterval(timer);show(+t.dataset.i)});
 show(0);timer=setInterval(()=>show((cur+1)%F.length),5000);
+document.querySelectorAll("[data-ss]").forEach(a=>a.addEventListener("click",()=>{clearInterval(timer);show(1)}));
 document.querySelectorAll(".newstrip button").forEach(b=>b.onclick=()=>{clearInterval(timer);show(+b.dataset.t);document.getElementById("tablist").scrollIntoView({behavior:"smooth",block:"start"})});
 F.forEach(f=>{const im=new Image();im.src="img/"+f[3]+".webp"});
 
