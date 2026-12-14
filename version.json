@@ -1,10 +1,10 @@
 {
- "version": "1.10.0",
+ "version": "1.10.1",
  "notes": [
-  "🛍️ المتجر الإلكتروني: زباينك يطلبوا من الموبايل والطلب يوصلك جوه دفترك",
-  "📲 التفعيل والتجديد بيوصلوك لوحدهم من غير ما تكتب أي كود",
-  "🧾 كشف حساب المورد يتطبع أو يتبعت صورة على واتساب، وصورة لفاتورة المورد",
-  "💸 مصروف الدرج بدوسة: شاي، مواصلات، أكل"
+  "👥 صلاحيات مخصصة لكل مستخدم: تحدد يشوف إيه ويعدّل في إيه",
+  "📦 كمية الصنف في المتجر: تحدد كام قطعة تتباع أونلاين",
+  "🔥 كمية العرض: العرض بيخلص لوحده لما كميته تخلص",
+  "🛠️ تصليح قايمة أصناف العروض وعملاء الآجل في المتجر"
  ],
  "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
  "videos": {
@@ -25,5 +25,5 @@
   "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
   "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.0.json"
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.1.json"
 }
