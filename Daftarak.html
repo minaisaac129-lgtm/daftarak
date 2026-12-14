@@ -2740,12 +2740,21 @@ function stQrPrint(l, nm, c) {
 let stCatT = 0;
 function storeCatSoon(ms = 60000) { if (!S.meta.storeId || !S.meta.storePubAt || !storeOn()) return; clearTimeout(stCatT); stCatT = setTimeout(() => storeCatPush().catch(e => console.warn("cat", e)), ms); }
 function storeCatBuild() {
-  const hide = new Set(S.meta.storeHide || []), cats = [];
+  const hide = new Set(S.meta.storeHide || []), cats = [], Q = S.meta.storeQty || {};
   const items = S.products.filter(p => !isDemo(p) && !hide.has(p.id) && p.name && num(p.sell) > 0).map(p => {
     const c = String(p.category || "").slice(0, 40); let ci = cats.indexOf(c); if (ci < 0) { ci = cats.length; cats.push(c); }
-    return { i: String(p.id).slice(0, 24), n: String(p.name).slice(0, 80), ...stOffP(p), u: String(p.unit || "").slice(0, 20), a: num(p.stock) > 0 ? 1 : 0, c: ci }; });
+    return { i: String(p.id).slice(0, 24), n: String(p.name).slice(0, 80), ...stOffP(p), u: String(p.unit || "").slice(0, 20), ...stCap(p, Q), c: ci }; });
   return { items, cats };
 }
+function stCap(p, Q) { const qv = Q[p.id], of = stOffers().find(o => o.pid === p.id && num(o.q) > 0);
+  const m = Math.min(qv !== undefined && qv !== null && qv !== "" ? num(qv) : Infinity, of ? num(of.q) : Infinity);
+  return { a: num(p.stock) > 0 && m > 0 ? 1 : 0, ...(isFinite(m) && m > 0 ? { m: r2(m) } : {}) }; }
+// 1.10.1: كمية المتجر وكمية العرض بيقلّوا مع كل طلب أونلاين، والعرض بيخلص لوحده لما كميته تخلص
+function stQtyUse(o) { const Q = S.meta.storeQty || (S.meta.storeQty = {}), L = stOffers(); let gone = 0;
+  o.items.forEach(i => { const p = !i.miss && i.pid && prodById(i.pid); if (!p) return;
+    if (Q[p.id] !== undefined && Q[p.id] !== null && Q[p.id] !== "") Q[p.id] = Math.max(0, r2(num(Q[p.id]) - num(i.qty)));
+    const x = L.find(z => z.pid === p.id && num(z.q) > 0); if (x) { x.q = Math.max(0, r2(num(x.q) - num(i.qty))); if (x.q <= 0) { L.splice(L.indexOf(x), 1); gone++; audit("عروض المتجر", "خلص: " + x.t); } } });
+  if (gone) S.meta.storeDirty = true; }
 async function storeCatPush(force) {
   if (!S.meta.storeId || !storeOn()) return;
   if (!navigator.onLine || !FB || !FB.apiKey) { if (!S.meta.storeCatDirty) { S.meta.storeCatDirty = true; save(); } return; }
@@ -2764,7 +2773,7 @@ function storeCatBox(el) {
   const box = document.createElement("div"), hide = new Set(S.meta.storeHide || []), real = S.products.filter(p => !isDemo(p) && p.name);
   box.className = "card"; box.style.cssText = "max-width:760px;margin:14px auto;padding:22px";
   box.innerHTML = `<h3 style="color:var(--navy);margin:0 0 4px">📦 الأصناف في المتجر</h3>
-    <div style="color:var(--muted);font-size:13px;line-height:1.9">الأصناف والأسعار بتتاخد من أصنافك على طول. أي تعديل في سعر أو اسم، أو صنف يخلص أو يرجع، بيوصل للمتجر لوحده في خلال دقيقة والنت شغال. الصنف اللي تشيل علامته هنا بيستخبى من المتجر بس، ومخزونه زي ما هو.</div>
+    <div style="color:var(--muted);font-size:13px;line-height:1.9">الأصناف والأسعار بتتاخد من أصنافك على طول. أي تعديل في سعر أو اسم، أو صنف يخلص أو يرجع، بيوصل للمتجر لوحده في خلال دقيقة والنت شغال. الصنف اللي تشيل علامته هنا بيستخبى من المتجر بس، ومخزونه زي ما هو. ولو عايز تحدد كام قطعة من صنف تتباع أونلاين اكتبها في خانة «الكمية»، وهي بتقل لوحدها مع كل طلب، ولما تخلص الصنف يبان «خلص». سيبها فاضية والصنف يتباع حسب مخزونك.</div>
     ${S.meta.storeCatBig ? `<div class="banner r" style="margin-top:10px">${I("alert")}<span>الأصناف كتير على مستند واحد. خبّي شوية أصناف مش بتتباع أونلاين وانشر تاني.</span></div>` : ""}
     <div style="margin:10px 0;font-weight:700" id="stc_n"></div>
     <input class="inp" id="stc_q" placeholder="🔎 دوّر على صنف" autocomplete="off"><div id="stc_l" style="margin-top:8px;max-height:360px;overflow:auto"></div>
@@ -2773,8 +2782,11 @@ function storeCatBox(el) {
   const cnt = () => { const h = real.filter(p => hide.has(p.id)).length; $("#stc_n", box).textContent = `${real.length - h} صنف ظاهر في المتجر${h ? ` · ${h} متخبي` : ""}${S.meta.storeCatAt ? ` · آخر تحديث ${new Date(S.meta.storeCatAt).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : ""}`; };
   const list = () => { const q = $("#stc_q", box).value.trim(), L = real.filter(p => !q || String(p.name).includes(q) || String(p.barcode || "").includes(q)).slice(0, 80);
     $("#stc_l", box).innerHTML = L.map(p => `<label style="display:flex;gap:10px;align-items:center;padding:7px 4px;border-bottom:1px solid var(--line)"><input type="checkbox" data-sh="${esc(p.id)}"${hide.has(p.id) ? "" : " checked"}>
-      <span style="flex:1">${esc(p.name)}</span><span style="color:var(--muted);font-size:13px">${fmt(num(p.sell))}${num(p.stock) > 0 ? "" : " · خلص"}</span></label>`).join("") || `<div style="color:var(--muted);padding:8px">مفيش أصناف</div>`;
-    $$("[data-sh]", box).forEach(x => x.onchange = () => { x.checked ? hide.delete(x.dataset.sh) : hide.add(x.dataset.sh); S.meta.storeHide = [...hide]; cnt(); save(); }); };
+      <span style="flex:1">${esc(p.name)}</span><span style="color:var(--muted);font-size:13px">${fmt(num(p.sell))}${num(p.stock) > 0 ? "" : " · خلص"}</span><input class="inp" data-sq="${esc(p.id)}" inputmode="decimal" placeholder="الكمية" title="الكمية المتاحة أونلاين" value="${(S.meta.storeQty || {})[p.id] !== undefined && (S.meta.storeQty || {})[p.id] !== "" ? esc(String((S.meta.storeQty || {})[p.id])) : ""}" style="width:84px;padding:6px 8px;margin:0" onclick="event.stopPropagation()"></label>`).join("") || `<div style="color:var(--muted);padding:8px">مفيش أصناف</div>`;
+    $$("[data-sh]", box).forEach(x => x.onchange = () => { x.checked ? hide.delete(x.dataset.sh) : hide.add(x.dataset.sh); S.meta.storeHide = [...hide]; cnt(); save(); });
+    $$("[data-sq]", box).forEach(x => x.onchange = () => { const Q = S.meta.storeQty || (S.meta.storeQty = {}), v = x.value.trim(), id = x.dataset.sq;
+      if (v === "") delete Q[id]; else { const n = num(v); if (!(n >= 0)) return toast("اكتب رقم", "e"); Q[id] = r2(n); x.value = Q[id]; }
+      save(); toast(v === "" ? "✓ الصنف هيتباع حسب المخزون" : "✓ متاح " + fmt(Q[id]) + " أونلاين، وهيتنشر خلال دقيقة"); }); };
   $("#stc_q", box).oninput = list; list(); cnt();
   $("#stc_push", box).onclick = async ev => { if (!navigator.onLine) return toast("مفيش نت دلوقتي، هيتنشر لوحده أول ما يرجع"); ev.target.disabled = true;
     try { await storeCatPush(true); toast(S.meta.storeCatBig ? "الأصناف كتير على مستند واحد" : "✓ الأصناف اتنشرت", S.meta.storeCatBig ? "e" : "s"); cnt(); } catch { toast("النشر ما نفعش دلوقتي، هنجرب تاني لوحدنا", "e"); } ev.target.disabled = false; };
@@ -2841,11 +2853,12 @@ function stOfCard() {
   const L = stOffers(), P = S.products.filter(p => !isDemo(p) && p.name && num(p.sell) > 0);
   return `<div class="card" style="max-width:760px;margin:10px auto;padding:22px" id="sto">
     <h3 style="margin:0 0 4px;color:var(--navy)">📣 العروض المثبتة</h3>
-    <div style="color:var(--muted);font-size:13px;line-height:1.9">العروض بتظهر فوق في المتجر قبل الأصناف. لو اخترت صنف وسعر عرض، السعر الجديد بيظهر في المتجر والقديم مشطوب، والطلب بيتحسب بسعر العرض. لحد 6 عروض.</div>
-    ${L.length ? `<table class="t" style="margin-top:10px">${L.map((o, i) => `<tr><td>🔥 ${esc(o.t)}</td><td style="white-space:nowrap;text-align:left"><button class="btn o sm" data-stox="${i}" type="button" title="شيل العرض">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty" style="padding:14px">لسه مفيش عروض</div>`}
+    <div style="color:var(--muted);font-size:13px;line-height:1.9">العروض بتظهر فوق في المتجر قبل الأصناف. لو اخترت صنف وسعر عرض، السعر الجديد بيظهر في المتجر والقديم مشطوب، والطلب بيتحسب بسعر العرض. ولو حطيت كمية للعرض، الزبون مش هيقدر يطلب أكتر منها، والعرض بيخلص لوحده لما الكمية تخلص. لحد 6 عروض.</div>
+    ${L.length ? `<table class="t" style="margin-top:10px">${L.map((o, i) => `<tr><td>🔥 ${esc(o.t)}${num(o.q) > 0 ? ` <span style="color:var(--muted);font-size:12px">· باقي ${fmt(o.q)}</span>` : ""}</td><td style="white-space:nowrap;text-align:left"><button class="btn o sm" data-stox="${i}" type="button" title="شيل العرض">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty" style="padding:14px">لسه مفيش عروض</div>`}
     ${L.length < 6 ? `<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end">
       <div style="flex:2;min-width:170px"><label class="f">الصنف (اختياري)</label><select class="inp" id="sto_p"><option value="">${P.length ? "من غير صنف (عرض عام)" : "مفيش أصناف تظهر هنا"}</option>${P.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar")).slice(0, 3000).map(p => `<option value="${esc(p.name)}">${esc(p.name)} · ${fmt(p.sell)}</option>`).join("")}</select>${P.length ? "" : `<div style="color:var(--muted);font-size:12px;margin-top:4px">ضيف أصنافك بسعر بيع من «الأصناف». الأصناف التجريبية مش بتظهر هنا.</div>`}</div>
       <div style="flex:1;min-width:110px"><label class="f">سعر العرض</label><input class="inp" id="sto_v" inputmode="decimal" placeholder="اختياري"></div>
+      <div style="flex:1;min-width:110px"><label class="f">كمية العرض</label><input class="inp" id="sto_q" inputmode="decimal" placeholder="من غير حد"></div>
       <div style="flex:3;min-width:200px"><label class="f">كلام العرض</label><input class="inp" id="sto_t" maxlength="90" placeholder="مثلاً: التوصيل ببلاش فوق 300"></div>
       <button class="btn p" id="sto_add" type="button">${I("plus")} ثبّت العرض</button></div>` : ""}
     ${L.length ? `<div class="tools" style="margin-top:12px"><button class="btn g" id="sto_wa" type="button">${I("wa")} ابعت رسالة العروض</button><button class="btn o" id="sto_cp" type="button">📋 انسخ الرسالة</button></div>` : ""}
@@ -2866,10 +2879,11 @@ function stOfBind(el) {
       const nm = pi.value.trim(), p = nm ? S.products.find(x => x.name === nm && !isDemo(x)) : null, v = num(vi.value), t = ti.value.trim().slice(0, 90);
       if (nm && !p) return toast("الصنف ده مش في أصنافك", "e");
       if (v && !p) return toast("سعر العرض محتاج تختار صنف", "e");
+      const q = num(($("#sto_q", el) || {}).value); if (q && !p) return toast("كمية العرض محتاجة تختار صنف", "e"); if (q < 0) return toast("اكتب كمية صح", "e");
       if (p && v && v >= num(p.sell)) return toast("سعر العرض لازم يبقى أقل من سعر البيع (" + fmt(p.sell) + ")", "e");
       if (!t) return toast("اكتب كلام العرض", "e");
       if (p && stOffers().some(o => o.pid === p.id)) return toast("الصنف ده عليه عرض فعلاً", "e");
-      stOffers().push({ t, ...(p ? { pid: p.id } : {}), ...(p && v > 0 ? { pr: r2(v) } : {}), at: new Date().toISOString() });
+      stOffers().push({ t, ...(p ? { pid: p.id } : {}), ...(p && v > 0 ? { pr: r2(v) } : {}), ...(p && q > 0 ? { q: r2(q) } : {}), at: new Date().toISOString() });
       audit("عروض المتجر", "تثبيت: " + t); go("store"); await stCrPub(); };
   }
   $$("[data-stox]", el).forEach(b => b.onclick = async () => { const L = stOffers(), i = +b.dataset.stox, o = L[i]; if (!o) return;
@@ -2909,7 +2923,7 @@ async function storeOrdPull(manual) {
         addr: String(d.addr || "").slice(0, 300), note: String(d.note || "").slice(0, 300), pay: SOPAY[d.pay] ? d.pay : "cod", fee: Math.max(0, num(storeCfg().fee)), items, st: "new", hist: [] };
       if (o.pay === "cr") soCrVerify(o, d.k);
       if (stBlocked(o.phone)) { o.st = "rej"; o.msg = ""; o.blk = 1; o.hist.push({ at: new Date().toISOString(), st: "rej", by: "بلوك" }); sOrders().push(o); soSync(o); continue; }
-      sOrders().push(o); fresh.push(o);
+      sOrders().push(o); fresh.push(o); stQtyUse(o);
     }
     S.meta.storeOrdChk = Date.now();
     if (fresh.length) {
@@ -2920,6 +2934,7 @@ async function storeOrdPull(manual) {
       topChips(); if (current === "store" && stTab === "ord") go("store");
     } else if (manual) save();
     soPushPending();
+    if (fresh.length) { storeCatSoon(3000); if (S.meta.storeDirty) storePublish().catch(e => console.warn("pub", e)); }
     return fresh.length;
   } catch (e) { console.warn("store orders", e); return -1; } finally { soBusy = false; }
 }
