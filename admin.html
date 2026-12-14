@@ -669,7 +669,7 @@ function renderGen() {
     b.disabled = false; setTimeout(() => b.textContent = t("remote"), 2500); };
   const actInfo = (c, kind) => { const sh = shopOf(c.d) || {};
     return { kind, dev: c.d, name: $("#cname").value.trim() || sh.name || "", phone: $("#cphone").value.trim() || sh.phone || "", plan: planName(), all: c.all,
-      names: c.names.slice(), end: kind === "gift" ? c.trx : kind === "add" ? curExp(c.d) : c.exp, ref: refCodeFor(c.d) }; };
+      names: c.names.slice(), store: !!c.store, end: kind === "gift" ? c.trx : kind === "add" ? curExp(c.d) : c.exp, ref: refCodeFor(c.d) }; };
   $("#none").onclick = () => { $$("[data-bit]").forEach(c => c.checked = false); upd(); };
   $("#all").onclick = () => { $$("[data-bit]").forEach(c => c.checked = !EXTRA_BITS.includes(+c.dataset.bit) || c.checked); upd(); };
   $("#all").click();   // باقة واحدة: كل المميزات متعلّمة من الأول
@@ -682,7 +682,7 @@ const arDate = x => new Date(x * 1000).toLocaleDateString("ar-EG", { day: "numer
 function actCaption(o) {
   const nm = o.name ? " يا " + o.name : "";
   if (o.kind === "gift") return `هدية من دفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
-  if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.`;
+  if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.` + (o.store ? "\n🌐 مهم: المتجر محتاج النت يفضل شغال على جهاز الكاشير، عشان البرنامج يقرا طلبات المتجر ويوصلك تنبيه بيها." : "");
   return `مبروك${nm} 🎉\nاشتراكك في دفترك اتفعّل${o.end ? " وشغال لحد " + arDate(o.end) : ""}.\nبعتلك في الصورة كل اللي محتاجه. نورتنا، وأي وقت تحتاج حاجة إحنا معاك 🤝`;
 }
 async function actImg(o) {
@@ -712,9 +712,12 @@ async function actImg(o) {
     "فعّل «نسخ الأمان الأونلاين» من الإعدادات، عشان لو الجهاز باظ بياناتك ترجع على أي جهاز",
     "فعّل «النسخ التلقائي» على الكمبيوتر، والأحسن يكون الفولدر على فلاشة",
     o.kind === "gift" ? "لما الهدية تخلص البرنامج يرجع زي ما كان، وبياناتك كلها محفوظة" : "قبل ما الاشتراك يخلص هنفكّرك، والتجديد بيوصلك لوحده برضه"];
+  if (o.store) L.splice(1, 0, "🌐 المتجر محتاج النت يفضل شغال على جهاز الكاشير، عشان البرنامج يقرا طلبات المتجر ويوصلك تنبيه بيها");
+  let TZ = 31, LH = 52, GP = 22; const need = () => L.reduce((a, t) => a + wrap(t, TZ, 700, 910).length * LH + GP, 0);
+  while (y + need() > H - 128 && TZ > 24) { TZ -= 1; LH = Math.round(TZ * 1.62); GP = 16; }
   for (const t of L) { x.beginPath(); x.arc(1010, y + 22, 15, 0, 7); x.fillStyle = "#16A34A"; x.fill();
     x.strokeStyle = "#fff"; x.lineWidth = 4; x.beginPath(); x.moveTo(1003, y + 22); x.lineTo(1008, y + 28); x.lineTo(1018, y + 16); x.stroke();
-    for (const ln of wrap(t, 31, 700, 910)) { tx(ln, 984, y, 31, 700, "#F1F5F9"); y += 52; } y += 22; }
+    for (const ln of wrap(t, TZ, 700, 910)) { tx(ln, 984, y, TZ, 700, t.startsWith("🌐") ? "#FACC15" : "#F1F5F9"); y += LH; } y += GP; }
   rr(56, H - 110, 1024, H - 36, 24, "rgba(255,255,255,.08)");
   tx("أي سؤال؟ كلمنا واتساب", 990, H - 92, 28, 900, "#fff"); tx(SUPPORT_WA, 90, H - 96, 36, 900, "#FACC15", "left");
   return cv;
