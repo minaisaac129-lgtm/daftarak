@@ -2843,7 +2843,7 @@ function stOfCard() {
     <div style="color:var(--muted);font-size:13px;line-height:1.9">العروض بتظهر فوق في المتجر قبل الأصناف. لو اخترت صنف وسعر عرض، السعر الجديد بيظهر في المتجر والقديم مشطوب، والطلب بيتحسب بسعر العرض. لحد 6 عروض.</div>
     ${L.length ? `<table class="t" style="margin-top:10px">${L.map((o, i) => `<tr><td>🔥 ${esc(o.t)}</td><td style="white-space:nowrap;text-align:left"><button class="btn o sm" data-stox="${i}" type="button" title="شيل العرض">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty" style="padding:14px">لسه مفيش عروض</div>`}
     ${L.length < 6 ? `<div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap;align-items:end">
-      <div style="flex:2;min-width:170px"><label class="f">الصنف (اختياري)</label><input class="inp" id="sto_p" list="sto_l" placeholder="اسم الصنف"><datalist id="sto_l">${P.slice(0, 2000).map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></div>
+      <div style="flex:2;min-width:170px"><label class="f">الصنف (اختياري)</label><select class="inp" id="sto_p"><option value="">${P.length ? "من غير صنف (عرض عام)" : "مفيش أصناف تظهر هنا"}</option>${P.slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar")).slice(0, 3000).map(p => `<option value="${esc(p.name)}">${esc(p.name)} · ${fmt(p.sell)}</option>`).join("")}</select>${P.length ? "" : `<div style="color:var(--muted);font-size:12px;margin-top:4px">ضيف أصنافك بسعر بيع من «الأصناف». الأصناف التجريبية مش بتظهر هنا.</div>`}</div>
       <div style="flex:1;min-width:110px"><label class="f">سعر العرض</label><input class="inp" id="sto_v" inputmode="decimal" placeholder="اختياري"></div>
       <div style="flex:3;min-width:200px"><label class="f">كلام العرض</label><input class="inp" id="sto_t" maxlength="90" placeholder="مثلاً: التوصيل ببلاش فوق 300"></div>
       <button class="btn p" id="sto_add" type="button">${I("plus")} ثبّت العرض</button></div>` : ""}
@@ -2860,7 +2860,7 @@ function stOfBind(el) {
     const pi = $("#sto_p", el), vi = $("#sto_v", el), ti = $("#sto_t", el);
     const auto = () => { if (ti.dataset.own) return; const p = S.products.find(x => x.name === pi.value.trim() && !isDemo(x)), v = num(vi.value);
       if (p) ti.value = v > 0 && v < num(p.sell) ? `${p.name} بـ ${fmt(v)} بدل ${fmt(p.sell)}` : p.name; };
-    pi.oninput = auto; vi.oninput = auto; ti.oninput = () => { ti.dataset.own = ti.value ? "1" : ""; };
+    pi.oninput = auto; pi.onchange = auto; vi.oninput = auto; ti.oninput = () => { ti.dataset.own = ti.value ? "1" : ""; };
     add.onclick = async () => {
       const nm = pi.value.trim(), p = nm ? S.products.find(x => x.name === nm && !isDemo(x)) : null, v = num(vi.value), t = ti.value.trim().slice(0, 90);
       if (nm && !p) return toast("الصنف ده مش في أصنافك", "e");
