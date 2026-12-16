@@ -1,9 +1,9 @@
 {
-  "version": "1.10.5",
+  "version": "1.10.6",
   "notes": [
-    "📱 الموبايل المستعمل اللي اتباع بيفضل ظاهر ومكتوب عليه «اتباع»، وتقدر ترجّعه بزرار المرتجع",
-    "🧾 فاتورة الموبايل المستعمل بقى فيها اللون والبطارية والرامات وحالة الجهاز",
-    "📝 تقدر تكتب ملحوظة على أي فاتورة من الكاشير (ضمان، ضريبة...)"
+    "🔵 الطباعة بالبلوتوث بقت أسرع وبتفتكر الطابعة، والعربي بيطلع مظبوط",
+    "⚙️ إعدادات الفاتورة بتتحفظ أول ما تغيّرها",
+    "🧩 وضع توافق للطابعات الحرارية اللي بتطلّع رموز"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -24,5 +24,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.5.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.6.json"
 }
