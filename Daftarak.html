@@ -593,7 +593,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.5";
+const VERSION = "1.10.6";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -722,9 +722,11 @@ const blank = () => ({
 });
 let S = blank();
 let saveTimer = null;
+var savePend = false;
+addEventListener("visibilitychange", () => { if (document.hidden && savePend) { clearTimeout(saveTimer); savePend = false; DB.set("state", S).then(() => localStorage.setItem("df_meta", JSON.stringify(S.meta))).catch(() => { }); } });
 function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(async () => {
+  clearTimeout(saveTimer); savePend = true;
+  saveTimer = setTimeout(async () => { savePend = false;
     try { await DB.set("state", S); localStorage.setItem("df_meta", JSON.stringify(S.meta)); autoBackup(); syncSoon(); storeCatSoon(); }
     catch (e) { toast("حصلت مشكلة في الحفظ: " + e.message, "e"); }
   }, 150);
@@ -1443,28 +1445,38 @@ function receiptHTML(inv) {
 // Thermal receipts: a valid page size the width of the roll, then the height fitted to the receipt so the printer doesn't fall back to A4
 function pgCss(paper) { return paper === "A4" ? "@page{size:A4;margin:12mm}" : `@page{size:${paper}mm 297mm;margin:0}`; }
 /* ---------- طباعة بلوتوث مباشرة (Web Bluetooth + ESC/POS) — الفاتورة بتترسم صورة عشان العربي يطلع مظبوط ---------- */
+const isAndroid = /Android/i.test(navigator.userAgent);
 const btOK = () => !!(navigator.bluetooth && window.isSecureContext);
 const btOn = () => btOK() && !!S.settings.btPrint && S.settings.paper !== "A4";
 const BT_SVC = ["000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2", "49535343-fe7d-4ae5-8fa9-9fafd205e455", "0000ff00-0000-1000-8000-00805f9b34fb", "0000ffe0-0000-1000-8000-00805f9b34fb", "0000fee7-0000-1000-8000-00805f9b34fb", "0000ae30-0000-1000-8000-00805f9b34fb", "0000af30-0000-1000-8000-00805f9b34fb"];
+const btWait = ms => new Promise(r => setTimeout(r, ms));
 let btDev = null, btCh = null;
+function btUse(d) { if (btDev === d) return; btDev = d; d.addEventListener("gattserverdisconnected", () => { btCh = null; }); }
+// بنفتكر الخدمة والخاصية اللي اشتغلت عشان التوصيل المرة الجاية يبقى على طول من غير لف على كل الخدمات
 async function btFindCh(dev) {
-  const srv = await dev.gatt.connect();
+  const srv = dev.gatt.connected ? dev.gatt : await dev.gatt.connect(), m = S.meta;
+  if (m.btId === dev.id && m.btSvc && m.btChr) { try { return await (await srv.getPrimaryService(m.btSvc)).getCharacteristic(m.btChr); } catch { } }
   for (const s of await srv.getPrimaryServices()) {
     let cs = []; try { cs = await s.getCharacteristics(); } catch { continue; }
     const c = cs.find(c => c.properties.writeWithoutResponse) || cs.find(c => c.properties.write);
-    if (c) return c;
+    if (c) { m.btSvc = s.uuid; m.btChr = c.uuid; return c; }
   }
   throw new Error("nochar");
 }
-async function btConnect(pick) {
-  if (btDev && btCh && btDev.gatt.connected) return btCh;
-  if (btDev && !pick) { try { btCh = await btFindCh(btDev); return btCh; } catch { } }
-  if (!pick && navigator.bluetooth.getDevices && S.meta.btId) {
-    try { const d = (await navigator.bluetooth.getDevices()).find(x => x.id === S.meta.btId); if (d) { btDev = d; btCh = await btFindCh(d); return btCh; } } catch { }
+async function btConnect(pick, quiet) {
+  if (!pick) {
+    if (btDev && btCh && btDev.gatt.connected) return btCh;
+    if (btDev) for (let i = 0; i < 2; i++) { try { btCh = await btFindCh(btDev); return btCh; } catch { await btWait(300); } }
+    if (navigator.bluetooth.getDevices && S.meta.btId) {
+      try { const d = (await navigator.bluetooth.getDevices()).find(x => x.id === S.meta.btId); if (d) { btUse(d); btCh = await btFindCh(d); return btCh; } } catch { }
+    }
+    if (quiet) throw new Error("nodev");
   }
-  const d = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SVC });
-  btDev = d; btCh = await btFindCh(d); S.meta.btId = d.id; S.meta.btName = d.name || "طابعة بلوتوث"; save();
-  d.addEventListener("gattserverdisconnected", () => { btCh = null; });
+  // لو الطابعة متسجلة قبل كده، القائمة بتظهر فيها هي بس (دوسة واحدة)
+  const rn = !pick && S.meta.btReal, opt = { optionalServices: BT_SVC };
+  const d = await navigator.bluetooth.requestDevice(rn ? { filters: [{ name: rn }], ...opt } : { acceptAllDevices: true, ...opt });
+  if (d.id !== S.meta.btId) { S.meta.btSvc = S.meta.btChr = ""; }
+  btUse(d); btCh = await btFindCh(d); S.meta.btId = d.id; S.meta.btReal = d.name || ""; S.meta.btName = d.name || "طابعة بلوتوث"; save();
   return btCh;
 }
 function btCss() {
@@ -1487,30 +1499,58 @@ async function btRaster(paper) {
   const xml = new XMLSerializer().serializeToString(box); box.remove();
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${dots}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><style>${btCss()}</style>${xml}</foreignObject></svg>`;
   const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  await img.decode(); await new Promise(r => setTimeout(r, 60));
+  await img.decode(); await btWait(60);
   const cv = document.createElement("canvas"); cv.width = dots; cv.height = h * 2;
   const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, dots, h * 2); g.drawImage(img, 0, 0, dots, h * 2);
-  return btBits(g.getImageData(0, 0, dots, h * 2));
+  return btBits(g.getImageData(0, 0, dots, h * 2), !!S.settings.btCompat);
 }
-// صورة → أوامر ESC/POS (GS v 0) على شرايح 128 سطر
-function btBits(im) {
-  const W = im.width, H = im.height, bw = W >> 3, d = im.data, out = [0x1b, 0x40];
-  let last = H - 1; for (; last > 0; last--) { let any = false; for (let x = 0; x < W; x++) { const i = (last * W + x) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 150) { any = true; break; } } if (any) break; }
-  const HH = Math.min(H, last + 12);
-  for (let y0 = 0; y0 < HH; y0 += 128) {
-    const hh = Math.min(128, HH - y0); out.push(0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, hh & 255, hh >> 8);
-    for (let y = y0; y < y0 + hh; y++) for (let b = 0; b < bw; b++) { let v = 0;
-      for (let k = 0; k < 8; k++) { const i = (y * W + b * 8 + k) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 150) v |= 0x80 >> k; }
-      out.push(v); }
+// صورة → أوامر ESC/POS. العادي GS v 0 والمساحات الفاضية الطويلة بتتبعت سطر تقديم بدل صورة (أسرع)؛ وضع التوافق ESC * للطابعات اللي مش بتفهم GS v 0
+function btBits(im, compat) {
+  const W = im.width, H = im.height, bw = W >> 3, d = im.data, out = [0x1b, 0x40], rows = [];
+  let last = 0;
+  for (let y = 0; y < H; y++) {
+    const r = new Uint8Array(bw); let any = 0;
+    for (let b = 0; b < bw; b++) { let v = 0; for (let k = 0; k < 8; k++) { const i = (y * W + b * 8 + k) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 150) v |= 0x80 >> k; } r[b] = v; any |= v; }
+    rows.push(any ? r : null); if (any) last = y;
+  }
+  const HH = Math.min(H, last + 12), Z = new Uint8Array(bw);
+  if (!compat) {
+    let y = 0;
+    while (y < HH) {
+      let n = 0; while (y + n < HH && !rows[y + n]) n++;
+      if (n >= 16) { y += n; while (n > 0) { const k = Math.min(255, n); out.push(0x1b, 0x4a, k); n -= k; } continue; }
+      let e = y; while (e < HH && e - y < 128) { let z = 0; while (e + z < HH && !rows[e + z]) z++; if (z >= 16) break; e += z || 1; }
+      e = Math.min(e, y + 128, HH); const hh = e - y;
+      out.push(0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, hh & 255, hh >> 8);
+      for (let j = y; j < e; j++) { const r = rows[j] || Z; for (let b = 0; b < bw; b++) out.push(r[b]); }
+      y = e;
+    }
+  } else {
+    out.push(0x1b, 0x33, 24);
+    for (let y0 = 0; y0 < HH; y0 += 24) {
+      let blank = true; for (let y = y0; y < y0 + 24 && y < HH; y++) if (rows[y]) { blank = false; break; }
+      if (!blank) {
+        out.push(0x1b, 0x2a, 33, W & 255, W >> 8);
+        for (let x = 0; x < W; x++) { const bi = x >> 3, m = 0x80 >> (x & 7);
+          for (let k = 0; k < 3; k++) { let v = 0; for (let j = 0; j < 8; j++) { const r = rows[y0 + k * 8 + j]; if (r && y0 + k * 8 + j < HH && (r[bi] & m)) v |= 0x80 >> j; } out.push(v); } }
+      }
+      out.push(0x0a);
+    }
+    out.push(0x1b, 0x32);
   }
   out.push(0x1b, 0x64, 4, 0x1d, 0x56, 0x42, 0);
   return new Uint8Array(out);
 }
-async function btSend(ch, data) {
-  const wr = ch.properties.writeWithoutResponse, n = wr ? 180 : 500;
-  for (let i = 0; i < data.length; i += n) {
+// بيبعت على دفعات؛ لو الطابعة رفضت حجم الدفعة بنصغّرها لوحدنا
+async function btSend(ch, data, compat) {
+  const wr = ch.properties.writeWithoutResponse, gap = compat ? 35 : 15;
+  let n = compat ? 100 : (wr ? 240 : 500);
+  for (let i = 0; i < data.length;) {
     const part = data.slice(i, i + n);
-    if (wr) { await ch.writeValueWithoutResponse(part); await new Promise(r => setTimeout(r, 18)); } else await ch.writeValue(part);
+    try { if (wr) await ch.writeValueWithoutResponse(part); else await ch.writeValue(part); }
+    catch (e) { if (n > 20) { n = n > 180 ? 180 : n > 100 ? 100 : 20; await btWait(80); continue; } throw e; }
+    i += part.length;
+    if (wr) await btWait(gap);
   }
 }
 let btBusy = false;
@@ -1518,17 +1558,27 @@ async function btPrint(paper) {
   if (btBusy) return; btBusy = true;
   try {
     const ch = await btConnect(false); toast("🔵 بيطبع على " + esc(S.meta.btName || "طابعة البلوتوث") + "...");
-    await btSend(ch, await btRaster(paper));
+    await btSend(ch, await btRaster(paper), !!S.settings.btCompat);
   } catch (e) {
-    if (e && e.name === "NotFoundError") toast("ما اخترتش طابعة — هنطبع بالطريقة العادية", "e");
-    else toast("مش قادر أوصل لطابعة البلوتوث — اتأكد إنها شغالة وقريبة، وهنطبع بالطريقة العادية", "e");
-    window.print();
+    btCh = null;
+    const none = e && e.name === "NotFoundError";
+    const m = modal({ title: "🔵 الطباعة بالبلوتوث", body: `<p style="line-height:1.9;font-size:14.5px">${none ? "ما اخترتش طابعة." : "مقدرناش نوصل لطابعة البلوتوث. اتأكد إنها شغالة وقريبة، ومش متوصلة بموبايل تاني أو برنامج زي RawBT."}</p><p style="font-size:12px;color:var(--muted);line-height:1.8">الطباعة بالطريقة العادية على الطابعات الحرارية ممكن تطلّع رموز مكان العربي.</p>`,
+      foot: `<button class="btn p" data-r>حاول تاني</button><button class="btn o" data-n>اختار الطابعة</button><button class="btn o" data-w>اطبع بالطريقة العادية</button>` });
+    $("[data-r]", m).onclick = () => { m.close(); btPrint(paper); };
+    $("[data-n]", m).onclick = async () => { m.close(); if (await btPair()) btPrint(paper); };
+    $("[data-w]", m).onclick = () => { m.close(); window.print(); };
   } finally { btBusy = false; }
 }
 async function btPair() {
   try { await btConnect(true); toast("اتوصلت بـ " + esc(S.meta.btName) + " ✓", "s"); return true; }
   catch (e) { if (!(e && e.name === "NotFoundError")) toast("مش قادر أوصل للطابعة دي — اتأكد إنها بلوتوث BLE وشغالة", "e"); return false; }
 }
+// تسخين التوصيل أول ما البرنامج يفتح لو المتصفح بيفتكر الطابعة (من غير ما يظهر أي حاجة)
+setTimeout(() => { try { if (btOn() && navigator.bluetooth.getDevices && S.meta.btId) btConnect(false, true).catch(() => { }); } catch { } }, 4000);
+let btWarned = false;
+const setBC = "BroadcastChannel" in window ? new BroadcastChannel("df_settings") : null;
+if (setBC) setBC.onmessage = e => { if (e.data && typeof e.data === "object" && !Array.isArray(e.data)) Object.assign(S.settings, e.data); };
+function setShare() { try { setBC && setBC.postMessage(S.settings); } catch { } }
 function paperSel(id) {
   return `<select class="inp" id="${id}" title="مقاس الورق" style="width:auto;padding:0 8px;font-weight:800">${[["80", "80مم"], ["58", "58مم"], ["A4", "A4"]].map(([v, l]) => `<option value="${v}" ${S.settings.paper === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
 }
@@ -1540,7 +1590,12 @@ function rcApply() {
 }
 function printFit(paper, ms) {
   rcApply();
-  if (paper === S.settings.paper && btOn()) return void setTimeout(() => btPrint(paper), ms);
+  if (paper === S.settings.paper && paper !== "A4") {
+    if (btOn()) return void setTimeout(() => btPrint(paper), ms);
+    if (isAndroid && btOK() && !S.meta.btAsked) { S.meta.btAsked = 1; save();
+      return void ask("لو الطابعة الحرارية بتطلّع رموز أو حروف صيني مكان العربي: دفترك يقدر يطبع على طابعة البلوتوث مباشرة، والفاتورة بتطلع صورة فالعربي بيطلع مظبوط. تشغّلها؟", "🔵 اطبع بالبلوتوث", false).then(y => { if (y) { S.settings.btPrint = true; save(); btPrint(paper); } else printFit(paper, 0); }); }
+    if (isAndroid && !btOK() && !btWarned) { btWarned = true; toast("الطباعة بالبلوتوث المباشر محتاجة Google Chrome محدّث. لو العربي طلع رموز افتح دفترك من Chrome", "e"); }
+  }
   setTimeout(() => {
     const pr = $("#print");
     if (paper !== "A4") {
@@ -4470,7 +4525,7 @@ function pSettings(el) {
       <div><label class="f">مقاس ورق الفاتورة</label><select class="inp" data-s="paper">${[["80", "طابعة فواتير 80 مم"], ["58", "طابعة فواتير 58 مم"], ["A4", "ورق A4 عادي"]].map(([v, l]) => `<option value="${v}" ${st.paper === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label class="f">حجم خط الفاتورة</label><select class="inp" data-s="rcFont">${[["", "عادي"], ["s", "صغير"], ["l", "كبير"]].map(([v, l]) => `<option value="${v}" ${(st.rcFont || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div style="flex:1"><label class="f">هوامش الفاتورة</label><select class="inp" data-s="rcEdge">${[["", "عادية"], ["0", "أقل هوامش"]].map(([v, l]) => `<option value="${v}" ${(st.rcEdge || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
-      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button></div>` : ""}
+      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button><label style="display:flex;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="btCompat" ${st.btCompat ? "checked" : ""}> وضع التوافق: شغّله لو لسه بتطلع رموز أو الفاتورة ناقصة (أبطأ شوية)</label></div>` : `<div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#9A3412">⚠️ الطباعة بالبلوتوث المباشر مش متاحة هنا. على الموبايل افتح دفترك من Google Chrome محدّث. لو بتطبع بالطريقة العادية على طابعة حرارية والعربي بيطلع رموز، فده من برنامج الطباعة.</div>`}
       <label style="display:flex;gap:8px;margin-top:10px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="showLogo" ${st.showLogo ? "checked" : ""}> اطبع اللوجو على الفاتورة</label>
       ${S.meta.storePubAt && storeOn() ? `<label style="display:flex;gap:8px;margin-top:6px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="storeQr" ${st.storeQr ? "checked" : ""}> حط كود المتجر الإلكتروني على الفاتورة</label>` : ""}</div>
     </div><div class="row" style="margin-top:14px"><button class="btn p" id="saveS">${I("save")} حفظ</button><button class="btn o" id="testP">${I("print")} طباعة فاتورة تجربة</button></div></div>
@@ -4531,7 +4586,8 @@ function pSettings(el) {
   $$("[data-lang]", el).forEach(b => b.onclick = () => { if (b.dataset.lang === uiLang()) return; try { localStorage.setItem("df_lang", b.dataset.lang); } catch (e) {} location.reload(); });
   $("#cpOn", el).onchange = e => { st.custPrices = e.target.checked || undefined; save(); toast(e.target.checked ? "✓ الأسعار الخاصة اشتغلت، حددها من صفحة العميل" : "الأسعار الخاصة اتقفلت", "s"); };
   $("#calcOn", el).onchange = e => { st.calcOn = e.target.checked; save(); calcFab(); toast(st.calcOn ? "زرار الآلة الحاسبة ظهر 🧮" : "الآلة الحاسبة اتشالت", "s"); };
-  $("#saveS").onclick = () => { $$("[data-s]", el).forEach(i => st[i.dataset.s] = i.value.trim()); $$("[data-c]", el).forEach(i => st[i.dataset.c] = i.checked); save(); toast("اتحفظ ✓", "s"); };
+  $("#saveS").onclick = () => { $$("[data-s]", el).forEach(i => st[i.dataset.s] = i.value.trim()); $$("[data-c]", el).forEach(i => st[i.dataset.c] = i.checked); save(); setShare(); toast("اتحفظ ✓", "s"); };
+  $$("[data-s],[data-c]", el).forEach(i => i.addEventListener("change", () => { if (i.dataset.s) st[i.dataset.s] = i.value.trim(); else st[i.dataset.c] = i.checked; save(); setShare(); }));
   if ($("#btPair")) $("#btPair").onclick = async () => { if (await btPair()) { $("#btNm").textContent = "متوصل بـ " + S.meta.btName + " — غيّر الطابعة"; const c = $("[data-c=btPrint]"); if (c && !c.checked) { c.checked = true; S.settings.btPrint = true; save(); } } };
   $("#testP").onclick = () => { $("#saveS").click(); printReceipt({ no: 0, date: new Date().toISOString(), items: [{ name: "صنف تجربة", qty: 2, price: 50, cost: 30 }, { name: "صنف تاني", qty: 1, price: 120, cost: 80 }], sub: 220, discount: 20, total: 200, method: "كاش", customer: "", paid: 0, status: "paid" }); };
   $("#setLogo").onclick = () => has("logo") ? $("#logof").click() : upsell("logo");
