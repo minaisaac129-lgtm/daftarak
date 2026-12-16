@@ -593,7 +593,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.6";
+const VERSION = "1.10.7";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -613,9 +613,9 @@ const ADDONS = [
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 // النسخة المجانية (فترة التجربة): ميزات محددة بس، وأي إضافة مش في FREE_OPEN بتتفتح بالاشتراك. المشتركين (ومنهم الاشتراك الدائم) زي ما هم.
-const FREE_OPEN = ["logo"];
-const FREE_LIST = ["الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "نسخ الأمان", "لوجو المحل على الفاتورة"];
-const PAID_LIST = ["حسابات محافظ ومكن الدفع اللي في محلك", "الآجل ودفتر الديون", "إرسال الفاتورة على واتساب", "الموردين والبضاعة الداخلة", "المصروفات", "الأرباح والتقارير المالية", "المخزن", "طباعة ملصقات الباركود", "أكتر من مستخدم", "الموبايلات المستعملة"];
+const FREE_OPEN = ["logo"], TRIAL_LOCK = ["warehouse", "users"];
+const FREE_LIST = ["كل المميزات طول فترة التجربة: الآجل، المصروفات، الأرباح والتقارير، واتساب، الملصقات، المحافظ", "الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "نسخ الأمان", "لوجو المحل على الفاتورة"];
+const PAID_LIST = ["الموردين وفواتير الشراء", "المخزن", "أكتر من مستخدم", "ربط الأجهزة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
 const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6, hot: 1 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
@@ -804,7 +804,7 @@ const activated = () => paidAct() || giftOn();
 const ALL_BIT = 9, LEGACY_FULL = (1 << 1) | (1 << 2) | (1 << 4) | (1 << 5) | (1 << 6);
 const isFullMask = m => (m & 1) === 1 && ((m >> ALL_BIT & 1) === 1 || (m & LEGACY_FULL) === LEGACY_FULL);
 const fullBundle = () => isFullMask(licMask());
-const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; if (giftOn() && !a.hid && (!a.only || S.settings.shopType === a.only)) return true; const m = licMask(); if (a.hid) return !lockedOut() && (((m & 1) === 1 && (m >> a.bit & 1) === 1) || trialBit(a.bit)); /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return FREE_OPEN.includes(id) || trialBit(a.bit); /* النسخة المجانية: ميزات محددة بس */ if (a.sub) return (m & 1) === 1 || trialBit(a.bit); /* أي اشتراك مفعّل بيفتحها لكل الأنشطة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1 || trialBit(a.bit);   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
+const has = id => { const a = ADDONS.find(x => x.id === id); if (!a) return false; if (giftOn() && !a.hid && (!a.only || S.settings.shopType === a.only)) return true; const m = licMask(); if (a.hid) return !lockedOut() && (((m & 1) === 1 && (m >> a.bit & 1) === 1) || trialBit(a.bit)); /* إضافة مخفية: بتظهر بس لما صاحب البرنامج يفعّلها */ if (!(m & 1) && !lockedOut() && !trialInfo().expired) return (!TRIAL_LOCK.includes(id) && (!a.only || S.settings.shopType === a.only)) || trialBit(a.bit); /* النسخة المجانية: ميزات محددة بس */ if (a.sub) return (m & 1) === 1 || trialBit(a.bit); /* أي اشتراك مفعّل بيفتحها لكل الأنشطة */ return (isFullMask(m) && !a.only) || (m >> a.bit & 1) === 1 || trialBit(a.bit);   /* إضافات النشاط (زي الموبايلات) بتتفعّل لوحدها حتى مع الباقة الكاملة */ };
 let role = "manager", currentUser = { id: "owner", name: "المالك", role: "manager" };
 const isCashier = () => role === "cashier";
 const multiUsers = () => has("users") && (S.users || []).length > 0;
@@ -831,7 +831,9 @@ function trialInfo() {
   return { daysLeft: Math.max(0, TRIAL_DAYS - days), invLeft: Math.max(0, TRIAL_INVOICES - inv), expired: days >= TRIAL_DAYS || inv >= TRIAL_INVOICES };
 }
 /* الميزات المتقدمة (مخزون متقدم، موردين، مشتريات متقدمة، مصروفات، تقارير مالية، دفع مقسّم، مرتجع جزئي، سجل مراجعة) = بالاشتراك بس. مقفولة في النسخة المجانية. */
-const adv = () => activated() && (!GATE_NEW || fullBundle());
+const trialOpen = () => !activated() && !lockedOut() && !trialInfo().expired;
+const adv = () => (activated() && (!GATE_NEW || fullBundle())) || trialOpen();
+const advSup = () => adv() && !trialOpen();   // الموردين وفواتير الشراء: بالاشتراك بس حتى في التجربة
 function upsellAdv(feature) {
   const m = modal({ title: `🔒 ${feature}`, body: `<div style="text-align:center"><div style="font-size:15px;line-height:2;margin-bottom:10px">الميزة دي ضمن <b>اشتراك دفترك</b>، باقة واحدة فيها كل الإضافات وكل الميزات المتقدمة: حسابات محافظ ومكن محلك، الموردين والمشتريات، المصروفات، الجرد المتقدم، التقارير المالية، الدفع المقسّم، المرتجع الجزئي وسجل المراجعة.</div>
     ${plansHTML()}<div style="color:var(--muted);font-size:13px">النسخة المجانية فيها البيع والأصناف والفواتير والطباعة، والباقي بيتفتح بالاشتراك.</div></div>`,
@@ -921,7 +923,7 @@ const pageOn = k => k === "phones" || k === "repairs" ? isMobileShop() : true;
 const CASHIER_HIDDEN = ["store", "phones", "purchases", "reports", "settings", "warehouse", "expenses", "suppliers"];
 let current = "home";
 function navBadges() {
-  const m = { products: lowList().length, debts: has("debts") ? liveCust().filter(c => custBalance(c.id) > 0).length : 0, suppliers: adv() ? liveSup().filter(c => supBalance(c.id) > 0).length : 0 };
+  const m = { products: lowList().length, debts: has("debts") ? liveCust().filter(c => custBalance(c.id) > 0).length : 0, suppliers: advSup() ? liveSup().filter(c => supBalance(c.id) > 0).length : 0 };
   $$(".nav button").forEach(b => { const o = b.querySelector(".nb"); if (o) o.remove(); const n = m[b.dataset.p]; if (n) b.insertAdjacentHTML("beforeend", `<span class="nb${b.dataset.p === "products" ? " w" : ""}" title="${b.dataset.p === "products" ? "أصناف قربت تخلص" : "ليهم رصيد"}">${n}</span>`); });
 }
 /* بحث سريع (Ctrl+K أو /): صفحات، إجراءات، أصناف، عملاء */
@@ -1541,24 +1543,88 @@ function btBits(im, compat) {
   out.push(0x1b, 0x64, 4, 0x1d, 0x56, 0x42, 0);
   return new Uint8Array(out);
 }
-// بيبعت على دفعات؛ لو الطابعة رفضت حجم الدفعة بنصغّرها لوحدنا
+// بيبعت على دفعات: بيبدأ بأكبر حجم، ولو الطابعة رفضت بيصغّر، وبيفتكر الحجم اللي اشتغل للمرة الجاية
 async function btSend(ch, data, compat) {
-  const wr = ch.properties.writeWithoutResponse, gap = compat ? 35 : 15;
-  let n = compat ? 100 : (wr ? 240 : 500);
+  const wr = ch.properties.writeWithoutResponse, sizes = compat ? [100, 20] : wr ? [512, 244, 180, 100, 20] : [512, 180, 100, 20];
+  let k = Math.max(0, sizes.indexOf(+S.meta.btMtu)), n = sizes[k], fails = 0, sent = 0;
   for (let i = 0; i < data.length;) {
     const part = data.slice(i, i + n);
     try { if (wr) await ch.writeValueWithoutResponse(part); else await ch.writeValue(part); }
-    catch (e) { if (n > 20) { n = n > 180 ? 180 : n > 100 ? 100 : 20; await btWait(80); continue; } throw e; }
-    i += part.length;
-    if (wr) await btWait(gap);
+    catch (e) { if (++fails < 3) { await btWait(20 * fails); continue; } fails = 0; if (k < sizes.length - 1) { n = sizes[++k]; continue; } throw e; }
+    fails = 0; i += part.length; sent += part.length;
+    if (compat) await btWait(35); else if (wr && sent >= 2048) { sent = 0; await btWait(8); }
   }
+  if (!compat && +S.meta.btMtu !== n) { S.meta.btMtu = n; save(); }
+}
+
+/* طباعة نص سريعة: العربي بيتبعت حروف على صفحة الحروف العربية CP864 (التشكيل والاتجاه بيتعملوا هنا). أسرع بكتير من الصورة، بس من غير لوجو ولا QR */
+const AR864 = {1569:[193,193,193,193],1570:[194,162,194,194],1571:[195,165,195,195],1572:[196,196,196,196],1573:[199,168,199,199],1574:[253,246,198,198],1575:[199,168,199,199],1576:[169,169,200,200],1577:[201,201,201,201],1578:[170,170,202,202],1579:[171,171,203,203],1580:[173,173,204,204],1581:[174,174,205,205],1582:[175,175,206,206],1583:[207,207,207,207],1584:[208,208,208,208],1585:[209,209,209,209],1586:[210,210,210,210],1587:[188,188,211,211],1588:[189,189,212,212],1589:[190,190,213,213],1590:[235,235,214,214],1591:[215,215,215,215],1592:[216,216,216,216],1593:[223,197,217,236],1594:[238,237,218,247],1601:[186,186,225,225],1602:[248,248,226,226],1603:[252,252,227,227],1604:[251,251,228,228],1605:[239,239,229,229],1606:[242,242,230,230],1607:[243,243,231,244],1608:[232,232,232,232],1609:[233,245,233,233],1610:[253,246,234,234]}, AR_DUAL = new Set([1574,1576,1578,1579,1580,1581,1582,1587,1588,1589,1590,1591,1592,1593,1594,1601,1602,1603,1604,1605,1606,1607,1610]);
+const LA864 = { 1570: [249, 250], 1571: [153, 154], 1573: [157, 158], 1575: [157, 158] }, AR_X = { 1548: 172, 1563: 187, 1567: 191, 215: 222, 8226: 42, 8211: 45, 8212: 45, 160: 32, 1600: 224 };
+const BT_CPS = [22, 37, 63, 28];
+function arVis(s) {
+  s = String(s ?? "").replace(/[ً-ٰٟ]/g, "").replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).replace(/[۰-۹]/g, d => d.charCodeAt(0) - 0x6F0).replace(/[‎‏‪-‮]/g, "");
+  const U = [], re = /[A-Za-z0-9](?:[A-Za-z0-9.,:\/+%-]*[A-Za-z0-9%])?/y;
+  for (let i = 0; i < s.length;) {
+    re.lastIndex = i; const m = re.exec(s);
+    if (m) { U.push([...m[0]].map(ch => ch.charCodeAt(0))); i += m[0].length; continue; }
+    const c = s.charCodeAt(i), t = AR864[c];
+    if (t) {
+      const pj = i > 0 && AR_DUAL.has(s.charCodeAt(i - 1)), nx = s.charCodeAt(i + 1);
+      if (c === 1604 && LA864[nx]) { U.push([LA864[nx][pj ? 1 : 0]]); i += 2; continue; }
+      const nj = AR_DUAL.has(c) && !!AR864[nx] && nx !== 1569;
+      U.push([t[pj ? (nj ? 3 : 1) : (nj ? 2 : 0)]]); i++; continue;
+    }
+    U.push([c < 128 ? (c === 40 ? 41 : c === 41 ? 40 : c) : (AR_X[c] || 63)]); i++;
+  }
+  return U.reverse().flat();
+}
+function tWrap(s, cols) {
+  const out = []; let cur = "";
+  for (let w of String(s ?? "").split(/\s+/)) { if (!w) continue;
+    while (w.length > cols) { if (cur) { out.push(cur); cur = ""; } out.push(w.slice(0, cols)); w = w.slice(cols); }
+    if (cur && cur.length + 1 + w.length > cols) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
+  if (cur) out.push(cur); return out;
+}
+function btTextBytes(paper) {
+  const cols = paper === "58" ? 32 : 48, out = [0x1b, 0x40, 0x1c, 0x2e, 0x1b, 0x74, +S.settings.btCp || 22, 0x1b, 0x61, 0];
+  const R = b => { for (const x of b) out.push(x); out.push(0x0a); }, sp = n => Array(Math.max(0, n)).fill(32);
+  const right = s => tWrap(s, cols).forEach(x => { const v = arVis(x); R([...sp(cols - v.length), ...v]); });
+  const center = s => tWrap(s, cols).forEach(x => { const v = arVis(x); R([...sp((cols - v.length) >> 1), ...v]); });
+  const pair = (a, b) => { const r = arVis(a), l = arVis(b); if (r.length + l.length + 1 <= cols) R([...l, ...sp(cols - r.length - l.length), ...r]); else { right(a); right(b); } };
+  const bold = on => out.push(0x1b, 0x45, on ? 1 : 0), txt = e => (e.textContent || "").replace(/\s+/g, " ").trim();
+  const table = t => { const rows = [...t.rows], hd = rows[0] && rows[0].querySelector("th") ? rows.shift() : null, item = hd && hd.cells.length >= 4;
+    if (hd && !item) { bold(1); right([...hd.cells].map(txt).join(" | ")); bold(0); }
+    rows.forEach(r => { const c = [...r.cells].map(txt); if (item) { right(c[0]); pair(c[1] + " × " + c[2], c[3]); } else right(c.filter(Boolean).join(" | ")); }); };
+  const walk = el => { for (const e of el.children) {
+    const c = e.classList, tg = e.tagName.toUpperCase();
+    if (["STYLE", "IMG", "SVG", "SCRIPT", "CANVAS"].includes(tg)) continue;
+    if (tg === "HR") { R(Array(cols).fill(45)); continue; }
+    if (/^H[1-4]$/.test(tg)) { bold(1); out.push(0x1d, 0x21, 1); center(txt(e)); out.push(0x1d, 0x21, 0); bold(0); continue; }
+    if (tg === "TABLE") { table(e); continue; }
+    if (c.contains("tot")) { const k = [...e.children].filter(x => txt(x)); if (k.length >= 2) { const b = k[0].tagName === "B"; b && bold(1); pair(txt(k[0]), txt(k[1])); b && bold(0); } else if (txt(e)) right(txt(e)); continue; }
+    if (c.contains("s") || c.contains("ft") || c.contains("by") || c.contains("wm")) { if (txt(e)) center(txt(e)); continue; }
+    if (e.querySelector("div,table,hr,h2,h3,svg,img")) walk(e); else if (txt(e)) right(txt(e));
+  } };
+  const root = $("#print .rc") || $("#print"); walk(root);
+  out.push(0x1b, 0x64, 4, 0x1d, 0x56, 0x42, 0);
+  return new Uint8Array(out);
+}
+// تجربة الحروف: بتطبع جملة عربي على كل صفحة حروف، واللي تطلع مظبوطة اختار رقمها من الإعدادات
+async function btCpTest() {
+  try {
+    const ch = await btConnect(false), out = [0x1b, 0x40, 0x1c, 0x2e];
+    for (const n of BT_CPS) { out.push(0x1b, 0x74, n, ...arVis("مرحبا بكم في دفترك 123"), 32, 32, ...[...(n + " = ")].map(x => x.charCodeAt(0)).reverse().reverse(), 0x0a); }
+    out.push(0x1b, 0x74, 0, 0x1b, 0x64, 3);
+    await btSend(ch, new Uint8Array(out), !!S.settings.btCompat); toast("اتبعتت ✓ اختار الرقم اللي سطره طالع عربي مظبوط", "s");
+  } catch (e) { btCh = null; toast("مقدرناش نوصل لطابعة البلوتوث", "e"); }
 }
 let btBusy = false;
 async function btPrint(paper) {
   if (btBusy) return; btBusy = true;
   try {
-    const ch = await btConnect(false); toast("🔵 بيطبع على " + esc(S.meta.btName || "طابعة البلوتوث") + "...");
-    await btSend(ch, await btRaster(paper), !!S.settings.btCompat);
+    const ch = await btConnect(false), t0 = Date.now(), txt = S.settings.btMode === "text"; toast("🔵 بيطبع على " + esc(S.meta.btName || "طابعة البلوتوث") + "...");
+    await btSend(ch, txt ? btTextBytes(paper) : await btRaster(paper), !!S.settings.btCompat);
+    if (!txt && Date.now() - t0 > 8000 && !S.meta.btSlowTip) { S.meta.btSlowTip = 1; save(); setTimeout(() => toast("الطباعة أخدت وقت؟ من الإعدادات اختار «نص سريع» واطبع «تجربة الحروف» مرة واحدة", ""), 1500); }
   } catch (e) {
     btCh = null;
     const none = e && e.name === "NotFoundError";
@@ -2141,7 +2207,7 @@ function importProducts() {
 
 /* ================= PURCHASES ================= */
 function pPurchases(el) {
-  el.innerHTML = `<div class="tools" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn p" id="pi_new">📄 فاتورة شراء${adv() ? "" : " 🔒"}</button><button class="btn o" id="po_new">🧾 أمر شراء${adv() ? "" : " 🔒"}</button><button class="btn o" id="po_list">أوامر الشراء</button><button class="btn o" id="pi_list">فواتير الشراء</button><button class="btn o" id="pr_new">↩️ مرتجع مشتريات${adv() ? "" : " 🔒"}</button></div>
+  el.innerHTML = `<div class="tools" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn p" id="pi_new">📄 فاتورة شراء${advSup() ? "" : " 🔒"}</button><button class="btn o" id="po_new">🧾 أمر شراء${advSup() ? "" : " 🔒"}</button><button class="btn o" id="po_list">أوامر الشراء</button><button class="btn o" id="pi_list">فواتير الشراء</button><button class="btn o" id="pr_new">↩️ مرتجع مشتريات${advSup() ? "" : " 🔒"}</button></div>
     <div class="card" style="margin-bottom:16px"><h3>${I("in")} تسجيل بضاعة داخلة</h3>
     <div class="frm" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr 1fr ${has("warehouse") ? "1fr " : ""}auto;gap:12px;align-items:end">
       <div><label class="f">الصنف (سكان أو اكتب الاسم)</label><input class="inp" id="pu_p" list="pul" placeholder="باركود أو اسم الصنف"><datalist id="pul">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></div>
@@ -2153,7 +2219,7 @@ function pPurchases(el) {
       <button class="btn p" id="pu_add" style="height:44px">${I("plus")} إضافة</button></div>
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--muted);font-weight:700"><input type="checkbox" id="pu_upd" checked> حدّث سعر الشراء في الصنف</label></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="putable"></div></div>`;
-  { const g = (f, t) => () => adv() ? f() : upsellAdv(t); $("#pi_new").onclick = g(() => purInvoiceModal(), "فواتير الشراء"); $("#po_new").onclick = g(() => poModal(), "أوامر الشراء"); $("#po_list").onclick = g(poListModal, "أوامر الشراء"); $("#pi_list").onclick = g(purListModal, "فواتير الشراء"); $("#pr_new").onclick = g(() => purReturnModal(), "مرتجع المشتريات"); }
+  { const g = (f, t) => () => advSup() ? f() : upsellAdv(t); $("#pi_new").onclick = g(() => purInvoiceModal(), "فواتير الشراء"); $("#po_new").onclick = g(() => poModal(), "أوامر الشراء"); $("#po_list").onclick = g(poListModal, "أوامر الشراء"); $("#pi_list").onclick = g(purListModal, "فواتير الشراء"); $("#pr_new").onclick = g(() => purReturnModal(), "مرتجع المشتريات"); }
   const pick = () => { const v = $("#pu_p").value.trim(); return prodByCode(v) || S.products.find(p => p.name === v); };
   const uSel = $("#pu_u"), fac = () => uSel.classList.contains("hide") ? 1 : num(uSel.value) || 1;
   $("#pu_p").addEventListener("change", () => { const p = pick(); if (!p) return; $("#pu_p").value = p.name;
@@ -2325,7 +2391,7 @@ const supBalance = sid => {
 };
 let supQuery = "";
 function pSuppliers(el) {
-  if (!adv()) return lockedPage(el, "الموردين وحساباتهم", "سجّل مشترياتك آجل أو كاش، ادفع للموردين على دفعات، وشوف كشف حساب كل مورد وكام عليك.");
+  if (!advSup()) return lockedPage(el, "الموردين وحساباتهم", "سجّل مشترياتك آجل أو كاش، ادفع للموردين على دفعات، وشوف كشف حساب كل مورد وكام عليك.");
   S.suppliers = S.suppliers || []; S.supPayments = S.supPayments || [];
   const rows = liveSup().map(c => ({ c, bal: supBalance(c.id) })).filter(x => !supQuery || x.c.name.includes(supQuery) || (x.c.phone || "").includes(supQuery)).sort((a, b) => b.bal - a.bal);
   const total = liveSup().reduce((a, c) => a + Math.max(0, supBalance(c.id)), 0), n = liveSup().filter(c => supBalance(c.id) > 0).length;
@@ -4442,7 +4508,7 @@ function valuationModal() {
     <div style="max-height:50vh;overflow:auto"><table class="t"><tr><th>الصنف</th><th>القسم</th><th>الكمية</th><th>التكلفة</th><th>القيمة</th></tr>${rows.map(x => `<tr><td><b>${esc(x.p.name)}</b></td><td>${esc(x.p.category || "—")}</td><td>${fmt(x.q)}</td><td class="money">${fmt(x.c)}</td><td class="money"><b>${fmt(x.v)}</b></td></tr>`).join("")}</table></div>` });
 }
 function pReports(el) {
-  const locked = !activated();
+  const locked = !activated() && !trialOpen();
   const [from, to] = rangeDates();
   const inv = invRange(from, to);
   const sales = inv.reduce((a, i) => a + i.total, 0), profit = inv.reduce((a, i) => a + invProfit(i), 0), disc = inv.reduce((a, i) => a + num(i.discount), 0);
@@ -4525,7 +4591,7 @@ function pSettings(el) {
       <div><label class="f">مقاس ورق الفاتورة</label><select class="inp" data-s="paper">${[["80", "طابعة فواتير 80 مم"], ["58", "طابعة فواتير 58 مم"], ["A4", "ورق A4 عادي"]].map(([v, l]) => `<option value="${v}" ${st.paper === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label class="f">حجم خط الفاتورة</label><select class="inp" data-s="rcFont">${[["", "عادي"], ["s", "صغير"], ["l", "كبير"]].map(([v, l]) => `<option value="${v}" ${(st.rcFont || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div style="flex:1"><label class="f">هوامش الفاتورة</label><select class="inp" data-s="rcEdge">${[["", "عادية"], ["0", "أقل هوامش"]].map(([v, l]) => `<option value="${v}" ${(st.rcEdge || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
-      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button><label style="display:flex;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="btCompat" ${st.btCompat ? "checked" : ""}> وضع التوافق: شغّله لو لسه بتطلع رموز أو الفاتورة ناقصة (أبطأ شوية)</label></div>` : `<div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#9A3412">⚠️ الطباعة بالبلوتوث المباشر مش متاحة هنا. على الموبايل افتح دفترك من Google Chrome محدّث. لو بتطبع بالطريقة العادية على طابعة حرارية والعربي بيطلع رموز، فده من برنامج الطباعة.</div>`}
+      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:140px"><label class="f">طريقة الطباعة</label><select class="inp" data-s="btMode"><option value="" ${st.btMode !== "text" ? "selected" : ""}>صورة (بلوجو، أبطأ)</option><option value="text" ${st.btMode === "text" ? "selected" : ""}>نص سريع</option></select></div><div style="flex:1;min-width:110px"><label class="f">رقم الحروف العربي</label><select class="inp" data-s="btCp">${BT_CPS.map(n => `<option value="${n}" ${String(st.btCp || 22) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div><button class="btn o sm" id="btCpT">🧪 تجربة الحروف</button></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.7">«نص سريع» بيطبع في ثانية. اطبع «تجربة الحروف» مرة واحدة واختار الرقم اللي سطره طالع عربي مظبوط.</div><label style="display:flex;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="btCompat" ${st.btCompat ? "checked" : ""}> وضع التوافق: شغّله لو لسه بتطلع رموز أو الفاتورة ناقصة (أبطأ شوية)</label></div>` : `<div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#9A3412">⚠️ الطباعة بالبلوتوث المباشر مش متاحة هنا. على الموبايل افتح دفترك من Google Chrome محدّث. لو بتطبع بالطريقة العادية على طابعة حرارية والعربي بيطلع رموز، فده من برنامج الطباعة.</div>`}
       <label style="display:flex;gap:8px;margin-top:10px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="showLogo" ${st.showLogo ? "checked" : ""}> اطبع اللوجو على الفاتورة</label>
       ${S.meta.storePubAt && storeOn() ? `<label style="display:flex;gap:8px;margin-top:6px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="storeQr" ${st.storeQr ? "checked" : ""}> حط كود المتجر الإلكتروني على الفاتورة</label>` : ""}</div>
     </div><div class="row" style="margin-top:14px"><button class="btn p" id="saveS">${I("save")} حفظ</button><button class="btn o" id="testP">${I("print")} طباعة فاتورة تجربة</button></div></div>
@@ -4588,6 +4654,7 @@ function pSettings(el) {
   $("#calcOn", el).onchange = e => { st.calcOn = e.target.checked; save(); calcFab(); toast(st.calcOn ? "زرار الآلة الحاسبة ظهر 🧮" : "الآلة الحاسبة اتشالت", "s"); };
   $("#saveS").onclick = () => { $$("[data-s]", el).forEach(i => st[i.dataset.s] = i.value.trim()); $$("[data-c]", el).forEach(i => st[i.dataset.c] = i.checked); save(); setShare(); toast("اتحفظ ✓", "s"); };
   $$("[data-s],[data-c]", el).forEach(i => i.addEventListener("change", () => { if (i.dataset.s) st[i.dataset.s] = i.value.trim(); else st[i.dataset.c] = i.checked; save(); setShare(); }));
+  if ($("#btCpT")) $("#btCpT").onclick = () => btCpTest();
   if ($("#btPair")) $("#btPair").onclick = async () => { if (await btPair()) { $("#btNm").textContent = "متوصل بـ " + S.meta.btName + " — غيّر الطابعة"; const c = $("[data-c=btPrint]"); if (c && !c.checked) { c.checked = true; S.settings.btPrint = true; save(); } } };
   $("#testP").onclick = () => { $("#saveS").click(); printReceipt({ no: 0, date: new Date().toISOString(), items: [{ name: "صنف تجربة", qty: 2, price: 50, cost: 30 }, { name: "صنف تاني", qty: 1, price: 120, cost: 80 }], sub: 220, discount: 20, total: 200, method: "كاش", customer: "", paid: 0, status: "paid" }); };
   $("#setLogo").onclick = () => has("logo") ? $("#logof").click() : upsell("logo");
@@ -5675,7 +5742,7 @@ function inviteQR(code) {
 function syJoinPending() { const c = parseJoin((location.hash.match(/join=[^&]*/) || [""])[0]); if (c.length !== 10) return false; history.replaceState(null, "", location.pathname + location.search); if (SY && !SY.denied) { toast("الجهاز ده مربوط بالفعل", "e"); return false; } window._joinCode = c; go("settings"); setTimeout(() => $("#syJoin")?.click(), 200); return true; }
 function syncCardHTML() {
   if (isCashier()) return "";
-  if (!SY) return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة <span class="badge b-ok">مجاني</span></h3>
+  if (!SY) return `<div class="card" style="margin-bottom:16px;border:2px solid var(--teal)"><h3>🔗 ربط الأجهزة ${activated() ? "" : `<span class="badge b-low">🔒 بالاشتراك</span>`}</h3>
     <p style="color:var(--muted);line-height:1.9;margin-bottom:12px">اربط الكمبيوتر والموبايلات اللي في محلك ببعض: نفس الأصناف والمخزون على كل الأجهزة، وتتابع مبيعات كل جهاز وكل كاشير من موبايلك. كل جهاز بيفضل شغال من غير نت، وأول ما النت يرجع بيزامن لوحده.</p>
     <div class="row"><button class="btn g" id="syNew">${I("plus")} أول جهاز؟ اعمل ربط جديد</button><button class="btn o" id="syJoin">عندي كود — اربط الجهاز ده</button></div></div>`;
   if (SY.denied) return `<div class="card" style="margin-bottom:16px;border:2px solid var(--red)"><h3>🔗 ربط الأجهزة <span class="badge b-out">متوقف</span></h3>
@@ -5707,7 +5774,7 @@ function syncCardBind(el) {
     $("#sy_go", m).onclick = () => { const n = $("#sy_n", m).value.trim() || defName, c = withCode ? $("#sy_c", m).value.trim() : ""; m.close(); res({ n, c }); };
   });
   const run = async (fn, okMsg) => { if (!navigator.onLine) return toast("محتاج نت عشان تعمل الربط أول مرة", "e"); toast("لحظة..."); try { await fn(); toast(okMsg, "s"); pSettings(el); topChips(); } catch (e) { console.warn(e); toast(e.message && /[؀-ۿ]/.test(e.message) ? e.message : "مقدرناش نوصل للسيرفر — جرّب تاني", "e"); } };
-  const nb = $("#syNew", el); if (nb) nb.onclick = async () => { const r = await nameModal("ربط جديد", false); if (r) run(() => syCreate(r.n), "الربط اشتغل ✓ — خد الكود واكتبه على باقي الأجهزة"); };
+  const nb = $("#syNew", el); if (nb) nb.onclick = async () => { if (!activated()) return upsellAdv("ربط الأجهزة"); const r = await nameModal("ربط جديد", false); if (r) run(() => syCreate(r.n), "الربط اشتغل ✓ — خد الكود واكتبه على باقي الأجهزة"); };
   const jb = $("#syJoin", el); if (jb) jb.onclick = async () => { const r = await nameModal("ربط الجهاز ده بمحل", true); if (r) run(async () => { await syJoin(r.c, r.n); S.meta.onboarded = true; save(); }, "الجهاز اتربط ✓ — البيانات بتنزل دلوقتي"); };
   const cp = $("#syCopy", el); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(shopCode(SY.shopId)); toast("اتنسخ ✓"); };
   const sn = $("#sySaveName", el); if (sn) sn.onclick = () => { SY.devName = $("#syName", el).value.trim(); sySave(); syHeartbeat(); toast("اتحفظ ✓", "s"); };
