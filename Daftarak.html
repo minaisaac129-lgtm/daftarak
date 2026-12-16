@@ -1585,7 +1585,22 @@ function tWrap(s, cols) {
     if (cur && cur.length + 1 + w.length > cols) { out.push(cur); cur = w; } else cur = cur ? cur + " " + w : w; }
   if (cur) out.push(cur); return out;
 }
-function btTextBytes(paper) {
+// لوجو أو QR جوه الفاتورة النص: بيتبعت صورة صغيرة في النص
+async function btImgCmd(el, dots, maxW) {
+  let src;
+  if (el.tagName.toUpperCase() === "IMG") src = el.src;
+  else { const c = el.cloneNode(true); c.setAttribute("xmlns", "http://www.w3.org/2000/svg"); c.setAttribute("width", maxW); c.setAttribute("height", maxW); c.removeAttribute("style"); src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(new XMLSerializer().serializeToString(c)); }
+  const im = new Image(); im.src = src; await im.decode();
+  const iw = im.naturalWidth || maxW, ih = im.naturalHeight || maxW, w = Math.min(maxW, dots, iw * 4), h = Math.max(1, Math.min(400, Math.round(ih * w / iw)));
+  const cv = document.createElement("canvas"); cv.width = dots; cv.height = h; const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, dots, h); g.drawImage(im, (dots - w) >> 1, 0, w, h);
+  const d = g.getImageData(0, 0, dots, h).data, bw = dots >> 3, out = [];
+  for (let y0 = 0; y0 < h; y0 += 128) { const hh = Math.min(128, h - y0); out.push(0x1d, 0x76, 0x30, 0, bw & 255, bw >> 8, hh & 255, hh >> 8);
+    for (let y = y0; y < y0 + hh; y++) for (let b = 0; b < bw; b++) { let v = 0; for (let k = 0; k < 8; k++) { const i = (y * dots + b * 8 + k) * 4; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 150) v |= 0x80 >> k; } out.push(v); } }
+  return out;
+}
+async function btTextBytes(paper) {
+  const dots = paper === "58" ? 384 : 576;
   const cols = paper === "58" ? 32 : 48, out = [0x1b, 0x40, 0x1c, 0x2e, 0x1b, 0x74, +S.settings.btCp || 22, 0x1b, 0x61, 0];
   const R = b => { for (const x of b) out.push(x); out.push(0x0a); }, sp = n => Array(Math.max(0, n)).fill(32);
   const right = s => tWrap(s, cols).forEach(x => { const v = arVis(x); R([...sp(cols - v.length), ...v]); });
@@ -1595,17 +1610,18 @@ function btTextBytes(paper) {
   const table = t => { const rows = [...t.rows], hd = rows[0] && rows[0].querySelector("th") ? rows.shift() : null, item = hd && hd.cells.length >= 4;
     if (hd && !item) { bold(1); right([...hd.cells].map(txt).join(" | ")); bold(0); }
     rows.forEach(r => { const c = [...r.cells].map(txt); if (item) { right(c[0]); pair(c[1] + " × " + c[2], c[3]); } else right(c.filter(Boolean).join(" | ")); }); };
-  const walk = el => { for (const e of el.children) {
+  const walk = async el => { for (const e of el.children) {
     const c = e.classList, tg = e.tagName.toUpperCase();
-    if (["STYLE", "IMG", "SVG", "SCRIPT", "CANVAS"].includes(tg)) continue;
+    if (["STYLE", "SCRIPT", "CANVAS"].includes(tg)) continue;
+    if (tg === "IMG" || tg === "SVG") { try { const b = await btImgCmd(e, dots, tg === "IMG" ? dots >> 1 : (paper === "58" ? 200 : 240)); for (const x of b) out.push(x); out.push(0x0a); } catch { } continue; }
     if (tg === "HR") { R(Array(cols).fill(45)); continue; }
     if (/^H[1-4]$/.test(tg)) { bold(1); out.push(0x1d, 0x21, 1); center(txt(e)); out.push(0x1d, 0x21, 0); bold(0); continue; }
     if (tg === "TABLE") { table(e); continue; }
     if (c.contains("tot")) { const k = [...e.children].filter(x => txt(x)); if (k.length >= 2) { const b = k[0].tagName === "B"; b && bold(1); pair(txt(k[0]), txt(k[1])); b && bold(0); } else if (txt(e)) right(txt(e)); continue; }
     if (c.contains("s") || c.contains("ft") || c.contains("by") || c.contains("wm")) { if (txt(e)) center(txt(e)); continue; }
-    if (e.querySelector("div,table,hr,h2,h3,svg,img")) walk(e); else if (txt(e)) right(txt(e));
+    if (e.querySelector("div,table,hr,h2,h3,svg,img")) await walk(e); else if (txt(e)) right(txt(e));
   } };
-  const root = $("#print .rc") || $("#print"); walk(root);
+  const root = $("#print .rc") || $("#print"); await walk(root);
   out.push(0x1b, 0x64, 4, 0x1d, 0x56, 0x42, 0);
   return new Uint8Array(out);
 }
@@ -1623,7 +1639,7 @@ async function btPrint(paper) {
   if (btBusy) return; btBusy = true;
   try {
     const ch = await btConnect(false), t0 = Date.now(), txt = S.settings.btMode === "text"; toast("🔵 بيطبع على " + esc(S.meta.btName || "طابعة البلوتوث") + "...");
-    await btSend(ch, txt ? btTextBytes(paper) : await btRaster(paper), !!S.settings.btCompat);
+    await btSend(ch, txt ? await btTextBytes(paper) : await btRaster(paper), !!S.settings.btCompat);
     if (!txt && Date.now() - t0 > 8000 && !S.meta.btSlowTip) { S.meta.btSlowTip = 1; save(); setTimeout(() => toast("الطباعة أخدت وقت؟ من الإعدادات اختار «نص سريع» واطبع «تجربة الحروف» مرة واحدة", ""), 1500); }
   } catch (e) {
     btCh = null;
@@ -4591,7 +4607,7 @@ function pSettings(el) {
       <div><label class="f">مقاس ورق الفاتورة</label><select class="inp" data-s="paper">${[["80", "طابعة فواتير 80 مم"], ["58", "طابعة فواتير 58 مم"], ["A4", "ورق A4 عادي"]].map(([v, l]) => `<option value="${v}" ${st.paper === v ? "selected" : ""}>${l}</option>`).join("")}</select>
       <div style="display:flex;gap:8px;margin-top:10px"><div style="flex:1"><label class="f">حجم خط الفاتورة</label><select class="inp" data-s="rcFont">${[["", "عادي"], ["s", "صغير"], ["l", "كبير"]].map(([v, l]) => `<option value="${v}" ${(st.rcFont || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div>
       <div style="flex:1"><label class="f">هوامش الفاتورة</label><select class="inp" data-s="rcEdge">${[["", "عادية"], ["0", "أقل هوامش"]].map(([v, l]) => `<option value="${v}" ${(st.rcEdge || "") === v ? "selected" : ""}>${l}</option>`).join("")}</select></div></div>
-      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:140px"><label class="f">طريقة الطباعة</label><select class="inp" data-s="btMode"><option value="" ${st.btMode !== "text" ? "selected" : ""}>صورة (بلوجو، أبطأ)</option><option value="text" ${st.btMode === "text" ? "selected" : ""}>نص سريع</option></select></div><div style="flex:1;min-width:110px"><label class="f">رقم الحروف العربي</label><select class="inp" data-s="btCp">${BT_CPS.map(n => `<option value="${n}" ${String(st.btCp || 22) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div><button class="btn o sm" id="btCpT">🧪 تجربة الحروف</button></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.7">«نص سريع» بيطبع في ثانية. اطبع «تجربة الحروف» مرة واحدة واختار الرقم اللي سطره طالع عربي مظبوط.</div><label style="display:flex;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="btCompat" ${st.btCompat ? "checked" : ""}> وضع التوافق: شغّله لو لسه بتطلع رموز أو الفاتورة ناقصة (أبطأ شوية)</label></div>` : `<div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#9A3412">⚠️ الطباعة بالبلوتوث المباشر مش متاحة هنا. على الموبايل افتح دفترك من Google Chrome محدّث. لو بتطبع بالطريقة العادية على طابعة حرارية والعربي بيطلع رموز، فده من برنامج الطباعة.</div>`}
+      ${btOK() ? `<div style="background:#EFF6FF;border:1.5px solid #BFDBFE;border-radius:12px;padding:10px 12px;margin-top:10px"><label style="display:flex;gap:8px;font-weight:800;color:#1E3A8A"><input type="checkbox" data-c="btPrint" ${st.btPrint ? "checked" : ""}> 🔵 اطبع على طابعة بلوتوث مباشرة (من غير RawBT)</label><div style="font-size:12px;color:var(--muted);margin:4px 0 8px;line-height:1.7">للطابعات الحرارية 58 و80 مم اللي بتشتغل بلوتوث BLE، من كروم على الأندرويد أو الكمبيوتر. الفاتورة بتطلع بعرض الورقة كله.</div><button class="btn o sm" id="btPair">🔗 <span id="btNm">${S.meta.btName ? "متوصل بـ " + esc(S.meta.btName) + " — غيّر الطابعة" : "وصّل الطابعة"}</span></button><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:end"><div style="flex:1;min-width:140px"><label class="f">طريقة الطباعة</label><select class="inp" data-s="btMode"><option value="" ${st.btMode !== "text" ? "selected" : ""}>صورة (أبطأ)</option><option value="text" ${st.btMode === "text" ? "selected" : ""}>نص سريع</option></select></div><div style="flex:1;min-width:110px"><label class="f">رقم الحروف العربي</label><select class="inp" data-s="btCp">${BT_CPS.map(n => `<option value="${n}" ${String(st.btCp || 22) === String(n) ? "selected" : ""}>${n}</option>`).join("")}</select></div><button class="btn o sm" id="btCpT">🧪 تجربة الحروف</button></div><div style="font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.7">«نص سريع» بيطبع في ثانية. اطبع «تجربة الحروف» مرة واحدة واختار الرقم اللي سطره طالع عربي مظبوط.</div><label style="display:flex;gap:8px;margin-top:8px;font-size:12.5px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="btCompat" ${st.btCompat ? "checked" : ""}> وضع التوافق: شغّله لو لسه بتطلع رموز أو الفاتورة ناقصة (أبطأ شوية)</label></div>` : `<div style="background:#FFF7ED;border:1.5px solid #FED7AA;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:12.5px;line-height:1.8;color:#9A3412">⚠️ الطباعة بالبلوتوث المباشر مش متاحة هنا. على الموبايل افتح دفترك من Google Chrome محدّث. لو بتطبع بالطريقة العادية على طابعة حرارية والعربي بيطلع رموز، فده من برنامج الطباعة.</div>`}
       <label style="display:flex;gap:8px;margin-top:10px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="showLogo" ${st.showLogo ? "checked" : ""}> اطبع اللوجو على الفاتورة</label>
       ${S.meta.storePubAt && storeOn() ? `<label style="display:flex;gap:8px;margin-top:6px;font-weight:700;color:var(--muted)"><input type="checkbox" data-c="storeQr" ${st.storeQr ? "checked" : ""}> حط كود المتجر الإلكتروني على الفاتورة</label>` : ""}</div>
     </div><div class="row" style="margin-top:14px"><button class="btn p" id="saveS">${I("save")} حفظ</button><button class="btn o" id="testP">${I("print")} طباعة فاتورة تجربة</button></div></div>
