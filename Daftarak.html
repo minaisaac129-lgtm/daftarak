@@ -593,7 +593,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.7";
+const VERSION = "1.10.8";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
@@ -1244,9 +1244,9 @@ function qtyName(k, u) {
   if (!fr[0]) return wn || `0 ${u}`;
   return wn ? `${wn} و${fr[1]}` : `${fr[1]} ${u}`;
 }
-const UNIT_GROUPS = [["بالعدد", ["قطعة", "علبة", "كرتونة", "دستة", "باكو", "كيس", "شيكارة", "زجاجة", "عبوة", "لفة", "طقم", "جوز", "لوح", "رول", "بكرة"]],
+const UNIT_GROUPS = [["بالعدد", ["قطعة", "علبة", "كرتونة", "دستة", "باكو", "كيس", "شيكارة", "شرنك", "صفيحة", "زجاجة", "عبوة", "لفة", "طقم", "جوز", "لوح", "رول", "بكرة"]],
   ["بالوزن", ["كيلو", "جرام", "طن"]], ["بالطول والمساحة", ["متر", "متر مربع", "سم"]], ["بالحجم", ["لتر", "مللي"]]];
-const BIG_UNITS = ["كرتونة", "دستة", "علبة", "باكو", "شيكارة", "كيس", "طقم", "لفة", "رول", "بالتة"];
+const BIG_UNITS = ["كرتونة", "دستة", "علبة", "باكو", "شيكارة", "شرنك", "صفيحة", "كيس", "طقم", "لفة", "رول", "بالتة"];
 function unitSelect(id, val, groups, none) {
   const all = groups.flatMap(g => g[1]), other = val && !all.includes(val);
   const opt = u => `<option value="${esc(u)}" ${u === val ? "selected" : ""}>${esc(u)}</option>`;
@@ -1750,6 +1750,126 @@ function dupModal(after) {
   if (after) m.addEventListener("closed", () => after());
 }
 
+/* ================= أمر تعبئة (مصنع سكر / مواد غذائية): خام ← ناتج + مستلزمات + هالك + تكلفة الوحدة ================= */
+const isPackShop = () => ["sugar", "food", "spices"].includes(S.settings.shopType) || (S.packs || []).length > 0;
+const packNum = s => { const m = String(s || "").match(/(\d+(?:\.\d+)?)/g); return m ? num(m[m.length - 1]) : 0; };
+function packGuess(out, src) {
+  if (!out || !src) return 1;
+  if (out.pk && out.pk.src === src.id && num(out.pk.per) > 0) return num(out.pk.per);
+  if (/شرنك|كرتون|دست|باكو/.test(out.unit + " " + out.name) && !/كيلو|جرام|طن/.test(src.unit)) return packNum(out.name) || 10;
+  if (/كيلو/.test(src.unit)) { const g = /جرام|جم/.test(out.name); const n = packNum(out.name.replace(/\d+\s*(?:شرنك|كرتون)/, "")); return n ? (g ? r2(n / 1000) : n) : 1; }
+  return 1;
+}
+function packModal(after, preOut) {
+  const P = S.products.filter(p => !p.ph).slice().sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+  const opts = sel => `<option value="">— اختار —</option>` + P.map(p => `<option value="${p.id}" ${p.id === sel ? "selected" : ""}>${esc(p.name)} (رصيد ${fmt(p.stock)} ${esc(p.unit || "")})</option>`).join("");
+  let mats = [];
+  const m = modal({ title: "🏭 أمر تعبئة", wide: true, body: `<p style="color:var(--muted);line-height:1.9;margin-bottom:10px">بيخصم الخام (السايب) والمستلزمات من المخزون، ويزوّد الصنف المعبّأ، ويحسب الهالك وتكلفة الوحدة الحقيقية. التكلفة الجديدة بتدخل في ربح كل فاتورة.</p>
+    <div class="fields">
+      <div class="full"><label class="f">الناتج (اللي اتعبّى) *</label><select class="inp" id="pk_out">${opts(preOut || "")}</select></div>
+      <div><label class="f">الكمية المنتجة *</label><input class="inp" id="pk_q" type="number" min="0" placeholder="مثلاً 480"></div>
+      <div><label class="f">الخام المستخدم (اتعبّى منه) *</label><select class="inp" id="pk_src">${opts("")}</select></div>
+      <div><label class="f">الكمية اللي اتسحبت من الخام *</label><input class="inp" id="pk_u" type="number" min="0" placeholder="مثلاً 500 (أو وزن الشكاير الفعلي)"></div>
+      <div><label class="f">كل وحدة من الناتج = كام من الخام؟</label><input class="inp" id="pk_per" type="number" min="0" step="any" value="1"></div>
+      <div class="full"><label class="f">المستلزمات لكل وحدة ناتجة (أكياس فاضية، غلاف شرنك، كرتون…)</label><div id="pk_mats"></div><button class="btn o sm" id="pk_addm" style="margin-top:6px">${I("plus")} ضيف مستلزم</button></div>
+      <div><label class="f">عمالة ومصاريف الأمر (اختياري)</label><input class="inp" id="pk_lab" type="number" min="0" placeholder="0"></div>
+      <div><label class="f">ملاحظة</label><input class="inp" id="pk_note" placeholder="مثلاً: وردية الصبح"></div>
+    </div>
+    <div id="pk_sum" class="banner b" style="margin-top:12px;display:block;line-height:2"></div>
+    <div class="row" style="margin-top:8px;gap:8px;flex-wrap:wrap"><button class="btn o sm" id="pk_shr">📦 اعمل صنف شرنك بمخزون لوحده</button><button class="btn o sm" id="pk_log">📜 سجل التعبئة والهالك</button></div>`,
+    foot: `<button class="btn p" id="pk_ok">${I("save")} نفّذ أمر التعبئة</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  const g = id => $("#" + id, m), out = () => prodById(g("pk_out").value), src = () => prodById(g("pk_src").value);
+  const drawMats = () => {
+    g("pk_mats").innerHTML = mats.map((x, k) => `<div class="row" style="gap:6px;margin-bottom:6px"><select class="inp" data-mp="${k}" style="flex:2">${opts(x.pid)}</select><input class="inp" data-mq="${k}" type="number" min="0" step="any" value="${x.q}" style="flex:1" title="لكل وحدة ناتجة"><button class="icon-btn" data-md="${k}" style="color:var(--red)">${I("x")}</button></div>`).join("") || `<div style="color:var(--muted);font-size:12.5px">مفيش مستلزمات (اختياري)</div>`;
+    $$("[data-mp]", m).forEach(s => s.onchange = () => { mats[s.dataset.mp].pid = s.value; calc(); });
+    $$("[data-mq]", m).forEach(s => s.oninput = () => { mats[s.dataset.mq].q = num(s.value); calc(); });
+    $$("[data-md]", m).forEach(b => b.onclick = () => { mats.splice(b.dataset.md, 1); drawMats(); calc(); });
+  };
+  const fill = () => { const o = out(); if (!o) return; const pk = o.pk || {};
+    if (pk.src && prodById(pk.src)) g("pk_src").value = pk.src;
+    g("pk_per").value = packGuess(o, src()); mats = (pk.mats || []).filter(x => prodById(x.pid)).map(x => ({ ...x })); drawMats(); calc(); };
+  const calc = () => {
+    const o = out(), s = src(), q = num(g("pk_q").value), per = num(g("pk_per").value) || 1;
+    if (document.activeElement !== g("pk_u") && !g("pk_u").dataset.t && s && q) g("pk_u").value = r2(q * per);
+    const u = num(g("pk_u").value), lab = num(g("pk_lab").value);
+    if (!o || !s || !q) { g("pk_sum").innerHTML = "اختار الناتج والخام واكتب الكميات وهيظهر الهالك والتكلفة هنا."; return null; }
+    const exp = r2(q * per), waste = r2(u - exp), wp = u ? r2(waste / u * 100) : 0;
+    const rawC = r2(u * costOf(s)), ml = mats.filter(x => prodById(x.pid) && num(x.q) > 0).map(x => { const p = prodById(x.pid), n = r2(num(x.q) * q); return { pid: p.id, n: p.name, q: num(x.q), used: n, c: r2(n * costOf(p)) }; });
+    const matC = r2(ml.reduce((a, x) => a + x.c, 0)), tot = r2(rawC + matC + lab), unit = r2(tot / q), pr = r2(num(o.sell) - unit);
+    const neg = [s, ...ml.map(x => prodById(x.pid))].filter((p, i) => num(p.stock) < (i ? ml[i - 1].used : u));
+    g("pk_sum").innerHTML = `المفروض يتسحب <b>${fmt(exp)} ${esc(s.unit || "")}</b> · اتسحب <b>${fmt(u)}</b> · الهالك <b style="color:${waste > 0 ? "var(--red)" : "var(--green)"}">${fmt(Math.max(0, waste))} ${esc(s.unit || "")} (${fmt(Math.max(0, wp))}%)</b>${waste < 0 ? ` <small style="color:var(--muted)">(اتسحب أقل من المفروض بـ ${fmt(-waste)})</small>` : ""}<br>
+      تكلفة الخام ${fmt(rawC)} + مستلزمات ${fmt(matC)} + عمالة ${fmt(lab)} = <b>${fmt(tot)} ${esc(cur())}</b><br>
+      تكلفة ${esc(o.unit || "الوحدة")} الحقيقية: <b style="font-size:17px">${fmt(unit)} ${esc(cur())}</b> · سعر البيع ${fmt(o.sell)} · ربح ${esc(o.unit || "الوحدة")} <b style="color:${pr >= 0 ? "var(--green)" : "var(--red)"}">${fmt(pr)}</b>
+      ${neg.length ? `<br><span style="color:var(--red)">⚠️ الرصيد مش كفاية في: ${neg.map(p => esc(p.name)).join("، ")} (هيبقى بالسالب)</span>` : ""}`;
+    return { o, s, q, per, u, exp, waste, wp, ml, matC, rawC, lab, tot, unit };
+  };
+  g("pk_out").onchange = fill; g("pk_src").onchange = () => { const o = out(); if (o) g("pk_per").value = packGuess(o, src()); g("pk_u").dataset.t = ""; calc(); };
+  g("pk_q").oninput = calc; g("pk_per").oninput = () => { g("pk_u").dataset.t = ""; calc(); };
+  g("pk_u").oninput = () => { g("pk_u").dataset.t = "1"; calc(); }; g("pk_lab").oninput = calc;
+  g("pk_addm").onclick = () => { mats.push({ pid: "", q: 1 }); drawMats(); };
+  g("pk_log").onclick = () => packLogModal(after);
+  g("pk_shr").onclick = () => { m.close(); shrinkMakeModal(after); };
+  drawMats(); if (preOut) fill(); calc();
+  g("pk_ok").onclick = async () => {
+    const c = calc(); if (!c) return toast("كمّل البيانات الأول", "e");
+    if (c.o.id === c.s.id) return toast("الخام والناتج لازم يبقوا صنفين مختلفين", "e");
+    if (!c.u) return toast("اكتب كمية الخام اللي اتسحبت", "e");
+    if (c.wp > 15 && !await ask(`الهالك ${fmt(c.wp)}% وده كتير. متأكد من الأرقام؟`, "أيوه نفّذ", false)) return;
+    const no = (S.packs = S.packs || []).reduce((a, x) => Math.max(a, num(x.no)), 0) + 1, ref = "تعبئة #" + no;
+    const o = c.o, oldQ = Math.max(0, num(o.stock)), oldC = costOf(o);
+    c.s.stock = r2(num(c.s.stock) - c.u); stockMove(c.s, -c.u, 0, "أمر تعبئة (خام)", ref);
+    c.ml.forEach(x => { const p = prodById(x.pid); p.stock = r2(num(p.stock) - x.used); stockMove(p, -x.used, 0, "أمر تعبئة (مستلزمات)", ref); });
+    o.stock = r2(num(o.stock) + c.q); stockMove(o, c.q, 0, "أمر تعبئة (إنتاج)", ref);
+    o.avg = r2((oldQ * oldC + c.tot) / (oldQ + c.q)); o.buy = c.unit;
+    o.pk = { src: c.s.id, per: c.per, mats: c.ml.map(x => ({ pid: x.pid, q: x.q })) };
+    S.packs.push({ id: uid(), no, at: new Date().toISOString(), by: currentUser.name, src: c.s.id, sn: c.s.name, su: c.s.unit || "", used: c.u, out: o.id, on: o.name, ou: o.unit || "", qty: c.q, per: c.per, exp: c.exp, waste: c.waste, wp: c.wp, mats: c.ml, rawC: c.rawC, matC: c.matC, lab: c.lab, tot: c.tot, unit: c.unit, note: g("pk_note").value.trim() });
+    audit("أمر تعبئة", `#${no}: ${fmt(c.u)} ${c.s.unit || ""} ${c.s.name} ← ${fmt(c.q)} ${o.unit || ""} ${o.name} — هالك ${fmt(Math.max(0, c.waste))} (${fmt(Math.max(0, c.wp))}%) — تكلفة الوحدة ${fmt(c.unit)}`);
+    save(); m.close(); toast(`أمر التعبئة #${no} اتنفّذ ✓ تكلفة ${esc(o.unit || "الوحدة")} ${fmt(c.unit)}`, "s"); after && after();
+  };
+}
+function packLogModal(after) {
+  const L = (S.packs || []).slice().reverse(), mk = new Date().toISOString().slice(0, 7), mo = L.filter(x => !x.void && x.at.slice(0, 7) === mk);
+  const sum = f => r2(mo.reduce((a, x) => a + num(f(x)), 0)), used = sum(x => x.used), w = sum(x => Math.max(0, x.waste));
+  const byOut = {}; mo.forEach(x => { const k = x.on + " (" + x.ou + ")"; byOut[k] = r2((byOut[k] || 0) + x.qty); });
+  const m = modal({ title: "📜 سجل التعبئة والهالك", wide: true, body: `<div class="banner b" style="display:block;line-height:2;margin-bottom:10px">الشهر ده: <b>${mo.length}</b> أمر · خام مسحوب <b>${fmt(used)}</b> · هالك <b>${fmt(w)}</b> (${used ? fmt(r2(w / used * 100)) : 0}%) · تكلفة <b>${fmt(sum(x => x.tot))} ${esc(cur())}</b><br>الإنتاج: ${Object.entries(byOut).map(([k, v]) => `${esc(k)}: <b>${fmt(v)}</b>`).join(" · ") || "—"}</div>
+    <div style="max-height:52vh;overflow:auto"><table class="t"><tr><th>#</th><th>التاريخ</th><th>الخام</th><th>الناتج</th><th>الهالك</th><th>تكلفة الوحدة</th><th></th></tr>${L.map(x => `<tr style="${x.void ? "opacity:.45;text-decoration:line-through" : ""}"><td>${x.no}</td><td>${dshow(x.at)}</td><td>${fmt(x.used)} ${esc(x.su)} ${esc(x.sn)}</td><td><b>${fmt(x.qty)} ${esc(x.ou)}</b> ${esc(x.on)}</td><td style="color:${x.waste > 0 ? "var(--red)" : "inherit"}">${fmt(Math.max(0, x.waste))} (${fmt(Math.max(0, x.wp))}%)</td><td><b>${fmt(x.unit)}</b></td><td>${x.void ? "ملغي" : `<button class="btn o sm" data-pv="${x.id}">إلغاء</button>`}</td></tr>`).join("") || `<tr><td colspan="7" style="text-align:center;color:var(--muted)">لسه مفيش أوامر تعبئة</td></tr>`}</table></div>` });
+  $$("[data-pv]", m).forEach(b => b.onclick = async () => {
+    const x = S.packs.find(y => y.id === b.dataset.pv); if (!x || x.void) return;
+    if (!await ask(`إلغاء أمر التعبئة #${x.no}؟ هيرجّع ${fmt(x.used)} ${esc(x.su)} للخام والمستلزمات، ويخصم ${fmt(x.qty)} ${esc(x.ou)} من «${esc(x.on)}».`, "إلغاء الأمر")) return;
+    const ref = "إلغاء تعبئة #" + x.no, mv = (id, d, why) => { const p = prodById(id); if (!p || !d) return; p.stock = r2(num(p.stock) + d); stockMove(p, d, 0, why, ref); };
+    mv(x.src, x.used, "إلغاء تعبئة (خام)"); (x.mats || []).forEach(y => mv(y.pid, y.used, "إلغاء تعبئة (مستلزمات)")); mv(x.out, -x.qty, "إلغاء تعبئة (إنتاج)");
+    x.void = 1; audit("إلغاء أمر تعبئة", `#${x.no}`); save(); m.close(); toast("الأمر اتلغى ✓", "s"); after && after(); packLogModal(after);
+  });
+}
+function shrinkMakeModal(after) {
+  const P = S.products.filter(p => !p.ph && !/شرنك/.test(p.unit)).sort((a, b) => String(a.name).localeCompare(String(b.name), "ar"));
+  const def = P.find(hasU2) || P.find(p => p.unit === "كيس" && !/مستلزم/.test(p.category || "") && !/فاضي/.test(p.name)) || P[0];
+  const m = modal({ title: "📦 صنف شرنك بمخزون لوحده", body: `<p style="color:var(--muted);line-height:1.9;margin-bottom:10px">الشرنك هيبقى صنف لوحده بمخزونه وسعره. بيع الشرنك يخصم من مخزون الشرنك، وبيع الكيس يخصم من مخزون الأكياس. والتحويل من أكياس لشرنك بيتم بـ«أمر تعبئة».</p>
+    <div class="fields"><div class="full"><label class="f">صنف الأكياس</label><select class="inp" id="sh_p">${P.map(p => `<option value="${p.id}" ${p === def ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select></div>
+    <div><label class="f">الشرنك فيه كام كيس؟</label><input class="inp" id="sh_n" type="number" min="2" value="10"></div><div><label class="f">سعر بيع الشرنك</label><input class="inp" id="sh_s" type="number" min="0"></div>
+    <div class="full"><label class="f">باركود الشرنك (اختياري)</label><input class="inp" id="sh_b"></div></div>`,
+    foot: `<button class="btn p" id="sh_ok">${I("save")} اعمل الصنف</button><button class="btn o" data-cancel>إلغاء</button>` });
+  $("[data-cancel]", m).onclick = () => m.close();
+  const p = () => prodById($("#sh_p", m).value), set = () => { const b = p(); if (!b) return; const n = hasU2(b) ? num(b.per2) : num($("#sh_n", m).value) || 10; $("#sh_n", m).value = n; $("#sh_s", m).value = hasU2(b) ? sell2Of(b) : r2(num(b.sell) * n); $("#sh_b", m).value = b.barcode2 || ""; };
+  $("#sh_p", m).onchange = set; $("#sh_n", m).oninput = () => { const b = p(); if (b && !hasU2(b)) $("#sh_s", m).value = r2(num(b.sell) * num($("#sh_n", m).value)); }; set();
+  $("#sh_ok", m).onclick = () => {
+    const b = p(), n = num($("#sh_n", m).value), bc = $("#sh_b", m).value.trim(); if (!b || n < 2) return toast("اختار الصنف واكتب العدد", "e");
+    if (S.products.some(x => x.name === `${b.name} شرنك ${n}`)) return toast("فيه صنف بنفس الاسم ده بالفعل", "e");
+    if (bc && S.products.some(x => x !== b && String(x.barcode).trim() === bc)) return toast("الباركود ده متسجل على صنف تاني", "e");
+    const np = { id: uid(), barcode: bc, name: `${b.name} شرنك ${n}`, category: b.category || "", unit: "شرنك", buy: r2(costOf(b) * n), avg: r2(costOf(b) * n), sell: num($("#sh_s", m).value), stock: 0, min: 0, image: "", pk: { src: b.id, per: n, mats: [] } };
+    S.products.push(np); stockMove(np, 0, 0, "صنف جديد", "");
+    let note = ""; if (hasU2(b) && (!bc || String(b.barcode2 || "").trim() === bc)) { b.unit2 = ""; b.per2 = 0; b.sell2 = 0; b.barcode2 = ""; note = " — وشيلنا الوحدة الكبيرة من صنف الأكياس عشان الشرنك يتباع من مخزونه"; }
+    audit("صنف شرنك جديد", `«${np.name}» من «${b.name}» (${n})${note}`); save(); m.close(); toast(`اتعمل «${esc(np.name)}» ✓${note}`, "s");
+    packModal(after, np.id);
+  };
+}
+function packDemo() {
+  const f = n => S.products.find(p => p.demo && p.name === n);
+  const raw = f("سكر سايب ناعم"), bag = f("سكر ناعم 1 كيلو"), shr = f("سكر ناعم 1 كيلو شرنك 10"), eb = f("أكياس فاضية 1 كيلو"), film = f("غلاف شرنك");
+  if (bag && raw) bag.pk = { src: raw.id, per: 1, mats: eb ? [{ pid: eb.id, q: 1 }] : [] };
+  if (shr && bag) shr.pk = { src: bag.id, per: 10, mats: film ? [{ pid: film.id, q: 1 }] : [] };
+}
 /* ---------- جرد المخزون: عدّ فعلي ← تعديل الأرصدة ← الفرق بيتسجل في حركة المخزون بالقيمة ---------- */
 function stocktakeModal(after) {
   const wh = has("warehouse"), cnt = {}, q0 = { v: "" };
@@ -1790,7 +1910,7 @@ let prodQuery = "";
 function pProducts(el) {
   const C = !pageFull("products");
   el.innerHTML = `<div class="tools"><div class="search">${I("search")}<input class="inp" id="pq" placeholder="${isParts() ? "ابحث باسم القطعة أو رقمها أو العربية (مثلاً: لانسر 2015)..." : "ابحث باسم الصنف أو الباركود..."}" value="${esc(prodQuery)}"></div>
-    ${C ? "" : `<button class="btn y" id="addP">${I("plus")} صنف جديد</button><button class="btn o" id="lblAll">${I("barcode")} طباعة باركود${lockTag("labels")}</button><button class="btn o" id="expP">${I("dl")} تصدير Excel</button><button class="btn o" id="impP">${I("upload")} استيراد من Excel</button><button class="btn o" id="stkP">📋 جرد المخزون${adv() ? "" : " 🔒"}</button><button class="btn o" id="wantP">📝 طلبات الزباين${wants().some(w => !w.done) ? ` (${wants().filter(w => !w.done).length})` : ""}</button>`}</div>
+    ${C ? "" : `<button class="btn y" id="addP">${I("plus")} صنف جديد</button><button class="btn o" id="lblAll">${I("barcode")} طباعة باركود${lockTag("labels")}</button><button class="btn o" id="expP">${I("dl")} تصدير Excel</button><button class="btn o" id="impP">${I("upload")} استيراد من Excel</button><button class="btn o" id="stkP">📋 جرد المخزون${adv() ? "" : " 🔒"}</button>${isPackShop() ? `<button class="btn o" id="packP">🏭 أمر تعبئة${adv() ? "" : " 🔒"}</button>` : ""}<button class="btn o" id="wantP">📝 طلبات الزباين${wants().some(w => !w.done) ? ` (${wants().filter(w => !w.done).length})` : ""}</button>`}</div>
     ${!C && dupGroups().length ? `<div class="banner y" style="margin-bottom:12px">⚠️ في ${dupGroups().length} مجموعة أصناف مكررة (نفس الاسم أو نفس الباركود).<div class="sp"></div><button class="btn p sm" id="dupGo">راجعهم وادمجهم</button></div>` : ""}
     <div class="card" style="padding:0;overflow:hidden"><div id="ptable"></div></div>
     ${!C && S.products.some(isDemo) ? `<div class="banner y" style="margin-top:12px">دي أصناف تجريبية عشان تتفرج على البرنامج.<div class="sp"></div><button class="btn p sm" id="rmDemo">امسح الأصناف التجريبية</button></div>` : ""}
@@ -1822,6 +1942,7 @@ function pProducts(el) {
     $("#impP").onclick = importProducts;
     $("#wantP").onclick = wantsModal;
     $("#stkP").onclick = () => adv() ? stocktakeModal(() => draw()) : upsellAdv("الجرد المتقدم");
+    if ($("#packP")) $("#packP").onclick = () => adv() ? packModal(() => draw()) : upsellAdv("أوامر التعبئة");
     { const dg = $("#dupGo"); if (dg) dg.onclick = () => dupModal(() => pProducts(el)); }
     $("#lblAll").onclick = () => labelsModal(S.products.filter(p => !prodQuery || pMatch(p, prodQuery)));
   }
@@ -5338,6 +5459,10 @@ const SHOPS = {
   grocery: ["🛒", "بقالة وسوبر ماركت", [["6221007012345", "سكر 1 كيلو", "تموين", "كيس", 32, 36, 40, 10], ["6221007012346", "أرز مصري 1 كيلو", "تموين", "كيس", 30, 35, 50, 10], ["6221007012347", "زيت عباد 800 مل", "تموين", "زجاجة", 70, 80, 24, 6],
     ["6221007012348", "شاي 250 جم", "مشروبات", "علبة", 48, 55, 30, 8], ["6221007012349", "مكرونة 400 جم", "تموين", "كيس", 11, 13, 60, 15], ["6221007012350", "بيبسي 1 لتر", "مشروبات", "زجاجة", 16, 20, 48, 12],
     ["", "جبنة رومي", "ألبان", "كيلو", 300, 360, 6, 2], ["", "عدس أصفر", "بقوليات", "كيلو", 55, 65, 15, 5], ["6221007012353", "لبن 1 لتر", "ألبان", "علبة", 38, 43, 20, 6], ["6221007012354", "شيبسي", "تسالي", "كيس", 8, 10, 3, 10]]],
+  sugar: ["🏭", "مصنع سكر وتعبئة", [["", "سكر سايب ناعم", "سكر سايب", "كيلو", 30, 33, 2500, 500], ["", "سكر سايب خشن", "سكر سايب", "كيلو", 29, 32, 1500, 300], ["", "سكر سايب فاخر", "سكر سايب", "كيلو", 32, 35, 1000, 200],
+    ["6220001000011", "سكر ناعم 1 كيلو", "سكر معبأ", "كيس", 31.5, 35, 300, 100], ["6220001000028", "سكر ناعم 1 كيلو شرنك 10", "سكر معبأ", "شرنك", 316, 345, 30, 10], ["", "أكياس فاضية 1 كيلو", "مستلزمات تعبئة", "كيس", 0.4, 0.5, 5000, 1000], ["", "غلاف شرنك", "مستلزمات تعبئة", "قطعة", 1.5, 2, 800, 100]]],
+  food: ["🥫", "تجارة مواد غذائية", [["", "سكر شيكارة 50 كيلو", "سكر", "شيكارة", 1500, 1600, 40, 10], ["", "أرز مصري شيكارة 25 كيلو", "أرز", "شيكارة", 750, 820, 30, 8], ["", "دقيق شيكارة 50 كيلو", "دقيق", "شيكارة", 1250, 1350, 20, 5],
+    ["", "زيت عباد كرتونة 12 زجاجة", "زيوت", "كرتونة", 900, 980, 25, 6], ["", "مكرونة كرتونة 20 كيس", "مكرونة", "كرتونة", 220, 250, 50, 10], ["", "شاي كرتونة 24 علبة", "شاي", "كرتونة", 1150, 1250, 15, 4], ["", "عدس أصفر شيكارة 25 كيلو", "بقوليات", "شيكارة", 1300, 1420, 10, 3], ["", "سمن صفيحة 16 كيلو", "سمن", "صفيحة", 1600, 1750, 4, 5]]],
   clothes: ["👕", "ملابس وأحذية", [["", "تيشيرت قطن رجالي", "رجالي", "قطعة", 150, 250, 30, 5], ["", "بنطلون جينز", "رجالي", "قطعة", 350, 550, 20, 4], ["", "فستان صيفي", "حريمي", "قطعة", 400, 650, 12, 3],
     ["", "بلوزة حريمي", "حريمي", "قطعة", 180, 300, 18, 4], ["", "طقم أطفال", "أطفال", "قطعة", 200, 320, 15, 4], ["", "كوتشي رياضي", "أحذية", "جوز", 450, 700, 10, 3], ["", "شبشب", "أحذية", "جوز", 60, 110, 25, 5], ["", "شراب قطن", "إكسسوارات", "جوز", 15, 30, 3, 10]]],
   mobile: ["📱", "موبايلات وإكسسوارات", [["6223001234501", "شاحن سريع 20 وات", "شواحن", "قطعة", 95, 150, 30, 10], ["6223001234502", "كابل تايب سي", "كابلات", "قطعة", 25, 50, 80, 20], ["6223001234503", "سماعة بلوتوث", "سماعات", "قطعة", 220, 350, 15, 5],
@@ -5446,6 +5571,7 @@ function shopTypeModal(first = false) {
 function loadDemo(type) {
   if (type === "parts" || type === "partsm") return spDemo(type === "partsm").forEach(p => S.products.push({ id: uid(), image: "", demo: true, ...p }));
   (SHOPS[type] || SHOPS.grocery)[2].forEach(([bc, n, c, u, b, sl, st, mn]) => S.products.push({ id: uid(), barcode: bc, name: n, category: c, unit: u, buy: b, sell: sl, stock: st, min: mn, image: "", demo: true }));
+  if (type === "sugar") packDemo();
 }
 function userModal(u, el) {
   const pm = u && u.perm, kind = !u ? "cashier" : u.role === "manager" ? "manager" : pm ? "custom" : "cashier";
@@ -5477,10 +5603,16 @@ function userModal(u, el) {
     audit(u ? "تعديل صلاحيات مستخدم" : "إضافة مستخدم", `${n} (${lbl})`, { k: "user", a: `${n}: ${lbl}` }); save(); m.close(); toast(u ? "الصلاحيات اتحفظت ✓" : "المستخدم اتضاف ✓", "s"); pSettings(el);
   };
 }
+// 1.10.8: كل جهاز مربوط ممكن يتحدد له مستخدم بصلاحياته (المالك بيختاره من «الإعدادات ← الأجهزة المربوطة»)
+const devUser = () => { const id = S.meta && S.meta.deviceId; return id ? (S.users || []).find(u => (u.devs || []).includes(id)) || null : null; };
+let devLock = null;
+function devUserSet(devId, uid) { (S.users || []).forEach(u => { if ((u.devs || []).includes(devId)) { u.devs = u.devs.filter(x => x !== devId); if (!u.devs.length) delete u.devs; } }); const u = (S.users || []).find(x => x.id === uid); if (u) (u.devs = u.devs || []).push(devId); audit("صلاحيات جهاز مربوط", `${devId} ← ${u ? u.name : "كل حاجة (المالك)"}`); save(); }
 function loginScreen() {
   return new Promise(res => {
+    const du = devUser(); devLock = du ? du.id : null;
+    if (du && !du.pin) { currentUser = { id: du.id, name: du.name, role: du.role }; role = du.role; return res(); }
     const d = document.createElement("div"); d.className = "login";
-    const people = [{ id: "owner", name: "المالك", role: "manager" }, ...(multiUsers() ? S.users : [])];
+    const people = du ? [du] : [{ id: "owner", name: "المالك", role: "manager" }, ...(multiUsers() ? S.users : [])];
     d.innerHTML = `<div class="box"><div class="lg-wrap" style="width:70px;height:70px;margin:0 auto 10px">${LOGO}</div><h2 style="color:var(--navy);margin-bottom:4px">${esc(S.settings.storeName || "دفترك")}</h2>
       ${people.length > 1 ? `<p style="color:var(--muted);margin:6px 0 10px">مين بيدخل؟</p><div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:12px">${people.map((u, i) => `<button class="btn ${i ? "o" : "p"} sm" data-u="${u.id}">${esc(u.name)}</button>`).join("")}</div>` : `<p style="color:var(--muted);margin-bottom:16px">اكتب الباسورد عشان تدخل</p>`}
       <input class="inp" type="password" id="lp" style="text-align:center;font-size:18px" placeholder="الباسورد"><button class="btn p lg" id="lb" style="width:100%;margin-top:12px">دخول</button></div>`;
@@ -5849,7 +5981,9 @@ function syncCardBind(el) {
       const rows = Object.entries(by).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.seen?.toMillis?.() || 0) - (a.seen?.toMillis?.() || 0));
       dv.innerHTML = rows.length ? `<table class="t">${rows.map(r => { const sn = r.seen?.toDate?.(), on = sn && Date.now() - sn < 11 * 60e3, me = r.id === myDev();
         return `<tr><td>${r.plat === "mobile" ? "📱" : "💻"} <b>${esc(r.name || r.id)}</b>${me ? ' <span class="badge b-gray">الجهاز ده</span>' : ""}${r.member && r.member.role === "owner" ? ' <span class="badge b-ok">صاحب المحل</span>' : ""}${SY.v !== 2 ? (r.member ? ' <span class="badge b-ok">مسجّل</span>' : ' <span class="badge b-low">لسه ماتسجلش</span>') : ""}</td><td>${on ? '<span class="badge b-ok">متصل</span>' : `<span style="font-size:12px">${sn ? "آخر ظهور " + dshow(sn) + " " + tshow(sn) : "—"}</span>`}</td>
-        <td>${SY.v === 2 && SY.role === "owner" && r.member && !me ? `<button class="btn r sm" data-kick="${r.member.id}">شيل الجهاز</button>` : ""}</td></tr>`; }).join("")}</table>` : "لسه مفيش";
+        <td>${SY.role === "owner" && !me && !(r.member && r.member.role === "owner") ? ((S.users || []).length ? `<select class="inp" data-du="${esc(r.id)}" style="min-width:150px;padding:6px" title="مين بيستخدم الجهاز ده؟"><option value="">👑 كل حاجة (المالك)</option>${S.users.map(u => `<option value="${u.id}" ${(u.devs || []).includes(r.id) ? "selected" : ""}>👤 ${esc(u.name)} — ${u.role === "manager" ? "مدير" : u.perm ? "صلاحيات مخصصة" : "كاشير"}</option>`).join("")}</select>` : `<small>ضيف مستخدمين عشان تحدد صلاحياته</small>`) : ""}</td>
+        <td>${SY.v === 2 && SY.role === "owner" && r.member && !me ? `<button class="btn r sm" data-kick="${r.member.id}">شيل الجهاز</button>` : ""}</td></tr>`; }).join("")}</table><div style="font-size:12px;margin-top:6px">💡 اختار لكل جهاز مين بيستخدمه: الجهاز هيفتح بصلاحيات المستخدم ده بس (ولو له رقم سري هيطلبه)، والتغيير بيوصل للجهاز لوحده.</div>` : "لسه مفيش";
+      $$("[data-du]", dv).forEach(s => s.onchange = () => { devUserSet(s.dataset.du, s.value); toast(s.value ? "الجهاز ده هيفتح بصلاحيات المستخدم ده ✓" : "الجهاز ده هيفتح بكل الصلاحيات ✓", "s"); });
       $$("[data-kick]", dv).forEach(b => b.onclick = guard(async () => { if (await ask("تشيل الجهاز ده من المحل؟ هيفضل عنده نسخة من بياناته لحد وقت الشيل، بس مش هيقدر يزامن تاني.", "شيل الجهاز")) { await syKick(b.dataset.kick); toast("الجهاز اتشال ✓", "s"); } }));
     };
     const err = () => { dv.textContent = "مقدرناش نجيب الأجهزة دلوقتي"; };
@@ -5943,7 +6077,8 @@ async function boot() {
   // نسخة أمان يومية تلقائية على الجهاز: بتحمي من أي حذف بالغلط أو مشكلة في تحديث
   try { const ix = (await DB.get("snapIndex")) || [], last = ix.length ? new Date(ix[ix.length - 1].at).getTime() : 0; if (S.invoices.length && Date.now() - last > 20 * 3600e3) snapshotState("نسخة يومية تلقائية"); } catch { }
   try { backupDir = (await DB.get("backupDir")) || null; if (backupDir) { backupPerm = await backupDir.queryPermission({ mode: "readwrite" }); if (backupPerm === "granted") autoBackup(true); } } catch { backupDir = null; }
-  if (S.settings.password) await loginScreen();
+  if (S.settings.password || devUser()) await loginScreen();
+  setInterval(() => { const du = devUser(); if ((du ? du.id : null) !== devLock) location.reload(); }, 5000);
   if (S.settings.password) { $("#ver").insertAdjacentHTML("afterend", `<button class="btn o sm" id="logout" style="width:100%;margin-top:8px;background:transparent;color:#94A3B8;border-color:#334155">${I("lock")} قفل / تبديل المستخدم</button>`); $("#logout").onclick = () => location.reload(); }
   localStorage.removeItem("df_boot_pending");
   go(isCashier() ? "pos" : "home");
