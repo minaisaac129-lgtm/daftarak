@@ -613,9 +613,9 @@ const ADDONS = [
   { id: "users", bit: 6, name: "أكتر من مستخدم (مديرين وكاشيرية)", price: 200, ic: "lock", desc: "كل واحد يدخل برقمه السري. الكاشير يبيع بس — مايشوفش الأرباح ولا الإعدادات — وكل فاتورة متسجل مين عملها." },
 ];
 // النسخة المجانية (فترة التجربة): ميزات محددة بس، وأي إضافة مش في FREE_OPEN بتتفتح بالاشتراك. المشتركين (ومنهم الاشتراك الدائم) زي ما هم.
-const FREE_OPEN = ["logo"], TRIAL_LOCK = ["warehouse", "users"];
-const FREE_LIST = ["كل المميزات طول فترة التجربة: الآجل، المصروفات، الأرباح والتقارير، واتساب، الملصقات، المحافظ", "الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "نسخ الأمان", "لوجو المحل على الفاتورة"];
-const PAID_LIST = ["الموردين وفواتير الشراء", "المخزن", "أكتر من مستخدم", "ربط الأجهزة"];
+const FREE_OPEN = ["logo"], TRIAL_LOCK = ["warehouse", "users", "debts"];
+const FREE_LIST = ["كل المميزات طول فترة التجربة: المصروفات، واتساب، الملصقات، المحافظ", "الكاشير والبيع بالباركود", "الأصناف والأقسام", "البيع بالوزن والكسور", "الفواتير وطباعتها", "المرتجع العادي", "تقفيل الوردية", "نسخ الأمان", "لوجو المحل على الفاتورة"];
+const PAID_LIST = ["الآجل ودفتر الديون", "الأرباح والتقارير المالية", "الموردين وفواتير الشراء", "المخزن", "أكتر من مستخدم", "ربط الأجهزة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
 const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6, hot: 1 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
@@ -4524,7 +4524,7 @@ function valuationModal() {
     <div style="max-height:50vh;overflow:auto"><table class="t"><tr><th>الصنف</th><th>القسم</th><th>الكمية</th><th>التكلفة</th><th>القيمة</th></tr>${rows.map(x => `<tr><td><b>${esc(x.p.name)}</b></td><td>${esc(x.p.category || "—")}</td><td>${fmt(x.q)}</td><td class="money">${fmt(x.c)}</td><td class="money"><b>${fmt(x.v)}</b></td></tr>`).join("")}</table></div>` });
 }
 function pReports(el) {
-  const locked = !activated() && !trialOpen();
+  const locked = !activated();
   const [from, to] = rangeDates();
   const inv = invRange(from, to);
   const sales = inv.reduce((a, i) => a + i.total, 0), profit = inv.reduce((a, i) => a + invProfit(i), 0), disc = inv.reduce((a, i) => a + num(i.discount), 0);
