@@ -1672,6 +1672,7 @@ function rcApply() {
 }
 function printFit(paper, ms) {
   rcApply();
+  if (window._noPrint) return;
   if (paper === S.settings.paper && paper !== "A4") {
     if (btOn()) return void setTimeout(() => btPrint(paper), ms);
     if (isAndroid && btOK() && !S.meta.btAsked) { S.meta.btAsked = 1; save();
@@ -2366,7 +2367,9 @@ function poListModal() {
 }
 function purListModal() {
   S.purInvoices = S.purInvoices || []; const rows = [...S.purInvoices].reverse().slice(0, 300);
-  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b></td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td><button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
+  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b></td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td style="white-space:nowrap"><button class="icon-btn" data-pw="${x.id}" title="ابعتها واتساب" style="color:#16A34A">${I("wa")}</button><button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
+  $$("[data-pw]", m).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); const x = S.purInvoices.find(y => y.id === b.dataset.pw); if (!x) return; const sp = S.suppliers.find(s => s.id === x.sid) || {};
+    shareInvoice({ no: x.invNo || "—", date: x.date, customer: x.supplier, who: "المورد: ", ttl: "فاتورة شراء", phone: sp.phone, items: x.lines.map(l => ({ pid: l.pid, name: l.name, qty: l.qty, price: l.cost })), total: x.total, sub: x.total, paid: x.paid, method: x.total - x.paid > 0 ? "آجل" : "" }); });
   $$("[data-dp]", m).forEach(b => b.onclick = async () => {
     const x = S.purInvoices.find(y => y.id === b.dataset.dp); if (!x) return;
     if (!(await ask(`مسح فاتورة الشراء من ${esc(x.supplier)} (${fmt(x.total)}) هينقص كميات البضاعة اللي دخلت بيها، ويشيل دينها من حساب المورد. متأكد؟`, "امسح الفاتورة"))) return;
@@ -3800,13 +3803,15 @@ function pPhones(el) {
       ${list.map(p => `<tr><td><div style="display:flex;gap:10px;align-items:center">${p.image ? `<div style="width:44px;height:44px;border-radius:10px;background:url(${p.image}) center/cover;flex:none;cursor:zoom-in" data-phi="${p.id}"></div>` : ""}<div><b>${esc(p.ph.model)}</b><div style="font-size:12px;color:var(--muted)">${esc([p.ph.storage, p.ph.ram && "رام " + p.ph.ram, p.ph.color].filter(Boolean).join(" • "))}</div></div></div></td>
         <td style="font-family:monospace;font-size:12px">${esc(p.ph.imei1)}${p.ph.imei2 ? `<br>${esc(p.ph.imei2)}` : ""}</td><td>${p.ph.battery ? esc(p.ph.battery) + "%" : "—"}</td>
         <td>${esc(p.ph.seller?.name || "")}<div style="font-size:12px;color:var(--muted)">${dshow(p.ph.at)}</div></td><td class="money">${fmt(p.buy)}</td><td class="money"><b>${fmt(p.sell)}</b></td><td>${locB(p)}</td>
-        <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button>${phLoc(p) === "sold" && phSale(p) ? `<button class="icon-btn" data-phret="${p.id}" title="مرتجع (يرجع الجهاز للمحل)">${I("undo")}</button>` : ""}<button class="icon-btn" data-phe="${p.id}" title="تعديل الجهاز">${I("edit")}</button>${!can("del") ? "" : `<button class="icon-btn" data-phd="${p.id}" title="مسح الجهاز">${I("trash")}</button>`}</td></tr>`).join("")}</table>`
+        <td style="white-space:nowrap"><button class="icon-btn" data-phr="${p.id}" title="إيصال الشراء">${I("receipt")}</button><button class="icon-btn" data-phw="${p.id}" title="ابعت إيصال الشراء واتساب" style="color:#16A34A">${I("wa")}</button>${phLoc(p) === "sold" && phSale(p) ? `<button class="icon-btn" data-phsw="${p.id}" title="ابعت فاتورة البيع واتساب" style="color:#16A34A;width:auto;padding:0 6px">${I("wa")}<small>بيع</small></button>` : ""}<button class="icon-btn" data-phl="${p.id}" title="باركود الجهاز">${I("barcode")}</button>${phLoc(p) === "sold" && phSale(p) ? `<button class="icon-btn" data-phret="${p.id}" title="مرتجع (يرجع الجهاز للمحل)">${I("undo")}</button>` : ""}<button class="icon-btn" data-phe="${p.id}" title="تعديل الجهاز">${I("edit")}</button>${!can("del") ? "" : `<button class="icon-btn" data-phd="${p.id}" title="مسح الجهاز">${I("trash")}</button>`}</td></tr>`).join("")}</table>`
       : `<div class="empty">${I("phone")}<div>${q ? "مفيش نتائج" : "لسه مفيش أجهزة — دوس «شراء جهاز من زبون»"}</div></div>`}</div>`;
   $("#phf").value = phFilter;
   $("#phq").oninput = e => { phQuery = e.target.value.trim(); pPhones(el); $("#phq").focus(); $("#phq").setSelectionRange(99, 99); };
   $("#phf").onchange = e => { phFilter = e.target.value; pPhones(el); };
   $("#phBuy").onclick = () => buyPhoneModal(() => pPhones(el));
   $$("[data-phr]", el).forEach(b => b.onclick = () => printPhoneReceipt(prodById(b.dataset.phr)));
+  $$("[data-phw]", el).forEach(b => b.onclick = () => waPhone(prodById(b.dataset.phw)));
+  $$("[data-phsw]", el).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); shareInvoice(phSale(prodById(b.dataset.phsw))); });
   $$("[data-phl]", el).forEach(b => b.onclick = () => phoneLabelModal(prodById(b.dataset.phl)));
   $$("[data-phe]", el).forEach(b => b.onclick = () => buyPhoneModal(() => pPhones(el), prodById(b.dataset.phe)));
   $$("[data-phret]", el).forEach(b => b.onclick = () => { const i = phSale(prodById(b.dataset.phret)); if (i) returnModal(i, () => pPhones(el)); });
@@ -4211,9 +4216,9 @@ async function invoicePNG(inv) {
   if (logo) { const lh = 90, lw = Math.min(260, logo.width * lh / logo.height); cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(W / 2 - lw / 2 - 14, 18, lw + 28, lh + 16, 14); cx.fill(); cx.drawImage(logo, W / 2 - lw / 2, 26, lw, lh); hy = 100; }
   cx.textAlign = "center"; cx.fillStyle = "#fff"; cx.font = F(46, 800); cx.fillText(st.storeName || "المحل", W / 2, 88 + hy);
   cx.font = F(24); cx.fillStyle = "#CBD5E1"; cx.fillText([st.address, st.phone && "ت: " + st.phone].filter(Boolean).join("  •  "), W / 2, 132 + hy);
-  cx.fillStyle = "#FACC15"; const tb = 220; cx.beginPath(); cx.roundRect(W / 2 - tb / 2, 160 + hy, tb, 52, 26); cx.fill(); cx.fillStyle = "#0F2744"; cx.font = F(28, 800); cx.fillText(inv.status === "returned" ? "فاتورة مرتجع" : "فاتورة", W / 2, 196 + hy);
+  cx.fillStyle = "#FACC15"; const tb = 220; cx.beginPath(); cx.roundRect(W / 2 - tb / 2, 160 + hy, tb, 52, 26); cx.fill(); cx.fillStyle = "#0F2744"; cx.font = F(28, 800); cx.fillText(inv.ttl || (inv.status === "returned" ? "فاتورة مرتجع" : "فاتورة"), W / 2, 196 + hy);
   let y = top + 30; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 100, 18); cx.fill();
-  cx.textAlign = "right"; cx.fillStyle = "#0F2744"; cx.font = F(32, 800); cx.fillText(`فاتورة رقم ${invLabel(inv)}`, W - P - 24, y + 46); cx.font = F(22); cx.fillStyle = "#64748B"; cx.fillText(inv.customer ? "العميل: " + inv.customer : "", W - P - 24, y + 82);
+  cx.textAlign = "right"; cx.fillStyle = "#0F2744"; cx.font = F(32, 800); cx.fillText(`فاتورة رقم ${invLabel(inv)}`, W - P - 24, y + 46); cx.font = F(22); cx.fillStyle = "#64748B"; cx.fillText(inv.customer ? (inv.who || "العميل: ") + inv.customer : "", W - P - 24, y + 82);
   cx.textAlign = "left"; cx.fillText(dshow(inv.date), P + 24, y + 46); cx.fillText(tshow(inv.date), P + 24, y + 82);
   y += 124; const xs = []; let xr = W - P; cols.forEach(cl => { xs.push([xr - cl.w, xr]); xr -= cl.w; });
   cx.fillStyle = "#0F2744"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 60, [14, 14, 0, 0]); cx.fill();
@@ -4280,13 +4285,40 @@ async function shareInvoice(inv, kind, extra) {
     $$("[data-k]", m).forEach(b => b.onclick = () => { m.close(); shareInvoice(inv, b.dataset.k); });
     return;
   }
-  const text = `أهلاً${inv.customer ? " " + inv.customer : ""} 👋\nدي فاتورتك رقم ${invLabel(inv)} من ${S.settings.storeName || "المحل"}\nالإجمالي: ${fmt(inv.total)} ${cur()}` + (extra ? "\n" + extra : "");
+  const text = `أهلاً${inv.customer ? " " + inv.customer : ""} 👋\n${inv.ttl ? "دي " + inv.ttl : "دي فاتورتك"} رقم ${invLabel(inv)} من ${S.settings.storeName || "المحل"}\nالإجمالي: ${fmt(inv.total)} ${cur()}` + (extra ? "\n" + extra : "");
   toast("بجهز الفاتورة…");
   const blob = await invoicePNG(inv); if (!blob) return toast("مقدرتش أعمل الصورة", "e");
   const pdf = kind === "pdf", fblob = pdf ? await imgToPDF(blob) : blob;
   const lat = String(S.settings.storeName || "").replace(/[^A-Za-z0-9 ]+/g, " ").trim().replace(/\s+/g, "-").slice(0, 30);
   const file = new File([fblob], `Invoice-${String(invLabel(inv)).replace(/[^\w-]/g, "")}${lat ? "-" + lat : ""}.${pdf ? "pdf" : "png"}`, { type: fblob.type }); // اسم الملف إنجليزي عشان واتساب ويب بيبوّظ الأسامي العربي
   sendFileModal({ title: "📲 ابعت الفاتورة على واتساب", blob, file, text, phone: inv.phone, name: inv.customer, what: pdf ? "الفاتورة PDF" : "صورة الفاتورة" });
+}
+// أي إيصال مرسوم في #print → صورة PNG (إيصال شراء الموبايل المستعمل)
+async function printPNG() {
+  try { await Promise.all(["400", "700", "800"].map(w => document.fonts.load(`${w} 20px Cairo`))); } catch { }
+  const w = 380, box = document.createElement("div"); let css = "";
+  box.style.cssText = `position:fixed;left:-10000px;top:0;width:${w}px;background:#fff;padding:8px;direction:rtl`;
+  [...$("#print").childNodes].forEach(n => { if (n.nodeName === "STYLE") css += n.textContent.replace(/@page\s*\{[^}]*\}/g, ""); else box.append(n.cloneNode(true)); });
+  box.querySelectorAll(".rc,.rcpt").forEach(x => x.style.width = "100%");
+  document.body.append(box);
+  await Promise.all([...box.querySelectorAll("img")].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
+  const h = Math.ceil(box.scrollHeight) + 16; box.style.position = "static"; box.style.left = "0";
+  const xml = new XMLSerializer().serializeToString(box); box.remove();
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w * 2}" height="${h * 2}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><style>${btCss()}${css}</style>${xml}</foreignObject></svg>`;
+  const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg); await img.decode();
+  const cv = document.createElement("canvas"); cv.width = w * 2; cv.height = h * 2; const g = cv.getContext("2d");
+  g.fillStyle = "#fff"; g.fillRect(0, 0, cv.width, cv.height); g.drawImage(img, 0, 0, cv.width, cv.height);
+  return await new Promise(r => cv.toBlob(r, "image/png"));
+}
+async function waPhone(p) {
+  if (!p) return; if (!has("whatsapp")) return upsell("whatsapp");
+  const s = p.ph.seller || {};
+  window._noPrint = 1; try { printPhoneReceipt(p); } finally { window._noPrint = 0; }
+  toast("بجهز الإيصال…");
+  let blob = null; try { blob = await printPNG(); } catch { }
+  if (!blob) return toast("مقدرتش أعمل الصورة", "e");
+  const file = new File([blob], `Receipt-${String(p.ph.imei1 || p.id).replace(/[^\w-]/g, "")}.png`, { type: "image/png" });
+  sendFileModal({ title: "📲 ابعت إيصال الشراء على واتساب", blob, file, text: `أهلاً${s.name ? " " + s.name : ""} 👋\nده إيصال شراء جهاز ${p.ph.model || ""} من ${S.settings.storeName || "المحل"}\nالمبلغ: ${fmt(p.buy)} ${cur()}`, phone: s.phone, name: s.name, what: "صورة الإيصال" });
 }
 async function shareStatement(cid) {
   const c = S.customers.find(x => x.id === cid), bal = custBalance(cid);
