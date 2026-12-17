@@ -570,6 +570,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 .vpb{border:1.5px solid var(--line);background:var(--card);color:var(--text);border-radius:12px;padding:10px 8px;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:3px}
 .vpb b{font-size:15px}.vpb small{font-size:12px;color:var(--green);font-weight:700}.vpb.out{opacity:.55}.vpb.out small{color:var(--red,#dc2626)}
 .vpb:hover{border-color:var(--navy)}
+.plans.p4{flex-wrap:wrap;row-gap:18px}.plans.p4>.plan{flex:1 1 calc(50% - 6px)}@media(min-width:720px){.plans.p4>.plan{flex:1 1 0}}.plan.life{border-color:#7C3AED;background:linear-gradient(180deg,#F5F3FF,var(--card))}.plan.life .pl-tag{background:#7C3AED;color:#fff}
 </style>
 </head>
 <body>
@@ -661,8 +662,10 @@ const FREE_LIST = ["كل المميزات طول فترة التجربة: الم
 const PAID_LIST = ["الآجل ودفتر الديون", "الأرباح والتقارير المالية", "الموردين وفواتير الشراء", "المخزن", "أكتر من مستخدم", "ربط الأجهزة"];
 const BASE_PRICE = 699, BUNDLE_PRICE = 1100, REF_DISCOUNT = 20;   // خصم الترشيح %
 // باقة واحدة فيها كل المميزات، اشتراك شهري أو 6 شهور أو سنة
-const PLANS = [{ n: "شهر", p: 200, m: 1 }, { n: "6 شهور", p: 1000, was: 1200, m: 6, hot: 1 }, { n: "سنة", p: 1700, was: 2400, m: 12, best: 1 }];
-const plansHTML = (f = p => p) => `<div class="plans">${PLANS.map((x, i) => `<div class="plan${x.best ? " best" : x.hot ? " hot" : ""}" data-pi="${i}">${x.best ? `<div class="pl-tag">👑 الأكثر توفيرًا</div>` : x.hot ? `<div class="pl-tag">الأكتر طلبًا 🔥</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
+// عرض آخر السنة على الدائم: 2999 بدل 3500 لحد آخر 31 ديسمبر 2026 بتوقيت القاهرة، وبعدها 3500 لوحده
+const LIFE_OFFER = Date.now() < Date.parse("2026-12-31T22:00:00Z");
+const PLANS = [{ n: "شهر", p: 300, m: 1 }, { n: "6 شهور", p: 1200, was: 1800, m: 6, hot: 1 }, { n: "سنة", p: 1800, was: 3600, m: 12, best: 1 }, { n: "الدائم", p: LIFE_OFFER ? 2999 : 3500, was: LIFE_OFFER ? 3500 : 0, m: 0, life: 1 }];
+const plansHTML = (f0 = p => p) => `<div class="plans p4">${PLANS.map((x, i, _, f = x.life ? p => p : f0) => `<div class="plan${x.life ? " life" : x.best ? " best" : x.hot ? " hot" : ""}" data-pi="${i}">${x.life ? `<div class="pl-tag">${LIFE_OFFER ? "🎁 عرض آخر السنة" : "♾️ مدى الحياة"}</div>` : x.best ? `<div class="pl-tag">👑 الأكثر توفيرًا</div>` : x.hot ? `<div class="pl-tag">الأكتر طلبًا 🔥</div>` : ""}<div class="pl-n">${x.n}</div><s class="pl-was"${x.was ? "" : ' style="visibility:hidden"'}>${x.was ? f(x.was) : 0} ج.م</s><div class="pl-p">${f(x.p)}<small> ج.م</small></div>${x.life ? `<div class="pl-per">تدفع مرة واحدة ومدى الحياة</div>` : x.m > 1 ? `<div class="pl-per">يعني ${Math.round(f(x.p) / x.m)} ج.م في الشهر</div>` : `<div class="pl-per">ادفع شهر بشهر</div>`}${x.was ? `<div class="pl-save">وفّر ${f(x.was) - f(x.p)} ج.م</div>` : ""}</div>`).join("")}</div>`;
 const freePaidHTML = () => `<div class="fpc"><div><b>✅ في المجاني</b>${FREE_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div><div class="pd"><b>⭐ بالاشتراك كمان</b>${PAID_LIST.map(x => `<span>${esc(x)}</span>`).join("")}</div></div>`;
 const plansLine = () => PLANS.map(x => `${x.p} ج.م لـ ${x.n}`).join("، ");
 const LIVE_PRICE = 99, LIVE_YEAR = 990;   // دفترك لايف (اشتراك)
@@ -5445,9 +5448,9 @@ function activationModal(pre) {
     $$(".plan", pb).forEach(e => e.classList.toggle("sel", +e.dataset.pi === pick));
     const x = PLANS[pick], rc = refOk();
     if (!x) { waA.classList.add("off"); waA.href = "#"; $("#waTxt", m).textContent = "اختار الباقة الأول"; return; }
-    const pr = rc ? after(x.p) : x.p;
+    const pr = rc && !x.life ? after(x.p) : x.p;
     waA.classList.remove("off"); $("#waTxt", m).textContent = `ابعت طلب باقة الـ${x.n} على واتساب`;
-    waA.href = buyLink2(`عايز أشترك في دفترك\nالباقة: ${x.n} — ${pr} ج.م${rc ? ` (بعد خصم الترشيح ${REF_DISCOUNT}%، بدل ${x.p} ج.م)` : ""}${rc ? `\nكود الترشيح: ${rc}` : ""}`);
+    waA.href = buyLink2(`عايز أشترك في دفترك\nالباقة: ${x.n} — ${pr} ج.م${rc && !x.life ? ` (بعد خصم الترشيح ${REF_DISCOUNT}%، بدل ${x.p} ج.م)` : ""}${x.life && LIFE_OFFER ? " (عرض آخر السنة بدل 3500 ج.م)" : ""}${rc ? `\nكود الترشيح: ${rc}` : ""}`);
   };
   const bindPlans = () => { if (pb) $$(".plan", pb).forEach(e => e.onclick = () => { pick = +e.dataset.pi; syncWa(); }); };
   if (pb) {

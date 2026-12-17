@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>دفترك — برنامج كاشير وإدارة محلات بيشتغل من غير نت</title>
-<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على الكمبيوتر والموبايل من غير نت، وباقة واحدة فيها كل حاجة من 200 ج.م في الشهر. جرّبه مجانًا 5 أيام.">
+<meta name="description" content="دفترك: برنامج كاشير وفواتير وباركود ومخزون وآجل وتقارير لمحلك. بيشتغل على الكمبيوتر والموبايل من غير نت، وباقة واحدة فيها كل حاجة من 150 ج.م في الشهر، أو الدائم بدفعة واحدة. جرّبه مجانًا 5 أيام.">
 <meta property="og:title" content="دفترك — محلك كله في برنامج واحد">
 <meta property="og:description" content="كاشير وفواتير وباركود ومخزون وآجل وتقارير. من غير نت، وباقة واحدة فيها كل المميزات. جرّبه مجانًا.">
 <meta property="og:image" content="https://minaisaac129-lgtm.github.io/daftarak/img/og-image.jpg">
@@ -139,7 +139,10 @@ input[type=range]{width:100%;accent-color:var(--y);height:6px}
 
 /* pricing */
 .price{background:var(--bg)}
-.pgrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px;align-items:stretch}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;align-items:stretch}
+.pc{padding:28px 22px}.pc.life{position:relative;background:linear-gradient(160deg,#EDE9FE 0%,#C4B5FD 100%);border:2px solid #7C3AED;color:#2E1065;box-shadow:0 30px 60px -25px rgba(124,58,237,.6)}.pc.life .sub,.pc.life .amt small{color:#5B21B6}.pc.life .once{color:#4C1D95}.pc.life li svg{color:#7C3AED}.pc.life .save{background:#7C3AED;color:#fff}.ribbon.v{background:#7C3AED;color:#fff;box-shadow:0 6px 14px -6px rgba(124,58,237,.7)}
+.yeo-bar{display:block;background:linear-gradient(90deg,#7C3AED,#DB2777);color:#fff;text-align:center;font-weight:800;font-size:15px;padding:9px 12px;text-decoration:none;line-height:1.6}.yeo-bar b{color:#FDE68A}
+.yeo{max-width:900px;margin:0 auto 34px;background:linear-gradient(135deg,#2E1065,#7C3AED 60%,#DB2777);color:#fff;border-radius:22px;padding:24px 26px;text-align:center;box-shadow:0 30px 60px -30px rgba(124,58,237,.8)}.yeo h3{margin:0 0 8px;font-size:26px}.yeo p{margin:0;font-size:17px;line-height:1.9}.yeo s{color:#FCA5A5}.yeo b{color:#FDE68A}.yeo .end{display:inline-block;margin-top:10px;background:#FDE68A;color:#2E1065;font-weight:900;border-radius:99px;padding:5px 16px;font-size:14px}
 .pc{background:#fff;border-radius:22px;padding:30px;border:1px solid var(--line);display:flex;flex-direction:column}
 .pc h3{margin:0;font-size:22px}.pc .sub{color:var(--muted);font-size:15px;margin:2px 0 16px}
 .pc .amt{font-size:48px;font-weight:900;line-height:1}.pc .amt small{font-size:18px;color:var(--muted);font-weight:700}
@@ -318,6 +321,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   <symbol id="wa" viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.7-.5z"/></symbol>
 </svg>
 
+<a class="yeo-bar" href="#pricing">🎉 عروض آخر السنة: البرنامج <b>الدائم بـ 2999 ج.م بدل 3500</b>، والسنة بـ 1800 بس. العرض لحد آخر السنة 👈</a>
 <nav>
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo.svg" alt="">دفترك</a>
@@ -353,7 +357,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
     <div>
       <span class="pill"><svg class="i" style="width:16px;height:16px"><use href="#wifi"/></svg> بيشتغل من غير نت خالص</span>
       <h1>ودّع الكشكول..<br>محلك كله في <mark>دفترك</mark></h1>
-      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على الكمبيوتر أو الموبايل. باقة واحدة فيها كل المميزات، من 200 ج.م في الشهر.</p>
+      <p class="lead">كاشير وفواتير وباركود ومخزون وحسابات الآجل وتقارير الربح — في برنامج واحد على الكمبيوتر أو الموبايل. باقة واحدة فيها كل المميزات، من 150 ج.م في الشهر، أو الدائم بدفعة واحدة.</p>
       <div class="ctas">
         <a class="btn btn-y dl" href="#"><svg class="i"><use href="#dl"/></svg> حمّل وجرّب 5 أيام مجانًا</a>
         <a class="btn btn-ghost" href="https://wa.me/201557854717?text=%D8%A3%D9%87%D9%84%D8%A7%D9%8B%20%D8%B9%D8%A7%D9%8A%D8%B2%20%D8%A3%D8%B9%D8%B1%D9%81%20%D8%A3%D9%83%D8%AA%D8%B1%20%D8%B9%D9%86%20%D8%AF%D9%81%D8%AA%D8%B1%D9%83" target="_blank"><svg viewBox="0 0 32 32" style="fill:#25D366"><use href="#wa"/></svg> كلمنا واتساب</a>
@@ -452,7 +456,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
       <div class="res">
         <div style="font-weight:700;color:#64748B">خسارة تقديرية كل شهر</div>
         <div class="big"><span id="loss">0</span> ج.م</div>
-        <div class="vs">دفترك بـ <b>200 ج.م</b> في الشهر<br><span id="payback"></span></div>
+        <div class="vs">دفترك من <b>150 ج.م</b> في الشهر<br><span id="payback"></span></div>
         <small>الرقم تقدير من الأرقام اللي انت حطيتها، مش وعد بنتيجة.</small>
       </div>
     </div>
@@ -513,39 +517,52 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 <section class="price" id="pricing">
   <div class="wrap">
     <div class="sh reveal"><span class="k">الأسعار</span><h2>باقة واحدة.. فيها كل حاجة</h2><p>الكاشير والآجل والمخزن وحسابات المحافظ ومكن الدفع وأكتر من مستخدم والملصقات والفاتورة على واتساب، كلها في كل اشتراك.</p></div>
+    <div class="yeo reveal"><h3>🎉 عروض آخر السنة</h3><p>اشتري دفترك <b>الدائم</b> بدفعة واحدة بـ <b>2999 ج.م</b> بدل <s>3500 ج.م</s>، ومن غير تجديد تاني.<br>واشتراك السنة بـ <b>1800 ج.م</b> يعني 150 ج.م في الشهر بس.</p><span class="end">⏳ العرض لحد آخر السنة بس</span></div>
     <div class="pgrid">
       <div class="pc reveal">
         <h3>شهر</h3><div class="sub">تجرّب على راحتك</div>
-        <s class="was" style="visibility:hidden">0</s><div class="amt">200 <small>ج.م</small></div><div class="once">ادفع شهر بشهر</div><span class="save" style="visibility:hidden">.</span>
+        <s class="was" style="visibility:hidden">0</s><div class="amt">300 <small>ج.م</small></div><div class="once">ادفع شهر بشهر</div><span class="save" style="visibility:hidden">.</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
           <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
         </ul>
-        <a class="btn btn-wa buy" data-plan="اشتراك شهر (200 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك على واتساب</a>
+        <a class="btn btn-wa buy" data-plan="اشتراك شهر (300 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك على واتساب</a>
       </div>
       <div class="pc hot reveal">
         <span class="ribbon">الأكتر طلبًا 🔥</span>
-        <h3>6 شهور</h3><div class="sub">وفّر شهر كامل</div>
-        <s class="was">1200 ج.م</s><div class="amt">1000 <small>ج.م</small></div><div class="once">يعني 167 ج.م في الشهر</div><span class="save">وفّر 200 ج.م</span>
+        <h3>6 شهور</h3><div class="sub">وفّر شهرين كاملين</div>
+        <s class="was">1800 ج.م</s><div class="amt">1200 <small>ج.م</small></div><div class="once">يعني 200 ج.م في الشهر</div><span class="save">وفّر 600 ج.م</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
           <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
         </ul>
-        <a class="btn btn-y buy" data-plan="اشتراك 6 شهور (1000 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشترك 6 شهور</a>
+        <a class="btn btn-y buy" data-plan="اشتراك 6 شهور (1200 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشترك 6 شهور</a>
       </div>
       <div class="pc best reveal">
         <span class="ribbon y">👑 الأكثر توفيرًا</span>
-        <h3>سنة</h3><div class="sub">أكبر توفير في السنة</div>
-        <s class="was">2400 ج.م</s><div class="amt">1700 <small>ج.م</small></div><div class="once">يعني 142 ج.م في الشهر</div><span class="save">وفّر 700 ج.م</span>
+        <h3>سنة</h3><div class="sub">نص التمن</div>
+        <s class="was">3600 ج.م</s><div class="amt">1800 <small>ج.م</small></div><div class="once">يعني 150 ج.م في الشهر</div><span class="save">وفّر 1800 ج.م</span>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
           <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
         </ul>
-        <a class="btn btn-wa buy" data-plan="اشتراك سنة (1700 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك سنة</a>
+        <a class="btn btn-wa buy" data-plan="اشتراك سنة (1800 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#fff"><use href="#wa"/></svg> اشترك سنة</a>
       </div>
+      <div class="pc life reveal" id="lifeCard">
+        <span class="ribbon v" id="lifeRib">🎁 عرض آخر السنة</span>
+        <h3>الدائم</h3><div class="sub">تدفع مرة واحدة بس</div>
+        <s class="was" id="lifeWas">3500 ج.م</s><div class="amt" id="lifeAmt">2999 <small>ج.م</small></div><div class="once">مدى الحياة، من غير تجديد</div><span class="save" id="lifeSave">وفّر 501 ج.م</span>
+        <ul>
+          <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
+          <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
+          <li><svg class="i"><use href="#check"/></svg> دعم على واتساب</li>
+        </ul>
+        <a class="btn btn-y buy" id="lifeBuy" data-plan="الدائم بعرض آخر السنة (2999 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشتري الدائم</a>
+      </div>
+      <script>/* عرض آخر السنة بيخلص لوحده آخر 31 ديسمبر 2026 بتوقيت القاهرة */if(Date.now()>=Date.parse("2026-12-31T22:00:00Z")){document.querySelectorAll(".yeo,.yeo-bar").forEach(e=>e.remove());var g=id=>document.getElementById(id);g("lifeRib").textContent="♾️ مدى الحياة";g("lifeWas").style.visibility="hidden";g("lifeSave").style.visibility="hidden";g("lifeAmt").innerHTML="3500 <small>ج.م</small>";g("lifeBuy").dataset.plan="الدائم (3500 ج.م)";}</script>
     </div>
     <div class="extra">
     </div>
@@ -677,7 +694,7 @@ function calc(){
   R("o1").textContent=a;R("o2").textContent=b;R("o3").textContent=c+"%";R("o4").textContent=d;
   const loss=Math.round(a*b*c/100+d*30);
   R("loss").textContent=loss.toLocaleString("en-US");
-  R("payback").textContent=loss>=200?"يعني البرنامج بيغطي اشتراكه من أول شهر":"";
+  R("payback").textContent=loss>=150?"يعني البرنامج بيغطي اشتراكه من أول شهر":"";
 }
 ["r1","r2","r3","r4"].forEach(i=>R(i).oninput=calc);calc();
 
