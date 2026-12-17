@@ -593,10 +593,53 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.8";
+const VERSION = "1.10.9";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
-const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};            // إعدادات Firebase (الإحصائيات المجهولة)
+const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
+/* 1.10.9 استمرارية: إعداد السحابة (المزامنة، نسخ الأمان، المتجر، مصادر التحديث) بيتغير بكود واحد موقّع DFC من غير تعديل كود. من غير كود = الإعداد الأصلي. البيانات المحلية ورقم الجهاز والتفعيل ما بيتلمسوش. */
+const CLOUD = (() => { try { const c = JSON.parse(localStorage.getItem("df_cloud") || "null"); return c && c.v === 1 ? c : {}; } catch { return {}; } })();
+if (CLOUD.fb && CLOUD.fb.apiKey && CLOUD.fb.projectId) Object.assign(FB, CLOUD.fb);
+const DF_BASES = () => [...new Set([...(CLOUD.bases || []), "https://minaisaac129-lgtm.github.io/daftarak/", "https://daftarak-eg.github.io/daftarak/", "https://cdn.jsdelivr.net/gh/minaisaac129-lgtm/daftarak@main/"])];
+/* بيجرّب المصدر الأساسي، ولو مش راضي (واقف/اتقفل/مفيش رد في 8 ثواني) يجرّب المرايا بالترتيب */
+async function fetchAny(file) {
+  if (window.DF_UPDATE_URL && file === "version.json") { const j = await (await fetch(window.DF_UPDATE_URL + "?t=" + Date.now(), { cache: "no-store" })).json(); j.__src = new URL(".", window.DF_UPDATE_URL).href; return j; }
+  let err = null;
+  for (const b of DF_BASES()) {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000);
+    try { const r = await fetch(new URL(file, b).href + "?t=" + Date.now(), { cache: "no-store", signal: ac.signal }); if (!r.ok) throw new Error("http " + r.status); const j = await r.json(); if (j && typeof j === "object" && !Array.isArray(j)) j.__src = b; return j; }
+    catch (e) { err = e; } finally { clearTimeout(tm); }
+  }
+  throw err || new Error("no source");
+}
+/* الحزمة موقّعة، فأي مصدر نجيبها منه آمن: الرابط اللي في version.json، وبعدين نفس الملف من المصدر اللي رد، وبعدين باقي المرايا */
+async function getBundle(u) {
+  const nm = String(u.bundle).split("/").pop().split("?")[0], urls = [...new Set([u.bundle, u.__src && new URL(nm, u.__src).href, ...DF_BASES().map(b => new URL(nm, b).href)].filter(Boolean))];
+  let lastErr = null;
+  for (const x of urls) { try { const r = await fetch(x + "?t=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("http " + r.status); const bd = await r.json(); if (await verifyBundle(bd)) return bd; lastErr = new Error("sig"); } catch (e) { lastErr = e; } }
+  throw lastErr || new Error("nobundle");
+}
+async function verifyCloud(tok) {
+  try {
+    const [pre, pl, sg] = String(tok || "").trim().split("."); if (pre !== "DFC" || !pl || !sg || !(window.crypto && crypto.subtle)) return null;
+    const u8 = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
+    const key = await crypto.subtle.importKey("spki", Uint8Array.from(atob(LIC_PUBKEY), c => c.charCodeAt(0)), { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    if (!(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, u8(sg), new TextEncoder().encode("DFC." + pl)))) return null;
+    const d = JSON.parse(new TextDecoder().decode(u8(pl))), https = u => typeof u === "string" && /^https:\/\/[^\s"'<>]+$/.test(u);
+    if (d.v !== 1 || !(d.n > 0)) return null;
+    if (d.fb && !(typeof d.fb.apiKey === "string" && typeof d.fb.projectId === "string")) return null;
+    if (d.bases && !(Array.isArray(d.bases) && d.bases.every(u => https(u) && u.endsWith("/")))) return null;
+    if ((d.store && !https(d.store)) || (d.app && !https(d.app))) return null;
+    return d;
+  } catch { return null; }
+}
+/* بيحفظ الإعداد الجديد بس لو أحدث من الحالي. بيرجع: 1 اتطبّق، 0 نفس الحالي أو أقدم، -1 كود غلط */
+async function applyCloud(tok) {
+  const d = await verifyCloud(tok); if (!d) return -1;
+  if (d.n <= (CLOUD.n || 0)) return 0;
+  localStorage.setItem("df_cloud", JSON.stringify(d)); try { audit("إعداد السحابة اتغيّر", (d.fb && d.fb.projectId) || (d.bases || []).join(" ")); save(); } catch { }
+  return 1;
+}            // إعدادات Firebase (الإحصائيات المجهولة)
 const TERMS_URL = "https://minaisaac129-lgtm.github.io/daftarak/terms.html";      // مفتاح التحقق من توقيع التحديثات      // رابط ملف version.json للتحديثات
 const SUPPORT_PHONE = "201557854717";
 const PUSH_CFG_URL = "https://minaisaac129-lgtm.github.io/daftarak/push.json"; // مفتاح الإشعارات العام (بيتولد على السيرفر)      // رقم واتساب الدعم بالصيغة الدولية بدون +
@@ -855,7 +898,7 @@ function modal({ title, body, foot = "", wide = false, onOpen, locked = false })
   ov.innerHTML = `<div class="modal ${wide ? "wide" : ""}"><div class="modal-h"><b>${title}</b><button class="icon-btn" data-x>${I("x")}</button></div><div class="modal-b">${body}</div>${foot ? `<div class="modal-f" style="flex-wrap:wrap">${foot}</div>` : ""}</div>`;
   const close = () => { ov.remove(); ov.dispatchEvent(new Event("closed")); };
   if (locked) $("[data-x]", ov).remove(); else { ov.addEventListener("mousedown", e => { if (e.target === ov) close(); }); $("[data-x]", ov).onclick = close; }
-  ov.close = close;
+  ov.close = close; ov.locked = locked;
   document.body.append(ov);
   onOpen && onOpen(ov);
   if (pageRO(current)) setTimeout(() => roLock(ov), 0);
@@ -2199,9 +2242,9 @@ function cpBox(m, c) {
   return () => { const o = {}; Object.keys(pr).forEach(k => { if (num(pr[k]) > 0) o[k] = num(pr[k]); }); return o; };
 }
 (() => { const s = document.createElement("style"); s.textContent = ".cpt{display:inline-block;margin-inline-start:6px;font-size:11px;font-weight:800;background:#FEF3C7;color:#92400E;border-radius:999px;padding:1px 8px;vertical-align:middle}"; document.head.appendChild(s); })();
-function productModal(p, code = "", after) {
+function productModal(p, code = "", after, nm = "") {
   const isNew = !p;
-  p = p ? { ...p } : { id: uid(), barcode: code, name: "", category: "", unit: "قطعة", buy: "", sell: "", stock: "", min: 5, image: "" };
+  p = p ? { ...p } : { id: uid(), barcode: code, name: nm, category: "", unit: "قطعة", buy: "", sell: "", stock: "", min: 5, image: "" };
   const cats = [...new Set(S.products.map(x => x.category).filter(Boolean))];
   const m = modal({ title: isNew ? "صنف جديد" : "تعديل صنف", wide: true,
     body: `<div class="frm" style="display:grid;grid-template-columns:180px 1fr;gap:20px">
@@ -2348,7 +2391,7 @@ function pPurchases(el) {
   el.innerHTML = `<div class="tools" style="margin-bottom:12px;flex-wrap:wrap"><button class="btn p" id="pi_new">📄 فاتورة شراء${advSup() ? "" : " 🔒"}</button><button class="btn o" id="po_new">🧾 أمر شراء${advSup() ? "" : " 🔒"}</button><button class="btn o" id="po_list">أوامر الشراء</button><button class="btn o" id="pi_list">فواتير الشراء</button><button class="btn o" id="pr_new">↩️ مرتجع مشتريات${advSup() ? "" : " 🔒"}</button></div>
     <div class="card" style="margin-bottom:16px"><h3>${I("in")} تسجيل بضاعة داخلة</h3>
     <div class="frm" style="display:grid;grid-template-columns:2fr 1fr 1fr 1.3fr 1fr ${has("warehouse") ? "1fr " : ""}auto;gap:12px;align-items:end">
-      <div><label class="f">الصنف (سكان أو اكتب الاسم)</label><input class="inp" id="pu_p" list="pul" placeholder="باركود أو اسم الصنف"><datalist id="pul">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></div>
+      <div><label class="f">الصنف (سكان أو اكتب الاسم) <a href="#" id="pu_new" style="color:#2563EB">➕ صنف جديد</a></label><input class="inp" id="pu_p" list="pul" placeholder="باركود أو اسم الصنف"><datalist id="pul">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist></div>
       <div><label class="f">الكمية</label><div class="row" style="gap:6px"><input class="inp" id="pu_q" type="number" style="min-width:0"><select class="inp hide" id="pu_u" style="width:auto;padding-inline:8px"></select></div></div>
       <div><label class="f">سعر الشراء للوحدة</label><input class="inp" id="pu_c" type="number"></div>
       <div><label class="f">المورد</label><input class="inp" id="pu_s" list="sul" placeholder="اختياري"><datalist id="sul">${liveSup().map(x => `<option value="${esc(x.name)}">`).join("")}</datalist></div>
@@ -2365,7 +2408,10 @@ function pPurchases(el) {
     $("#pu_c").value = p.buy; $("#pu_q").focus(); });
   uSel.onchange = () => { const p = pick(); if (p) $("#pu_c").value = r2(num(p.buy) * fac()); };
   $("#pu_p").addEventListener("keydown", e => { if (e.key === "Enter") $("#pu_p").dispatchEvent(new Event("change")); });
+  const puNew = () => newProdFrom($("#pu_p").value, np => { $("#pul").insertAdjacentHTML("beforeend", `<option value="${esc(np.name)}">`); $("#pu_p").value = np.name; $("#pu_p").dispatchEvent(new Event("change")); });
+  $("#pu_new").onclick = e => { e.preventDefault(); puNew(); };
   $("#pu_add").onclick = () => {
+    if (!pick() && $("#pu_p").value.trim()) return puNew();
     const p = pick(), k = hasU2(p) ? fac() : 1, q = r2(num($("#pu_q").value) * k), c = k > 1 ? Math.round(num($("#pu_c").value) / k * 1e4) / 1e4 : num($("#pu_c").value);
     if (!p) return toast("اختار صنف موجود (أو سجّله الأول في الأصناف)", "e");
     if (q <= 0) return toast("اكتب الكمية", "e");
@@ -2400,12 +2446,14 @@ function pPurchases(el) {
 }
 
 /* ================= PURCHASE DOCUMENTS: فاتورة شراء / أمر شراء / استلام جزئي / مرتجع مشتريات ================= */
+const newProdFrom = (v, after) => { v = String(v || "").trim(); const bc = /^\d{6,}$/.test(v); productModal(null, bc ? v : "", after, bc ? "" : v); };
 function lineEditor(host, L, o = {}) {
   const pick = v => { v = String(v || "").trim(); return prodByCode2(v) || prodByCode(v) || S.products.find(p => p.name === v); };
   const upTotals = () => { L.forEach((l, i) => { const c = $(`[data-lt="${i}"]`, host); if (c) c.textContent = fmt(num(l.qty) * num(l.cost)); }); o.onChange && o.onChange(); };
   const draw = () => {
-    host.innerHTML = `<table class="t"><tr><th>الصنف</th>${o.ordered ? "<th>مطلوب</th><th>اتستلم</th>" : ""}<th>${o.qtyLabel || "الكمية"}</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>${L.map((l, i) => `<tr><td><input class="inp" list="pdl" data-lp="${i}" value="${esc(l.name || "")}" ${o.fixed ? "readonly" : ""} placeholder="اسم الصنف أو الباركود" style="min-width:170px"></td>${o.ordered ? `<td>${fmt(l.ord)}</td><td>${fmt(l.recv)}</td>` : ""}<td><input class="inp" type="number" step="any" data-lq="${i}" value="${esc(l.qty ?? "")}" style="width:90px"></td><td><input class="inp" type="number" step="any" data-lc="${i}" value="${esc(l.cost ?? "")}" style="width:100px"></td><td class="money" data-lt="${i}">${fmt(num(l.qty) * num(l.cost))}</td><td>${o.fixed ? "" : `<button class="icon-btn" data-lx="${i}">${I("x")}</button>`}</td></tr>`).join("")}</table>${o.fixed ? "" : `<div class="row" style="margin-top:8px;gap:8px"><button class="btn o sm" data-ladd>+ صنف</button><input class="inp" data-lscan placeholder="📷 سكان باركود لإضافة صنف" style="flex:1"></div>`}<datalist id="pdl">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>`;
+    host.innerHTML = `<table class="t"><tr><th>الصنف</th>${o.ordered ? "<th>مطلوب</th><th>اتستلم</th>" : ""}<th>${o.qtyLabel || "الكمية"}</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>${L.map((l, i) => `<tr><td><input class="inp" list="pdl" data-lp="${i}" value="${esc(l.name || "")}" ${o.fixed ? "readonly" : ""} placeholder="اسم الصنف أو الباركود" style="min-width:170px">${!o.fixed && !l.pid && String(l.name || "").trim() ? `<button class="btn y sm" data-lnew="${i}" style="margin-top:4px">➕ صنف جديد</button>` : ""}</td>${o.ordered ? `<td>${fmt(l.ord)}</td><td>${fmt(l.recv)}</td>` : ""}<td><input class="inp" type="number" step="any" data-lq="${i}" value="${esc(l.qty ?? "")}" style="width:90px"></td><td><input class="inp" type="number" step="any" data-lc="${i}" value="${esc(l.cost ?? "")}" style="width:100px"></td><td class="money" data-lt="${i}">${fmt(num(l.qty) * num(l.cost))}</td><td>${o.fixed ? "" : `<button class="icon-btn" data-lx="${i}">${I("x")}</button>`}</td></tr>`).join("")}</table>${o.fixed ? "" : `<div class="row" style="margin-top:8px;gap:8px"><button class="btn o sm" data-ladd>+ صنف</button><input class="inp" data-lscan placeholder="📷 سكان باركود لإضافة صنف" style="flex:1"></div>`}<datalist id="pdl">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>`;
     $$("[data-lp]", host).forEach(e => e.onchange = () => { const l = L[e.dataset.lp], pr = pick(e.value); if (pr) { l.pid = pr.id; l.name = pr.name; if (!num(l.cost)) l.cost = costOf(pr) || ""; } else { l.pid = ""; l.name = e.value; } draw(); o.onChange && o.onChange(); });
+    $$("[data-lnew]", host).forEach(e => e.onclick = () => { const l = L[e.dataset.lnew]; newProdFrom(l.name, np => { l.pid = np.id; l.name = np.name; if (!num(l.cost)) l.cost = costOf(np) || ""; const dl = document.getElementById("pdl"); if (dl) dl.insertAdjacentHTML("beforeend", `<option value="${esc(np.name)}">`); draw(); o.onChange && o.onChange(); }); });
     $$("[data-lq]", host).forEach(e => e.oninput = () => { L[e.dataset.lq].qty = e.value; upTotals(); });
     $$("[data-lc]", host).forEach(e => e.oninput = () => { L[e.dataset.lc].cost = e.value; upTotals(); });
     $$("[data-lx]", host).forEach(e => e.onclick = () => { L.splice(+e.dataset.lx, 1); draw(); o.onChange && o.onChange(); });
@@ -2451,7 +2499,7 @@ function purInvoiceModal(po) {
   $("#pv_ok", m).onclick = () => {
     const sn = $("#pv_s", m).value.trim(); if (!sn) return toast("اكتب اسم المورد", "e");
     const lines = L.filter(l => num(l.qty) > 0); if (!lines.length) return toast("اكتب كمية لصنف واحد على الأقل", "e");
-    if (lines.some(l => !prodById(l.pid))) return toast("في صنف مش متسجل — اختاره من القايمة (أو سجّله في الأصناف الأول)", "e");
+    if (lines.some(l => !prodById(l.pid))) return toast("في صنف مش متسجل — دوس «➕ صنف جديد» جنبه", "e");
     if (lines.some(l => num(l.cost) < 0)) return toast("سعر الشراء مينفعش سالب", "e");
     const total = r2(lines.reduce((a, l) => a + num(l.qty) * num(l.cost), 0)), paid = r2(num($("#pv_paid", m).value));
     if (paid > total + 0.001) return toast("المدفوع أكبر من إجمالي الفاتورة", "e"); if (paid < 0) return toast("المدفوع مينفعش سالب", "e");
@@ -3204,7 +3252,7 @@ const fsv = v => v === null || v === undefined ? { nullValue: null } : typeof v 
   : Array.isArray(v) ? { arrayValue: { values: v.map(fsv) } } : v instanceof Date ? { timestampValue: v.toISOString() } : typeof v === "object" ? (v.__ts ? { timestampValue: v.__ts } : { mapValue: { fields: fsf(v) } }) : { stringValue: String(v) };
 const fsf = o => Object.fromEntries(Object.entries(o).filter(([, x]) => x !== undefined).map(([k, x]) => [k, fsv(x)]));
 const stNewId = () => { const a = "abcdefghijkmnpqrstuvwxyz23456789", r = crypto.getRandomValues(new Uint8Array(8)); return Array.from(r, x => a[x % a.length]).join(""); };
-const STORE_HOST = "https://daftarak-eg.github.io/store/";
+const STORE_HOST = CLOUD.store || "https://daftarak-eg.github.io/store/";
 const storeLink = () => S.meta.storeId ? STORE_HOST + "?s=" + S.meta.storeId : "";
 const EG_GOV = ["القاهرة", "الجيزة", "الإسكندرية", "القليوبية", "الشرقية", "الدقهلية", "الغربية", "المنوفية", "البحيرة", "كفر الشيخ", "دمياط", "بورسعيد", "الإسماعيلية", "السويس", "الفيوم", "بني سويف", "المنيا", "أسيوط", "سوهاج", "قنا", "الأقصر", "أسوان", "البحر الأحمر", "الوادي الجديد", "مطروح", "شمال سيناء", "جنوب سيناء"];
 const ST_HD = ["كل يوم", "من السبت للخميس", "كل يوم ما عدا الجمعة", "من الأحد للخميس"];
@@ -4788,7 +4836,7 @@ function pSettings(el) {
         <small>اختار فولدر على فلاشة أو درايف D، مش على C، عشان لو الويندوز اتسطب من جديد النسخ ماتضيعش.</small></p>
         <div style="background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px">
           <b>☁️ نسخ الأمان الأونلاين:</b> <span>${cloudStatus()}</span>
-          <label style="display:flex;gap:8px;font-weight:700;margin:8px 0;color:var(--muted)"><input type="checkbox" id="cbOn" ${st.cloudBk ? "checked" : ""}> ارفع نسخة كل يوم ومع كل تقفيل وردية</label>
+          <label style="display:flex;gap:8px;font-weight:700;margin:8px 0;color:var(--muted)"><input type="checkbox" id="cbOn" checked disabled> بترفع نسخة كل يوم ومع كل تقفيل وردية (شغالة على طول)</label>
           <div class="row" style="flex-wrap:wrap"><button class="btn o sm" id="cbNow">☁️ ارفع دلوقتي</button><button class="btn o sm" id="cbRes">☁️ رجّع من نسخ الأمان الأونلاين</button></div></div>
         <div class="row" style="flex-wrap:wrap"><button class="btn p" id="autoB">${I("folder")} ${backupDir ? "غيّر فولدر النسخ" : "فعّل النسخ التلقائي"}</button>
         <button class="btn o" id="manB">${I("dl")} نسخة دلوقتي</button><button class="btn o" id="resB">${I("upload")} استرجاع نسخة</button><button class="btn o" id="snapB">🛟 نسخ الأمان على الجهاز</button><button class="btn o" id="audB">🔎 سجل المراجعة</button></div></div>
@@ -4838,8 +4886,8 @@ function pSettings(el) {
   $("#chkU").onclick = () => updateInfo ? updateModal() : checkUpdate(true);
   const cr = $("#cpRef", el); if (cr) cr.onclick = () => { navigator.clipboard?.writeText(refCodeFor(S.meta.deviceId)); toast("اتنسخ ✓"); };
   $("#autoB").onclick = pickBackupDir;
-  $("#cbOn", el).onchange = e => { if (e.target.checked) { if (!bkPhone()) { e.target.checked = false; return cloudAskModal(); } cloudOn(); toast("نسخ الأمان الأونلاين اتفعّل ✓", "s"); } else { st.cloudBk = false; save(); toast("نسخ الأمان الأونلاين اتقفل", "s"); } pSettings(el); };
-  $("#cbNow", el).onclick = async e => { if (!st.cloudBk) return cloudAskModal(); e.target.disabled = true; await cloudBackup(true); toast(S.meta.cloudErr ? "مقدرناش نرفع النسخة — اتأكد من النت" : "نسخة الأمان اترفعت ✓", S.meta.cloudErr ? "e" : "s"); pSettings(el); };
+  $("#cbOn", el).onchange = e => { e.target.checked = true; };
+  $("#cbNow", el).onclick = async e => { if (!bkPhone()) return waGate(); e.target.disabled = true; await cloudBackup(true); toast(S.meta.cloudErr ? "مقدرناش نرفع النسخة — اتأكد من النت" : "نسخة الأمان اترفعت ✓", S.meta.cloudErr ? "e" : "s"); pSettings(el); };
   $("#cbRes", el).onclick = () => cloudRestoreModal();
   $("#manB").onclick = manualBackup;
   if ($("#setBuy")) $("#setBuy").onclick = () => activationModal(); $("#resB").onclick = restoreBackup; $("#snapB").onclick = snapshotsModal; $("#audB").onclick = () => adv() ? auditModal() : upsellAdv("سجل المراجعة");
@@ -4866,8 +4914,9 @@ const vnum = v => String(v).split(".").map(Number).reduce((a, x) => a * 1000 + (
 async function checkUpdate(manual = false) {
   if (!UPDATE_URL || UPDATE_URL.startsWith("{{")) { if (manual) toast("إنت على آخر نسخة ✓", "s"); return; }
   try {
-    const r = await fetch(UPDATE_URL + "?t=" + Date.now(), { cache: "no-store" }); const j = await r.json();
+    const j = await fetchAny("version.json");
     remoteCfg = j;
+    if (j.cloud && (await applyCloud(j.cloud)) === 1) toast("اتحدّث إعداد السحابة — هيشتغل من الفتحة الجاية", "s");
     if (j.version && vnum(j.version) > vnum(VERSION) && j.version !== localStorage.getItem("df_bad_bundle")) {
       updateInfo = j; topChips(); updBar();
       if (!j.soft && performance.now() < 180e3) return forceUpd();
@@ -4881,7 +4930,7 @@ let updForced = false;
 async function installUpd(u, st) {
   if (!u.bundle) throw new Error("nobundle");
   st.textContent = "بنزّل التحديث...";
-  const r = await fetch(u.bundle + "?t=" + Date.now(), { cache: "no-store" }); const bd = await r.json();
+  const bd = await getBundle(u);
   st.textContent = "بنتأكد إن التحديث أصلي...";
   if (!(await verifyBundle(bd))) throw new Error("sig");
   if (vnum(bd.version) <= vnum(VERSION)) throw new Error("old");
@@ -4942,7 +4991,7 @@ function updateModal() {
     btn.disabled = true; st.textContent = "بنزّل التحديث...";
     try {
       if (!u.bundle) throw new Error("nobundle");
-      const r = await fetch(u.bundle + "?t=" + Date.now(), { cache: "no-store" }); const bd = await r.json();
+      const bd = await getBundle(u);
       st.textContent = "بنتأكد إن التحديث أصلي...";
       if (!(await verifyBundle(bd))) throw new Error("sig");
       if (vnum(bd.version) <= vnum(VERSION)) throw new Error("old");
@@ -5094,7 +5143,7 @@ async function checkLicense() {
 async function checkNews() {
   if (!navigator.onLine || !S.meta.onboarded) return;
   try {
-    const j = await (await fetch(NEWS_URL + "?t=" + Date.now(), { cache: "no-store" })).json();
+    const j = await fetchAny("news.json");
     const seen = new Set(S.meta.newsSeen || []), act = activated(), exp = !act && trialInfo().expired, idle = Date.now() - new Date(S.meta.lastOpenPrev || Date.now()).getTime() > 2 * 864e5;
     const ok = x => x.target === "dev" ? String(x.dev).toUpperCase() === S.meta.deviceId : x.target === "trial" ? !act && !exp : x.target === "expired" ? exp : x.target === "active" ? act : x.target === "idle" ? idle : true;
     const fresh = (j.items || []).filter(x => !seen.has(x.id) && ok(x) && new Date(x.at) > new Date(S.meta.firstRun) && Date.now() - new Date(x.at) < 14 * 864e5);
@@ -5108,7 +5157,7 @@ async function checkNews() {
 }
 async function loadVapid() {
   if (!("PushManager" in window) || location.protocol !== "https:" || !navigator.onLine) return;
-  try { const j = await (await fetch(PUSH_CFG_URL + "?t=" + Date.now(), { cache: "no-store" })).json();
+  try { const j = await fetchAny("push.json");
     if (j && typeof j.vapid === "string" && j.vapid.length > 40 && j.vapid !== S.meta.vapid) {
       if (S.meta.vapid && S.meta.push) { try { const reg = await navigator.serviceWorker.ready, sub = await reg.pushManager.getSubscription(); if (sub) await sub.unsubscribe(); } catch { } S.meta.push = ""; }
       S.meta.vapid = j.vapid; save(); } } catch { }
@@ -5382,7 +5431,9 @@ function activationModal(pre) {
       <div style="display:flex;gap:10px;align-items:center;margin-bottom:12px"><div style="flex:1;background:var(--soft);border:1.5px dashed var(--navy);border-radius:12px;padding:12px;text-align:center;font-family:monospace;font-size:22px;font-weight:800;letter-spacing:2px">${S.meta.deviceId}</div>
       <button class="btn o" id="cp">نسخ</button></div>
       <a class="support-btn" id="waBuy" href="${wa}" target="_blank" style="text-decoration:none;margin-bottom:16px">${I("wa")} <span id="waTxt">ابعت رقم الجهاز على واتساب</span></a>
-      <p style="line-height:2;margin:14px 0 6px"><b>2.</b> بعد الدفع بنفعّلك من عندنا، والبرنامج بيتفعّل لوحده وهو فاتح والنت شغال. مش محتاج تكتب أي كود.</p>`,
+      <p style="line-height:2;margin:14px 0 6px"><b>2.</b> بعد الدفع بنفعّلك من عندنا، والبرنامج بيتفعّل لوحده وهو فاتح والنت شغال. مش محتاج تكتب أي كود.</p>
+      <details style="margin-top:6px"><summary style="cursor:pointer;color:var(--navy);font-weight:700">الدعم بعتلك كود؟ (بيشتغل من غير نت)</summary>
+      <input class="inp" id="key" dir="ltr" placeholder="DF2... أو DFC..." style="margin-top:8px;font-family:monospace;font-size:13px"></details>`,
     foot: `<button class="btn g" id="doAct">${I("refresh")} اتأكد من التفعيل دلوقتي</button>` });
   $("#cp", m).onclick = () => { navigator.clipboard?.writeText(S.meta.deviceId); toast("اتنسخ ✓"); };
   const refIn = $("#refIn", m), pb = $("#plansBox", m), waA = $("#waBuy", m);
@@ -5412,7 +5463,17 @@ function activationModal(pre) {
     syncWa();
   };
   $("#doAct", m).onclick = async () => {
-    if (!navigator.onLine) return toast("مفيش نت دلوقتي. أول ما النت يرجع التفعيل هيوصل لوحده", "e");
+    const kv = ($("#key", m)?.value || "").replace(/\s+/g, "");
+    if (/^DFC\./.test(kv)) { const r = await applyCloud(kv); if (r < 0) return toast("الكود غلط — راجعه أو كلم الدعم", "e"); toast(r ? "تم ✓ البرنامج هيفتح تاني بالإعداد الجديد" : "الإعداد ده متطبّق بالفعل", "s"); if (r) setTimeout(() => location.reload(), 1200); return; }
+    if (/^DF2\./.test(kv)) {
+      const mask = deadKey(kv) ? 0 : await verifyLic2(kv);
+      if (!(mask & 1)) return toast("الكود غلط أو مش للجهاز ده أو مدته خلصت — كلم الدعم", "e");
+      if ((mask | licMask()) === licMask() && kv !== S.meta.key2 && !licExpired()) return toast("الجهاز مفعّل بالفعل بنفس المميزات أو أكتر", "s");
+      S.meta.key2 = kv; LIC2 = mask; audit("تفعيل بكود (من غير سيرفر)", "mask " + mask); save(); statsSoon(2000); try { topChips(); } catch { }
+      toast("✅ تم تفعيل دفترك", "s"); m.close(); go(current); return;
+    }
+    if (kv) return toast("الكود غلط — لازم يبدأ بـ DF2 أو DFC", "e");
+    if (!navigator.onLine) return toast("مفيش نت دلوقتي. أول ما النت يرجع التفعيل هيوصل لوحده، أو اكتب الكود اللي بعتهولك الدعم", "e");
     const sig = () => [S.meta.key, S.meta.key2, S.meta.key2t].join("|"), was = sig(), b = $("#doAct", m);
     b.disabled = true; try { await checkLicense(); } finally { b.disabled = false; }
     if (sig() !== was) { m.close(); go(current); } else toast("لسه ما اتفعّلش. أول ما نفعّلك من عندنا هيتفعّل لوحده هنا", "e");
@@ -5516,9 +5577,9 @@ function waField(id) { return `<div style="background:#DCFCE7;border:1.5px solid
 function waCheck(m, id) { const v = waDigits($("#" + id, m).value); if (waValid(v)) return v; $("#" + id + "_e", m).style.display = "block"; $("#" + id, m).style.borderColor = "var(--red)"; $("#" + id, m).focus(); return ""; }
 function waGate() {
   const m = modal({ title: "خطوة واحدة قبل ما تكمل 📲", locked: true,
-    body: `<p style="color:var(--muted);margin-bottom:12px;line-height:1.9">سيب رقم الواتساب بتاعك عشان نقدر نساعدك لو احتجت أي حاجة في البرنامج.</p>${waField("g_wa")}`,
+    body: `<p style="color:var(--muted);margin-bottom:12px;line-height:1.9">اكتب رقم الواتساب بتاعك عشان تكمل. بياناتك مش هتتأثر، وبيتحفظ منها نسخة أونلاين على الرقم ده عشان لو الجهاز باظ ترجع.</p>${waField("g_wa")}`,
     foot: `<button class="btn y lg" id="g_go">كمّل ←</button>` });
-  $("#g_go", m).onclick = () => { const v = waCheck(m, "g_wa"); if (!v) return; S.settings.optPhone = v; save(); statsSoon(1000); m.close(); $("#waCard")?.remove(); toast("اتحفظ ✓ شكراً", "s"); };
+  $("#g_go", m).onclick = () => { const v = waCheck(m, "g_wa"); if (!v) return; S.settings.optPhone = v; S.meta.bkPending = true; save(); setTimeout(() => cloudBackup(true), 800); statsSoon(1000); m.close(); $("#waCard")?.remove(); toast("اتحفظ ✓ شكراً", "s"); };
 }
 function onboarding() {
   let type = "";
@@ -5529,7 +5590,7 @@ function onboarding() {
       <div class="fields"><div class="full"><label class="f">اسم المحل</label><input class="inp" id="o_n" placeholder="مثلاً: محل الأمل"></div>
       <div class="full">${waField("o_wa")}</div>
       <div><label class="f">التليفون</label><input class="inp" id="o_p"></div><div><label class="f">العنوان</label><input class="inp" id="o_a"></div></div>
-      <label style="display:flex;gap:8px;margin-top:14px;font-weight:700;color:var(--muted)"><input type="checkbox" id="o_cb" checked> احفظ نسخة من بياناتي أونلاين على رقم الواتساب ده، عشان لو الجهاز باظ ترجع</label>
+      <label style="display:flex;gap:8px;margin-top:14px;font-weight:700;color:var(--muted)">☁️ بيتحفظ نسخة من بياناتك أونلاين على رقم الواتساب ده، عشان لو الجهاز باظ ترجع</label>
       <label style="display:flex;gap:8px;margin-top:8px;font-weight:700;color:var(--muted)"><input type="checkbox" id="o_demo" checked> حمّل أصناف تجريبية تناسب محلي عشان أتفرج (أقدر أمسحها بعدين)</label>
       <div class="banner y" style="margin-top:14px;margin-bottom:0">معاك ${TRIAL_DAYS} أيام تجربة مجانية (أو ${TRIAL_INVOICES} فاتورة)، فيها البيع والأصناف والفواتير والطباعة، و<b>باقي المميزات بتتفتح بالاشتراك</b>.</div>`,
     foot: `<button class="btn y lg" id="o_go">يلا نبدأ ←</button><div style="font-size:11.5px;color:var(--muted);line-height:1.7;flex:1">بالضغط على «يلا نبدأ» إنت موافق على <a href="${TERMS_URL}" target="_blank">شروط الاستخدام وسياسة الخصوصية</a>. البرنامج بيبعت إحصائيات استخدام مجهولة (من غير أسماء أو مبيعات) عشان نحسّنه، وتقدر تقفلها من الإعدادات.</div>` });
@@ -5540,7 +5601,7 @@ function onboarding() {
     const wa = waCheck(m, "o_wa"); if (!wa) return toast("محتاجين رقم الواتساب بتاعك عشان نبدأ", "e");
     Object.assign(S.settings, { optPhone: wa, shopType: type, storeName: $("#o_n", m).value.trim(), phone: $("#o_p", m).value.trim(), address: $("#o_a", m).value.trim() });
     if ($("#o_demo", m).checked) loadDemo(type);
-    S.meta.onboarded = true; if ($("#o_cb", m).checked) { S.settings.cloudBk = true; S.meta.cloudOn = new Date().toISOString(); S.meta.cloudAsked = 1; } save(); m.close(); statsSoon(1500);
+    S.meta.onboarded = true; { S.settings.cloudBk = true; S.meta.cloudOn = new Date().toISOString(); S.meta.cloudAsked = 1; } save(); m.close(); statsSoon(1500);
     go("pos"); setTimeout(() => toast(S.products.length ? "👆 دوس على أي صنف عشان تبيع أول فاتورة" : "ضيف أول صنف من «الأصناف» وابدأ تبيع", "s"), 600);
   };
 }
@@ -5906,7 +5967,7 @@ async function sySecure() {
 async function syLeave() { try { if (SY && fdb && SY.lic && SY.lic[String(myDev()).toUpperCase()]) await syBase().collection("recs").doc("lic__" + String(myDev()).toUpperCase()).set({ col: "lic", id: String(myDev()).toUpperCase(), data: "{}", dev: myDev(), at: syTS() }); } catch { }
   if (S.meta.licFrom) { S.meta.licFrom = ""; LIC2 = await ownLic(); try { await verifyLic2(S.meta.key2); } catch { } save(); }
   syUnsubs.forEach(u => u()); syUnsubs = []; clearInterval(syDevTimer); SY = null; try { await DB.set("sync", null); } catch { } topChips(); }
-const joinURL = code => (/^https:/.test(location.protocol) ? location.origin + location.pathname : "https://daftarak-eg.github.io/app/") + "#join=" + code;
+const joinURL = code => (/^https:/.test(location.protocol) ? location.origin + location.pathname : (CLOUD.app || "https://daftarak-eg.github.io/app/")) + "#join=" + code;
 const parseJoin = t => { t = String(t || ""); const m = t.match(/join=([A-Za-z0-9-]{10,11})/); return (m ? m[1] : t).toUpperCase().replace(/[^A-Z0-9]/g, ""); };
 /* 1.10.0: كود المتجر الإلكتروني على الفاتورة (اختيار) */
 const stQrInv = () => !!(S.settings.storeQr && S.meta.storePubAt && storeOn() && storeLink());
@@ -6072,6 +6133,7 @@ async function boot() {
   try { if (S.meta.key2t) await applyTrialTok(S.meta.key2t); } catch { }
   setInterval(() => { if (LIC2T && LIC2TX * 1000 <= Date.now()) { const tn = ADDONS.filter(x => LIC2T >> x.bit & 1).map(x => x.name).join("، "); LIC2T = 0; toast(`خلصت تجربة «${tn}» — كلّمنا عشان تفعّلها`, "e"); try { topChips(); go(current); } catch { } } }, 60e3);
   applyTheme();
+  S.settings.cloudBk = true; if (!S.meta.cloudOn) S.meta.cloudOn = new Date().toISOString(); S.meta.cloudAsked = 1;
   save();
   try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch { }
   // نسخة أمان يومية تلقائية على الجهاز: بتحمي من أي حذف بالغلط أو مشكلة في تحديث
@@ -6089,7 +6151,7 @@ async function boot() {
   if (/join=/.test(location.hash) && !isCashier() && syJoinPending()) { }
   else if (!S.meta.onboarded) { onboarding(); if (S.meta.rsWait) setTimeout(() => cloudRestoreModal(true), 400); }
   else if (!S.settings.shopType && !isCashier()) shopTypeModal(true);
-  else if (!S.settings.optPhone && !activated() && !isCashier()) waGate();
+  else if (!bkPhone()) waGate();
   setTimeout(() => cloudBackup(), 20000); setInterval(() => cloudBackup(), 3600e3); addEventListener("online", () => { if (S.meta.bkPending) setTimeout(() => cloudBackup(true), 3000); });
   if (S.meta.onboarded && !S.settings.cloudBk && !S.meta.cloudAsked && !isCashier()) setTimeout(() => { if (!$(".ov")) cloudAskModal(); }, 7000);
   checkUpdate(); setInterval(checkUpdate, 3600e3); addEventListener("focus", () => { if (Date.now() - (window._lastUpChk || 0) > 15 * 60e3) { window._lastUpChk = Date.now(); checkUpdate(); } });
@@ -6104,7 +6166,7 @@ async function boot() {
   document.addEventListener("keydown", e => {
     if (e.key === "F2") { e.preventDefault(); if (current !== "pos") go("pos"); else $("#scan")?.focus(); }
     if (e.key === "F9" && current === "pos") { e.preventDefault(); checkout(true); }
-    if (e.key === "Escape") { const o = $$(".ov").pop(); o && o.close(); }
+    if (e.key === "Escape") { const o = $$(".ov").pop(); o && !o.locked && o.close(); }
   });
   setInterval(topChips, 60000);
 }

@@ -1,9 +1,9 @@
 {
-  "version": "1.10.8",
+  "version": "1.10.9",
   "notes": [
-    "🏭 نشاط مصنع سكر وتعبئة، ونشاط تجارة مواد غذائية",
-    "📦 أمر تعبئة: يخصم الخام والمستلزمات ويحسب الهالك وتكلفة الكيس",
-    "🔐 المالك يحدد صلاحيات كل جهاز مربوط"
+    "🧾 تقدر تسجّل صنف جديد من جوه فاتورة الشراء",
+    "☁️ نسخة أمان أونلاين تلقائية لبياناتك على رقم الواتساب",
+    "🔑 تفعيل بكود من غير نت، وتحديثات من أكتر من مصدر"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -24,5 +24,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.8.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.9.json"
 }
