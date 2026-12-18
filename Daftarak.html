@@ -203,6 +203,7 @@ table.t{width:100%;border-collapse:collapse}
 .rc.fs table{font-size:10.5px}.rc.fs .tot{font-size:11px}.rc.fs h2{font-size:15px}.rc.fs .big{font-size:14px}.rc.fs .s{font-size:10px}
 .rc.fl table{font-size:13.5px}.rc.fl .tot{font-size:14px}.rc.fl h2{font-size:20px}.rc.fl .big{font-size:19px}.rc.fl .s{font-size:12.5px}.rc.fl .ft{font-size:12px}
 .rc.p80.ne{width:78mm}.rc.p58.ne{width:56mm}
+.rc .bx{border:1.5px solid #000;border-radius:6px;padding:4px 6px;margin:6px 0}.rc .bx h4{font-size:12px;font-weight:800;margin:0 0 3px;border-bottom:1px dashed #000;padding-bottom:2px}.rc .bx td{padding:2px 1px;word-break:break-all}.rc .bx td.k{width:38%;color:#333;word-break:normal}
 .vcard{display:block;background:#fff;border-radius:13px;box-shadow:var(--sh);overflow:hidden;text-decoration:none;color:inherit;transition:.15s;position:relative}
 .vcard:hover{transform:translateY(-2px)}
 .vcard.soon{cursor:default;opacity:.8}.vcard.soon:hover{transform:none}
@@ -1477,7 +1478,8 @@ function receiptHTML(inv) {
     ${inv.user && (S.users || []).length ? `<div class="tot"><span>الكاشير: ${esc(inv.user)}</span></div>` : ""}
     ${inv.status === "returned" ? `<div class="wm">مرتجع</div>` : ""}
     <table><tr><th>الصنف</th><th>كمية</th><th>سعر</th><th class="l">إجمالي</th></tr>
-    ${inv.items.map(x => `<tr><td>${esc(itName(x))}</td><td>${fmt(x.qty)}</td><td>${fmt(x.price)}</td><td class="l">${fmt(x.qty * x.price)}</td></tr>`).join("")}</table>
+    ${inv.items.map(x => `<tr><td>${esc(itShort(x))}</td><td>${fmt(x.qty)}</td><td>${fmt(x.price)}</td><td class="l">${fmt(x.qty * x.price)}</td></tr>`).join("")}</table>
+    ${phBoxes(inv)}
     <hr><div class="tot"><span>عدد القطع</span><span>${fmt(inv.items.reduce((a, x) => a + x.qty, 0))}</span></div>
     ${inv.discount ? `<div class="tot"><span>الإجمالي</span><span>${fmt(inv.sub)}</span></div><div class="tot"><span>الخصم</span><span>${fmt(inv.discount)}</span></div>` : ""}
     <div class="tot big"><span>المطلوب</span><span>${fmt(inv.total)} ${esc(cur())}</span></div>
@@ -3219,6 +3221,11 @@ const PH_COND = ["ممتاز (زي الجديد)", "كويس جدًا", "كوي�
 const phName = d => [d.model, d.storage, d.color].filter(Boolean).join(" — ");
 const phFull = d => [d.model, d.storage, d.ram && "رام " + d.ram, d.color, d.battery && "بطارية " + String(d.battery).replace(/%/g, "") + "%", d.cond, d.acc && "معاه: " + d.acc].filter(Boolean).join(" • ") + (d.imei1 ? " | IMEI " + d.imei1 : "");
 const itName = x => { const p = x.pid && prodById(x.pid); return p && p.ph ? phFull(p.ph) : x.name; };
+// فاتورة بيع الموبايل: اسم قصير في الجدول + مربع «بيانات الجهاز» زي إيصال الشراء
+const phSpec = d => [["النوع", d.model], ["اللون", d.color], ["المساحة", d.storage], ["الرامات", d.ram], ["سريال 1", d.imei1], ["سريال 2", d.imei2], ["البطارية", d.battery ? String(d.battery).replace(/%/g, "") + "%" : ""], ["الحالة", d.cond], ["الملحقات", d.acc]].filter(x => x[1]);
+const itPh = x => { const p = x.pid && prodById(x.pid); return p && p.ph || null; };
+const itShort = x => { const d = itPh(x); return d ? phName(d) || itName(x) : itName(x); };
+const phBoxes = inv => { const L = (inv.items || []).map(itPh).filter(Boolean); return L.map((d, k) => `<div class="bx"><h4>بيانات الجهاز${L.length > 1 ? " " + (k + 1) : ""}</h4><table>${phSpec(d).map(([l, v]) => `<tr><td class="k">${l}</td><td><b>${esc(v)}</b></td></tr>`).join("")}</table></div>`).join(""); };
 const phLoc = p => num(p.stock) > 0 ? "shop" : num(p.wh) > 0 ? "wh" : "sold";
 const phSale = p => S.invoices.find(i => i.status !== "returned" && (i.items || []).some((x, k) => x.pid === p.id && x.qty - retQty(i, k) > 1e-9));
 let phQuery = "", phFilter = "all";
@@ -4377,10 +4384,12 @@ async function invoicePNG(inv) {
   cols[0].w = W - 2 * P - cols.reduce((a, x) => a + x.w, 0);
   const cv = document.createElement("canvas"), cx = cv.getContext("2d");
   cx.font = F(24); const wrap = (t, w) => { const out = []; let line = ""; for (const word of String(t).split(" ")) { const tr = line ? line + " " + word : word; if (cx.measureText(tr).width > w && line) { out.push(line); line = word; } else line = tr; } out.push(line); return out; };
-  const rows = inv.items.map(x => ({ ...x, lines: wrap(itName(x), cols[0].w - 20) }));
+  const rows = inv.items.map(x => ({ ...x, lines: wrap(itShort(x), cols[0].w - 20) }));
   const rowH = r => Math.max(56, r.lines.length * 34 + 22);
+  cx.font = F(26, 700); const devs = inv.items.map(itPh).filter(Boolean).map(d => phSpec(d).map(([l, v]) => [l, wrap(v, W - 2 * P - 330)])); cx.font = F(24);
+  const devCard = rs => 82 + rs.reduce((a, r) => a + r[1].length * 36 + 14, 0), devH = devs.reduce((a, rs) => a + 24 + devCard(rs), 0);
   const sq = stQrInv() ? await stQrImg(240) : null;
-  const top = logo ? 330 : 230, H = top + 200 + 64 + rows.reduce((a, r) => a + rowH(r), 0) + 700 + (sq ? 380 : 0) + (inv.note ? 40 * (wrap("ملحوظة: " + inv.note, W - 2 * P).length + 1) : 0);
+  const top = logo ? 330 : 230, H = top + 200 + 64 + rows.reduce((a, r) => a + rowH(r), 0) + devH + 700 + (sq ? 380 : 0) + (inv.note ? 40 * (wrap("ملحوظة: " + inv.note, W - 2 * P).length + 1) : 0);
   cv.width = W; cv.height = H; cx.direction = "rtl";
   cx.fillStyle = "#F5F7FB"; cx.fillRect(0, 0, W, H);
   cx.fillStyle = "#0F2744"; cx.fillRect(0, 0, W, top);
@@ -4401,6 +4410,15 @@ async function invoicePNG(inv) {
     cx.textAlign = "center"; cx.fillStyle = "#334155"; cx.fillText(fmt(r.qty), (xs[1][0] + xs[1][1]) / 2, y + 36); cx.fillText(fmt(r.price), (xs[2][0] + xs[2][1]) / 2, y + 36);
     cx.fillStyle = "#0F2744"; cx.font = F(24, 800); cx.fillText(fmt(r.qty * r.price), (xs[3][0] + xs[3][1]) / 2, y + 36);
     cx.strokeStyle = "#E2E8F0"; cx.beginPath(); cx.moveTo(P, y + h); cx.lineTo(W - P, y + h); cx.stroke(); y += h; });
+  devs.forEach((rs, k) => { y += 24; const ch = devCard(rs);
+    cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, ch, 18); cx.fill(); cx.strokeStyle = "#CBD5E1"; cx.lineWidth = 2; cx.stroke(); cx.lineWidth = 1;
+    cx.fillStyle = "#0F2744"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 60, [18, 18, 0, 0]); cx.fill();
+    cx.textAlign = "right"; cx.fillStyle = "#fff"; cx.font = F(26, 800); cx.fillText("بيانات الجهاز" + (devs.length > 1 ? " " + (k + 1) : ""), W - P - 24, y + 40);
+    let yy = y + 68; rs.forEach(([l, vl], i) => { const rh = vl.length * 36 + 14;
+      if (i % 2) { cx.fillStyle = "#F8FAFC"; cx.fillRect(P + 2, yy, W - 2 * P - 4, rh); }
+      cx.textAlign = "right"; cx.fillStyle = "#64748B"; cx.font = F(24); cx.fillText(l, W - P - 24, yy + 34);
+      cx.fillStyle = "#0F172A"; cx.font = F(26, 700); vl.forEach((t, j) => cx.fillText(t, W - P - 290, yy + 34 + j * 36)); yy += rh; });
+    y += ch; });
   y += 20; const line = (l, v, bold, col) => { cx.textAlign = "right"; cx.fillStyle = "#64748B"; cx.font = F(26, bold ? 700 : 400); cx.fillText(l, W - P - 24, y + 34); cx.textAlign = "left"; cx.fillStyle = col || "#0F172A"; cx.font = F(28, 800); cx.fillText(v, P + 24, y + 34); y += 48; };
   cx.fillStyle = "#fff"; const boxY = y; const nLines = 1 + (inv.discount ? 2 : 0) + (inv.pays ? inv.pays.length : 0) + (creditOf(inv) > 0 ? (inv.pays ? 1 : 2) : 0);
   cx.beginPath(); cx.roundRect(P, boxY, W - 2 * P, nLines * 48 + 24, 18); cx.fill(); y += 12;
