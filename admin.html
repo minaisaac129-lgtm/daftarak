@@ -450,7 +450,7 @@ const setTheme = d => { document.documentElement.classList.toggle("dark", d); $(
 setTheme((localStorage.getItem("df_admin_theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")) === "dark");
 $("#thm").onclick = () => setTheme(!document.documentElement.classList.contains("dark"));
 onAuthStateChanged(auth, async u => {
-  role = null; me = u && u.email ? u.email.toLowerCase() : "";
+  role = null; instCache = null; me = u && u.email ? u.email.toLowerCase() : "";
   if (u && OWNERS.includes(me)) role = "owner";
   else if (u) { try { const s = await getDoc(doc(db, "admins", me)); if (s.exists()) role = s.data().role === "editor" ? "editor" : "viewer"; } catch {} }
   $("#av").title = me; $("#av").textContent = (me[0] || "?").toUpperCase();
@@ -474,13 +474,33 @@ function show(x) { tab = x; $$("[data-tab]").forEach(b => b.classList.toggle("on
   try { ({ track: renderTrack, over: renderOver, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); } catch (e) { console.error(e); const p = $("#p-" + x); if (p) p.innerHTML = `<div class="card" style="text-align:center;padding:28px"><b>${t("renderErr")}</b><p class="mut">${esc(e && e.message)}</p></div>`; } }
 function setRefLabel(busy) { $("#ref").innerHTML = `${ic("refresh")} ${busy ? t("refreshing") : t("refresh")}`; $("#ref").classList.toggle("spin", !!busy); }
 function stamp() { $("#upd").textContent = lastLoad ? t("updated", lastLoad.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })) : ""; }
+/* التنزيلات بتتحفظ في المتصفح: أول مرة في اليوم بتتقري كلها، وبعد كده كل تحديث بيجيب اللي اتغير بس (lastSeen من آخر تحديث ناقص ساعتين عشان ساعة الأجهزة) */
+const INSTC = "df_admin_inst1", INST_MARGIN = 2 * 3600e3, INST_FULL = 24 * 3600e3;
+const tsEnc = v => v instanceof Timestamp ? { __ts: [v.seconds, v.nanoseconds] } : Array.isArray(v) ? v.map(tsEnc) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tsEnc(x)])) : v;
+const tsDec = v => !v || typeof v !== "object" ? v : Array.isArray(v) ? v.map(tsDec) : Array.isArray(v.__ts) && Object.keys(v).length === 1 ? new Timestamp(v.__ts[0], v.__ts[1]) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tsDec(x)]));
+let instCache = null;
+function instLoadCache() { try { const c = JSON.parse(localStorage.getItem(INSTC) || "null"); if (c && c.docs && c.at && c.who === me) return { at: c.at, full: c.full || 0, docs: tsDec(c.docs) }; } catch {} return null; }
+function instSaveCache() { try { localStorage.setItem(INSTC, JSON.stringify({ who: me, at: instCache.at, full: instCache.full, docs: tsEnc(instCache.docs) })); } catch { try { localStorage.removeItem(INSTC); } catch {} } }
+function instForget(id) { if (instCache && instCache.docs[id]) { delete instCache.docs[id]; instSaveCache(); } }
+async function instFetch() {
+  if (!instCache) instCache = instLoadCache();
+  const start = Date.now();
+  if (!instCache || start - instCache.full > INST_FULL || !Object.keys(instCache.docs).length) {
+    const s = await getDocs(collection(db, "installs")), docs = {}; s.forEach(d => docs[d.id] = d.data());
+    instCache = { at: start, full: start, docs };
+  } else {
+    const s = await getDocs(query(collection(db, "installs"), where("lastSeen", ">", Timestamp.fromMillis(instCache.at - INST_MARGIN))));
+    s.forEach(d => instCache.docs[d.id] = d.data()); instCache.at = start;
+  }
+  instSaveCache(); return instCache.docs;
+}
 async function reload(redraw) {
   setRefLabel(true);
   try {
-    const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
+    const [inst, cust] = await Promise.all([instFetch(), getDocs(collection(db, "customers"))]);
     custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
     custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
-    rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
+    rows = []; Object.entries(inst).forEach(([id, x]) => { const r = { ...x }; r._id = id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
     revoked = {}; try { (await getDocs(collection(db, "revocations"))).forEach(d => revoked[d.id] = d.data()); } catch {}
     lics = {}; try { (await getDocs(collection(db, "licenses"))).forEach(d => lics[d.id] = d.data()); } catch {}
@@ -490,7 +510,6 @@ async function reload(redraw) {
   } finally { setRefLabel(false); }
   if (redraw) show(tab);
 }
-setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === "cust") && !(document.activeElement && /INPUT|SELECT/.test(document.activeElement.tagName))) reload(true); }, 300000);
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
 async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
@@ -661,7 +680,7 @@ function renderTrack() {
       await reload(true); } catch { toast(t("rulesFail")); } });
   $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
   $$("[data-hw]").forEach(b => b.onclick = () => hwModal(b.dataset.hw));
-  $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); await reload(true); } catch { toast(t("rulesFail")); } } });
+  $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); instForget(b.dataset.del); await reload(true); } catch { toast(t("rulesFail")); } } });
 }
 
 /* ================= keygen (owner) ================= */
