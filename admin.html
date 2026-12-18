@@ -313,6 +313,9 @@ const EXP = "__exp", CASH = "__cash", CASH0 = { total: 1379, bal: { vf: 1379 }, 
 /* شحنة إعلانات ميتا يوم 18 ديسمبر: 1200 ج + رسوم فوري 38.06. اتدفعت قبل رصيد الـ 1379، فبتظهر للتاريخ بس ومش بتتخصم تاني */
 const ADS0 = { at: "2026-12-18", total: 1238.06, base: 1200, fee: 38.06, until: "2026-12-21", pay: "vf" }, ADSM = { m: "2026-12", total: 3321 };
 /* طرق الدفع: الفلوس دخلت أو خرجت منين. البيعات القديمة من غير طريقة مش بتأثر على أرصدة الطرق */
+/* مينا قال إن بيعة عبدالله (قطع غيار) اشتراكها دائم. البيعة نفسها مالهاش مدة متسجلة، فبنعتبرها دائم في كل الصفحات. ده للبيعات القديمة بس اللي مالهاش اشتراك */
+const lifeFix = c => { if (c.plan || !(+c.total > 0) || String(c.at || "") >= "2026-12-19") return; const n = `${c.name || ""} ${c.type || ""} ${c.note || ""}`.replace(/[أإآ]/g, "ا");
+  if (/عبد\s*الله/.test(n) && /قطع\s*غيار/.test(n)) { c.plan = "دائم"; c.exp = 0; c._lifeFix = 1; } };
 const PAYS = ["vf", "insta", "cash", "bank", "other"], payOf = c => PAYS.includes(c && c.pay) ? c.pay : "", payDef = () => PAYS.includes(localStorage.getItem("df_admin_pay")) ? localStorage.getItem("df_admin_pay") : "vf";
 const payName = k => k ? t("pay_" + k) : t("payUnk"), paySel = (id, v, st = "") => `<select class="inp" id="${id}" style="${st}">${PAYS.map(k => `<option value="${k}"${k === v ? " selected" : ""}>${t("pay_" + k)}</option>`).join("")}</select>`;
 Object.assign(L.ar, { pay_vf: "فودافون كاش", pay_insta: "إنستاباي", pay_cash: "كاش في الإيد", pay_bank: "تحويل بنكي", pay_other: "حتة تانية", payUnk: "مش محدد", payLbl: "💳 الفلوس دخلت فين؟", payFrom: "اتدفع منين؟",
@@ -478,7 +481,7 @@ async function reload(redraw) {
   setRefLabel(true);
   try {
     const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
-    custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+    custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } lifeFix(c); custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
     custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
