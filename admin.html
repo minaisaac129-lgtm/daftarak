@@ -558,13 +558,13 @@ function renderTrack() {
   const real = rows.filter(r => !isTest(r)), live3 = r => r.last && Date.now() - r.last < 3 * 864e5;
   const n = real.length, act = real.filter(r => r.activated).length, cnt = s => real.filter(r => r.st[2] === s).length;
   const inR = x => { if (!trFrom && !trTo) return true; if (!x || !x.first) return false; const d = isoL(x.first); return (!trFrom || d >= trFrom) && (!trTo || d <= trTo); };
-  const RG = SHOPS.filter(x => !x.test && x.rows.length && inR(x)), cntS = s => RG.filter(x => x.st === s).length, stOf = r => (shopOf(r.dev) || {}).st || r.st[2], rOk = r => inR(shopOf(r.dev));
+  const RG = SHOPS.filter(x => !x.test && x.rows.length && inR(x)), cntS = s => RG.filter(x => x.st === s && (s !== "act" || x.paid > 0)).length, stIs = (r, f) => stOf(r) === f && (f !== "act" || ((shopOf(r.dev) || {}).paid > 0)), stOf = r => (shopOf(r.dev) || {}).st || r.st[2], rOk = r => inR(shopOf(r.dev));
   const K = [["all", RG.length, "kAll", "devs", "#E0E7FF", "#3730A3"], ["trial", cntS("trial"), "kTrial", "clock", "#DBEAFE", "#1E40AF"], ["soon", cntS("soon"), "kSoon", "fire", "#FEF3C7", "#B45309"],
     ["exp", cntS("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", cntS("act"), "kAct", "check", "#DCFCE7", "#166534"], ["open", RG.filter(x => x.rows.some(isOpen)).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"], ...(cntS("blk") ? [["blk", cntS("blk"), "blkBadge", "x", "#FEE2E2", "#991B1B"]] : [])];
   const byT = {}; real.forEach(r => { const k = typeName(r.shopType); byT[k] = byT[k] || [0, 0]; byT[k][0]++; if (r.activated) byT[k][1]++; });
   const mx = Math.max(1, ...Object.values(byT).map(v => v[0]));
   const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
-  let list = rows.filter(r => rOk(r)).filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stOf(r) === filter));
+  let list = rows.filter(r => rOk(r)).filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stIs(r, filter)));
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
   /* إخفاء اللي مالهمش واتساب ومش فاتحين من أكتر من 3 أيام، ما عدا أي حد اتفعّل (عرض بس، مفيش حاجة بتتمسح) */
@@ -584,7 +584,7 @@ function renderTrack() {
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; }), perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(+d + 864e5)).length), pmx = Math.max(1, ...perDay);
   const tot3 = dc.pc + dc.mobile + dc.unk || 1, a1 = dc.pc / tot3 * 360, a2 = a1 + dc.mobile / tot3 * 360;
   const RANK = { act: 0, soon: 1, trial: 2, exp: 3 }, COL = ["#0F2744", "#0F9D8A", "#2563EB", "#7C3AED", "#F59E0B", "#DB2777", "#16A34A", "#DC2626"];
-  const match = r => rOk(r) && (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stOf(r) === filter)) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const match = r => rOk(r) && (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stIs(r, filter))) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
   let groups = Object.values(G).filter(g => g.some(match)).map(g => { const paidD = d => custList.some(c => c.dev === d && (+c.total || 0) > 0) ? 1 : 0; g = g.slice().sort((x, y) => paidD(y.dev) - paidD(x.dev) || (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const S0 = shopOf(g[0].dev), st = S0 && S0.blk ? ["blkBadge", "b-ex", "blk"] : S0 && S0.buyer ? ["sAct", "b-ok", "act"] : g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
     const nm = (g.find(r => r.c.name) || {}).c?.name || (g.find(r => r.linkName) || {}).linkName || ""; return { g, st, last, nm, test: g.every(isTest), open: g.some(isOpen) }; }).sort((x, y) => (y.open - x.open) || y.last - x.last);
   const groupsAll = groups.length, groupsV = hideIdle ? groups.filter(x => !idleOf(x.g[0])) : groups, hidN = view === "shops" ? groupsAll - groupsV.length : listAll.length - list.length;
