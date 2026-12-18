@@ -154,6 +154,7 @@ html.dark #curinfo{background:#052E1A!important;border-color:#16A34A!important}h
   <div id="p-dl" class="pane hide"></div>
   <div id="p-team" class="pane hide"></div>
   <div id="p-push" class="pane hide"></div>
+  <div id="p-over" class="pane hide"></div>
 </div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -307,6 +308,37 @@ const TYPE_KEYS = ["grocery", "sugar", "food", "clothes", "mobile", "hardware", 
 const OLD_T = { "كهربا وسباكة": "hardware", "مكتبة": "books", "عطارة وبن": "spices" };
 const typeKey = v => OLD_T[v] || Object.keys(L.ar.types).find(k => L.ar.types[k] === v) || "";
 const normT = v => { const k = typeKey(v); return k ? L.ar.types[k] : (v || ""); };
+/* الأوفر فيو: المصروفات والرصيد الافتتاحي محفوظين في نفس collection العملاء بـ src مخصوص (زي مبيعات الأجهزة) عشان مايحتاجش قواعد Firestore جديدة */
+const EXP = "__exp", CASH = "__cash", CASH0 = { total: 1379, bal: { vf: 1379 }, at: "2026-12-18T18:56:00.000Z" }, INV0 = 1400;
+/* شحنة إعلانات ميتا يوم 18 ديسمبر: 1200 ج + رسوم فوري 38.06. اتدفعت قبل رصيد الـ 1379، فبتظهر للتاريخ بس ومش بتتخصم تاني */
+const ADS0 = { at: "2026-12-18", total: 1238.06, base: 1200, fee: 38.06, until: "2026-12-21", pay: "vf" };
+/* طرق الدفع: الفلوس دخلت أو خرجت منين. البيعات القديمة من غير طريقة مش بتأثر على أرصدة الطرق */
+const PAYS = ["vf", "insta", "cash", "bank", "other"], payOf = c => PAYS.includes(c && c.pay) ? c.pay : "", payDef = () => PAYS.includes(localStorage.getItem("df_admin_pay")) ? localStorage.getItem("df_admin_pay") : "vf";
+const payName = k => k ? t("pay_" + k) : t("payUnk"), paySel = (id, v, st = "") => `<select class="inp" id="${id}" style="${st}">${PAYS.map(k => `<option value="${k}"${k === v ? " selected" : ""}>${t("pay_" + k)}</option>`).join("")}</select>`;
+Object.assign(L.ar, { pay_vf: "فودافون كاش", pay_insta: "إنستاباي", pay_cash: "كاش في الإيد", pay_bank: "تحويل بنكي", pay_other: "حتة تانية", payUnk: "مش محدد", payLbl: "💳 الفلوس دخلت فين؟", payFrom: "اتدفع منين؟",
+  ovPlaces: "الفلوس في كل حتة", ovPlaceSave: "احفظ الأرصدة", ovSetP: "اكتب الرصيد اللي في كل حتة دلوقتي بالظبط. الحساب هيبدأ من الأرقام دي من اللحظة دي." });
+Object.assign(L.en, { pay_vf: "Vodafone Cash", pay_insta: "InstaPay", pay_cash: "Cash in hand", pay_bank: "Bank transfer", pay_other: "Other", payUnk: "Not set", payLbl: "💳 Where did the money go?", payFrom: "Paid from",
+  ovPlaces: "Money in each place", ovPlaceSave: "Save balances", ovSetP: "Enter exactly how much is in each place right now. The count restarts from these numbers now." });
+Object.assign(L.ar, { tOver: "أوفر فيو", ovH: "أوفر فيو", ovP: "الفلوس اللي معاك دلوقتي: أي إيراد جديد بيتزود لوحده، وأي مصروف بتسجله بيتخصم",
+  ovCash: "السيولة المتاحة دلوقتي", ovOpen: "الرصيد الافتتاحي", ovOpenAt: "يوم {0}", ovIn: "إيرادات جديدة", ovInN: "{0} بيعة من ساعتها", ovOut: "مصروفات", ovOutN: "{0} مصروف",
+  ovInv: "💡 دفترك بدأ بـ {0} ج من فلوسك إنت كاستثمار أول مرة، ورجعتهم خلاص. مفيش أي فلوس من برّه في المشروع، وكل اللي معاك دلوقتي جاي من شغل دفترك نفسه.",
+  ovAdd: "سجّل مصروف", ovAmt: "المبلغ (ج)", ovFor: "اتصرف على إيه؟ (مثلاً: إعلانات فيسبوك)", ovDate: "التاريخ", ovSave: "خصم من السيولة", ovSaved: "اتسجل المصروف ✓", ovBad: "اكتب المبلغ واتصرف على إيه",
+  ovExpH: "المصروفات", ovInH: "الإيرادات الجديدة", ovNoExp: "لسه مفيش مصروفات متسجلة", ovNoIn: "لسه مفيش إيرادات جديدة من ساعة الرصيد الافتتاحي", ovWhat: "البند", ovSub: "اشتراك", ovHw: "جهاز",
+  ovSet: "ظبّط السيولة", ovSetQ: "السيولة اللي معاك دلوقتي كام بالظبط؟\nالحساب هيبدأ من الرقم ده من اللحظة دي (الإيرادات والمصروفات اللي قبلها مش هتتحسب تاني).", ovSetOk: "السيولة اتظبطت ✓",
+  ovNote: "الإيرادات بتتحسب من سجل البيعات ومبيعات الأجهزة اللي اتسجلت بعد الرصيد الافتتاحي بس، فمفيش حاجة بتتحسب مرتين.",
+  adsH: "فلوس الإعلانات", adsOk: "الإعلانات مدفوعة ومكفية لحد {0}", adsLeft: "باقي {0} يوم", adsToday: "آخر يوم النهارده", adsEnd: "فلوس الإعلانات خلصت يوم {0}. لو شحنت تاني سجّلها كمصروف وحط «تكفي لحد».",
+  adsLast: "آخر شحنة: {0} ج يوم {1}", adsFee: " ({0} ج للإعلانات + {1} ج رسوم فوري)", adsPre: "اتدفعت قبل رصيد الـ {0} ج، فمش متخصومة منه تاني.", adsTip: "لما تشحن إعلانات تاني، سجّلها مصروف تحت واكتب لحد إمتى هتكفي.",
+  ovUntil: "📣 لو إعلانات: تكفي لحد (اختياري)", ads0Row: "شحن إعلانات ميتا عن طريق فوري", ads0Not: "قبل رصيد الـ {0} ج، مش متخصومة تاني" });
+Object.assign(L.en, { tOver: "Overview", ovH: "Overview", ovP: "The money you have now: new income is added automatically, and every expense you record is deducted",
+  ovCash: "Available cash now", ovOpen: "Opening balance", ovOpenAt: "on {0}", ovIn: "New income", ovInN: "{0} sales since then", ovOut: "Expenses", ovOutN: "{0} expenses",
+  ovInv: "💡 Daftarak started with {0} EGP of your own money as the first investment, and you've already paid it back. There's no outside money in the business; everything you have now came from Daftarak itself.",
+  ovAdd: "Record an expense", ovAmt: "Amount (EGP)", ovFor: "What was it for? (e.g. Facebook ads)", ovDate: "Date", ovSave: "Deduct from cash", ovSaved: "Expense recorded ✓", ovBad: "Enter the amount and what it was for",
+  ovExpH: "Expenses", ovInH: "New income", ovNoExp: "No expenses recorded yet", ovNoIn: "No new income since the opening balance yet", ovWhat: "Item", ovSub: "Subscription", ovHw: "Hardware",
+  ovSet: "Set cash on hand", ovSetQ: "Exactly how much cash do you have right now?\nThe count restarts from this amount now (income and expenses before it won't be counted again).", ovSetOk: "Cash on hand updated ✓",
+  ovNote: "Income counts only sales and hardware sales recorded after the opening balance, so nothing is counted twice.",
+  adsH: "Ad money", adsOk: "Ads are paid and covered until {0}", adsLeft: "{0} days left", adsToday: "Last day is today", adsEnd: "Ad money ran out on {0}. When you top up again, record it as an expense and set \"covers until\".",
+  adsLast: "Last top-up: {0} EGP on {1}", adsFee: " ({0} EGP for ads + {1} EGP Fawry fee)", adsPre: "Paid before the {0} EGP balance, so it isn't deducted from it again.", adsTip: "When you top up ads again, record it as an expense below and set how long it lasts.",
+  ovUntil: "📣 If ads: covers until (optional)", ads0Row: "Meta ads top-up via Fawry", ads0Not: "before the {0} EGP balance, not deducted again" });
 const HW = "__hw", HW_ITEMS = ["طابعة فواتير حرارية", "طابعة باركود (استيكر)", "قارئ باركود", "درج كاش", "جهاز كاشير كامل", "شاشة لمس", "ميزان إلكتروني", "رول ورق فواتير"];
 Object.assign(L.ar, { subT: "الاشتراك", subLife: "دائم ♾️", subLeft: "فاضل {0} يوم", subEnded: "خلص", subTo: "لحد {0}", subUnk: "المدة هتظهر لما الجهاز يحدّث", subPaid: "دفع {0} ج", subNone: "لسه ما دفعش" });
 Object.assign(L.en, { subT: "Subscription", subLife: "Lifetime ♾️", subLeft: "{0} days left", subEnded: "Ended", subTo: "until {0}", subUnk: "Duration shows once the device updates", subPaid: "Paid {0} EGP", subNone: "Not paid yet" });
@@ -324,7 +356,7 @@ function applyLang() {
 }
 
 /* ================= helpers ================= */
-const ICONS = { bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+const ICONS = { cash: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>', bell: '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', send: '<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', refresh: '<path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/>', globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
   chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', key: '<circle cx="8" cy="15" r="4"/><path d="m10.8 12.2 9.2-9.2M17 6l3 3M14 9l2 2"/>', users: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 4a4 4 0 0 1 0 8M22 21a6 6 0 0 0-4-5.6"/>',
   dl: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>', team: '<path d="M12 2 4 6v6c0 5 3.4 8.6 8 10 4.6-1.4 8-5 8-10V6z"/><path d="m9 12 2 2 4-4"/>', search: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/>',
   pc: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', mobile: '<rect x="7" y="2" width="10" height="20" rx="2.5"/><path d="M11 18h2"/>', q: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>',
@@ -400,7 +432,7 @@ function refCodeFor(dev) { const d = String(dev).replace(/^DF-/, "").toUpperCase
 function refDev(code) { const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, ""); if (!/^R[A-Z0-9]{10}$/.test(c)) return ""; const dev = "DF-" + c.slice(1, 9); return refCodeFor(dev).replace("-", "") === c ? dev : ""; }
 
 /* ================= auth & roles ================= */
-let rows = [], hwList = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", view = localStorage.getItem("df_admin_view") || "shops", showN = 40, q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "", hideIdle = localStorage.getItem("df_admin_hideidle") !== "0";
+let expList = [], cashOpen = null, rows = [], hwList = [], custList = [], customers = {}, members = [], filter = "all", dfilter = "all", view = localStorage.getItem("df_admin_view") || "shops", showN = 40, q = "", tab = "track", role = null, lastLoad = null, me = "", revoked = {}, prefillDev = "", hideIdle = localStorage.getItem("df_admin_hideidle") !== "0";
 const isOwner = () => role === "owner", canEdit = () => role === "owner" || role === "editor";
 $("#in").onclick = () => signInWithPopup(auth, new GoogleAuthProvider()).catch(e => $("#err").textContent = t("loginFail") + e.code);
 $("#out").onclick = () => signOut(auth);
@@ -419,26 +451,26 @@ onAuthStateChanged(auth, async u => {
   $("#login").classList.toggle("hide", !!role);
   $("#err").textContent = u && !role ? t("noAccess") : "";
   if (!role) { $$(".pane").forEach(p => p.classList.add("hide")); return; }
-  if (!isOwner() && (tab === "gen" || tab === "team")) tab = "track";
+  if (!isOwner() && (tab === "gen" || tab === "team" || tab === "over")) tab = "track";
   if (!canEdit() && tab === "push") tab = "track";
   drawNav(); if (canEdit()) await importPending(); await reload(); show(tab);
 });
 function drawNav() {
   if (!role) return;
-  const T = [["track", "chart", "tTrack"], ...(isOwner() ? [["gen", "key", "tGen"]] : []), ["cust", "users", "tCust"], ["dl", "dl", "tDl"], ...(canEdit() ? [["push", "bell", "tPush"]] : []), ...(isOwner() ? [["team", "team", "tTeam"]] : [])];
+  const T = [["track", "chart", "tTrack"], ...(isOwner() ? [["over", "cash", "tOver"]] : []), ...(isOwner() ? [["gen", "key", "tGen"]] : []), ["cust", "users", "tCust"], ["dl", "dl", "tDl"], ...(canEdit() ? [["push", "bell", "tPush"]] : []), ...(isOwner() ? [["team", "team", "tTeam"]] : [])];
   $("#nav").innerHTML = T.map(([k, i, l]) => `<button data-tab="${k}" class="${tab === k ? "on" : ""}">${ic(i)}${t(l)}</button>`).join("");
   $$("[data-tab]").forEach(b => b.onclick = () => show(b.dataset.tab));
 }
 function show(x) { tab = x; $$("[data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === x));
   $$(".pane").forEach(p => p.classList.toggle("hide", p.id !== "p-" + x));
-  try { ({ track: renderTrack, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); } catch (e) { console.error(e); const p = $("#p-" + x); if (p) p.innerHTML = `<div class="card" style="text-align:center;padding:28px"><b>${t("renderErr")}</b><p class="mut">${esc(e && e.message)}</p></div>`; } }
+  try { ({ track: renderTrack, over: renderOver, gen: renderGen, cust: renderCust, dl: renderDl, team: renderTeam, push: renderPush })[x](); } catch (e) { console.error(e); const p = $("#p-" + x); if (p) p.innerHTML = `<div class="card" style="text-align:center;padding:28px"><b>${t("renderErr")}</b><p class="mut">${esc(e && e.message)}</p></div>`; } }
 function setRefLabel(busy) { $("#ref").innerHTML = `${ic("refresh")} ${busy ? t("refreshing") : t("refresh")}`; $("#ref").classList.toggle("spin", !!busy); }
 function stamp() { $("#upd").textContent = lastLoad ? t("updated", lastLoad.toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })) : ""; }
 async function reload(redraw) {
   setRefLabel(true);
   try {
     const [inst, cust] = await Promise.all([getDocs(collection(db, "installs")), getDocs(collection(db, "customers"))]);
-    custList = []; hwList = []; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+    custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
     custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; inst.forEach(d => { const r = d.data(); r._id = d.id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
@@ -454,7 +486,7 @@ setInterval(() => { if (role && !document.hidden && (tab === "track" || tab === 
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
 async function saveCustomer(c) { if (!c.dev) return; const id = (c.dev + "_" + (c.at || "")).replace(/[^\w-]/g, "_");
-  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", disc: +c.disc || 0, note: c.note || "", at: c.at || "", plan: c.plan || "", exp: +c.exp || 0, addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
+  await setDoc(doc(db, "customers", id), { dev: c.dev, name: c.name || "", phone: c.phone || "", type: c.type || "", src: c.src || "", total: +c.total || 0, ref: c.ref || "", disc: +c.disc || 0, note: c.note || "", at: c.at || "", pay: PAYS.includes(c.pay) ? c.pay : "", plan: c.plan || "", exp: +c.exp || 0, addons: Array.isArray(c.addons) ? c.addons.join(" + ") : (c.addons || "") }); }
 const head = (h, p, extra = "") => `<div class="ph"><div><h1>${h}</h1><p>${p}</p></div><div class="sp"></div>${extra}${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>`;
 const barsHtml = (obj, color = "var(--teal)") => { const e = Object.entries(obj).sort((a, b) => b[1] - a[1]); const mx = Math.max(1, ...e.map(x => x[1]));
   return e.length ? `<div class="bars">${e.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${v / mx * 100}%;background:${color}"></i></div><b>${v}</b></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`; };
@@ -643,6 +675,7 @@ function renderGen() {
     <div class="f4"><input class="inp" id="cname" placeholder="${t("shopName")}"><input class="inp" id="cphone" placeholder="${t("custPhone")}">
       <select class="inp" id="ctype"><option value="">${t("actType")}</option>${TYPE_KEYS.map(k => `<option value="${L.ar.types[k]}">${L[lang].types[k] || L.ar.types[k]}</option>`).join("")}</select>
       <select class="inp" id="csrc"><option value="">${t("source")}</option>${L.ar.srcs.map((s, i) => `<option value="${s}">${L[lang].srcs[i]}</option>`).join("")}</select></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="mut" style="font-weight:700;white-space:nowrap">${t("payLbl")}</span>${paySel("cpay", payDef(), "flex:1")}</div>
     <div class="keybox" id="key" hidden></div><div id="tot" style="margin-top:8px;font-weight:800;color:var(--navy);text-align:center"></div>
     <div class="mut" id="brk" style="text-align:center;margin-top:4px"></div>
     <div style="text-align:center;display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" id="remote" style="margin-top:12px;padding:12px 20px;background:var(--teal);color:#fff;border-color:var(--teal)">${t("remote")}</button></div>
@@ -710,7 +743,7 @@ function renderGen() {
   const saveSale = async () => { const c = calc(), prev = custList.filter(x => x.dev === c.d).reduce((a, x) => a + (+x.total || 0), 0);
     if (c.add && c.store) await storeAct(c.d, c.store);
     const items = (c.all ? ["الباقة الكاملة", ...c.ex.map(a => a.name)] : c.names).concat(c.extras.filter(x => x.n).map(x => x.n));
-    await saveCustomer({ at: new Date().toISOString(), dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk, plan: c.add ? "" : planName(), exp: c.add ? 0 : (c.trial ? c.trx : c.exp) });
+    localStorage.setItem("df_admin_pay", $("#cpay").value); await saveCustomer({ at: new Date().toISOString(), pay: $("#cpay").value, dev: c.d, name: $("#cname").value.trim(), phone: $("#cphone").value.trim(), type: $("#ctype").value, src: $("#csrc").value || (c.rd ? "ترشيح" : ""), addons: items, total: c.add ? c.fin : Math.max(0, c.fin - ($("#final").value.trim() === "" ? prev : 0)), ref: c.rd, disc: c.disc, note: c.brk, plan: c.add ? "" : planName(), exp: c.add ? 0 : (c.trial ? c.trx : c.exp) });
     await reload(); ["cname", "cphone", "ref", "disc", "final"].forEach(i => $("#" + i).value = ""); $("#extras").innerHTML = ""; $("#stOn").checked = false; $("#ctype").value = ""; $("#csrc").value = ""; $("#refres").textContent = ""; upd(); };
   if ($("#toPhone")) $("#toPhone").onclick = async () => {
     const link = location.origin + location.pathname + "#k=" + encodeURIComponent(SECRET()) + "&l=" + encodeURIComponent(LICPRIV());
@@ -956,7 +989,7 @@ function renderCust() {
     ${hw.map(h => `<tr><td>${esc(String(h.at).slice(0, 10))}</td><td><b>${esc(h.name || customers[h.dev]?.name || "—")}</b></td><td class="mono">${esc(h.dev)}</td><td>${esc(addTr(h.addons))}</td><td><b>${nf(+h.total || 0)}</b></td><td class="mut">${esc(h.note || "")}</td>${canEdit() ? `<td><button class="btn sm" data-dc="${h._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("") || `<tr><td colspan="7" class="mut" style="text-align:center;padding:22px">${t("hwNone")}</td></tr>`}</tbody></table></div></div>
     <div class="card"><h3>🧾 ${t("salesLog")} <span class="mut" style="font-weight:600">(${sales.length})</span></h3><div class="tools"><button class="btn" id="expC">${ic("dl")} ${t("export")}</button>${canEdit() ? `<button class="btn" id="imp">${ic("file")} ${t("importOld")}</button>` : ""}</div>
     <div class="tw"><table><thead><tr><th>${t("cDate")}</th><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("cSrc")}</th><th>${t("cDev")}</th><th>${t("cAdds")}</th><th>${t("cAmt")}</th><th>${t("cRefBy")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
-    ${sales.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(addTr(x.addons) || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b></td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
+    ${sales.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td>${esc(trS(x.src) || "—")}</td><td class="mono">${esc(x.dev)}</td><td>${esc(addTr(x.addons) || t("basic"))}</td><td><b>${nf(+x.total || 0)}</b>${payOf(x) ? `<br><small class="mut">${payName(payOf(x))}</small>` : ""}</td><td class="mono">${esc(x.ref || "")}</td>${canEdit() ? `<td style="white-space:nowrap"><button class="btn sm" data-ec="${x._id}" title="${t("ecEdit")}">${ic("edit")} ${t("ecEdit")}</button> <button class="btn sm" data-dc="${x._id}">${ic("trash")}</button></td>` : ""}</tr>${x.note ? `<tr class="nt"><td></td><td colspan="9" class="mut" style="font-size:12px;padding-top:0">📝 ${esc(x.note)}</td></tr>` : ""}`).join("") || `<tr><td colspan="10" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div>
     <p class="mut" style="margin:10px 0 0">${t("custNote")}</p></div>`;
   { const qi = $("#cq"); qi.oninput = e => { cuQ = e.target.value; const pos = e.target.selectionStart; renderCust(); $("#cq").focus(); $("#cq").setSelectionRange(pos, pos); }; }
   rngBind("cu", (a, b) => { cuFrom = a; cuTo = b; }, renderCust);
@@ -971,13 +1004,13 @@ function renderCust() {
     const sel = (id, opts, v) => `<select class="inp" id="${id}" style="min-width:110px"><option value="">—</option>${opts.map(([val, lab]) => `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(lab)}</option>`).join("")}</select>`;
     tr.innerHTML = `<td>${esc(String(x.at).slice(0, 10))}</td><td><input class="inp" id="ec_n" value="${esc(x.name || "")}" placeholder="${t("ecShop")}" style="min-width:150px"></td><td><input class="inp" id="ec_p" value="${esc(x.phone || "")}" placeholder="${t("ecPhone")}" inputmode="tel" style="width:130px"></td>
       <td>${sel("ec_t", [...TYPE_KEYS.map(k => L.ar.types[k]), ...(x.type && !TYPE_KEYS.some(k => L.ar.types[k] === normT(x.type)) ? [x.type] : [])].map(v => [v, trT(v)]), normT(x.type))}</td><td>${sel("ec_s", L.ar.srcs.map((v, i) => [v, L[lang].srcs[i]]), x.src || "")}</td>
-      <td class="mono">${esc(x.dev)}</td><td><input class="inp" id="ec_nt" value="${esc(x.note || "")}" placeholder="${t("ecNote")}" style="min-width:160px"><div class="mut" style="font-size:12px;margin-top:3px">${esc(addTr(x.addons) || t("basic"))}</div></td>
+      <td class="mono">${esc(x.dev)}</td><td><input class="inp" id="ec_nt" value="${esc(x.note || "")}" placeholder="${t("ecNote")}" style="min-width:160px"><div class="mut" style="font-size:12px;margin-top:3px">${esc(addTr(x.addons) || t("basic"))}</div><select class="inp" id="ec_pm" style="margin-top:4px;padding:5px 8px"><option value="">${t("payUnk")}</option>${PAYS.map(k => `<option value="${k}"${k === payOf(x) ? " selected" : ""}>${t("pay_" + k)}</option>`).join("")}</select></td>
       <td><input class="inp" id="ec_a" type="number" min="0" value="${+x.total || 0}" style="width:90px"></td><td><input class="inp mono" id="ec_r" value="${esc(x.ref || "")}" placeholder="DF-…" style="width:120px"></td>
       <td style="white-space:nowrap"><button class="btn y sm" id="ec_ok">${t("ecSave")}</button> <button class="btn sm" id="ec_no">${t("ecCancel")}</button></td>`;
     $("#ec_n").focus(); $("#ec_no").onclick = () => renderCust();
     $("#ec_ok").onclick = async () => { const ok = $("#ec_ok"); ok.disabled = true;
       const ref = $("#ec_r").value.trim().toUpperCase();
-      const upd = { name: $("#ec_n").value.trim(), phone: $("#ec_p").value.trim(), type: $("#ec_t").value, src: $("#ec_s").value, total: Math.max(0, +$("#ec_a").value || 0), ref: refDev(ref) || ref, note: $("#ec_nt").value.trim() };
+      const upd = { pay: $("#ec_pm").value, name: $("#ec_n").value.trim(), phone: $("#ec_p").value.trim(), type: $("#ec_t").value, src: $("#ec_s").value, total: Math.max(0, +$("#ec_a").value || 0), ref: refDev(ref) || ref, note: $("#ec_nt").value.trim() };
       try { await setDoc(doc(db, "customers", x._id), upd, { merge: true }); toast(t("ecOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
   });
   $$("[data-cblk]").forEach(b => b.onclick = async () => { const x = SHOPS.find(z => z.i === +b.dataset.cblk); if (!x) return;
@@ -1003,6 +1036,7 @@ function hwModal(dev) {
     <input class="inp" id="hw_o" placeholder="${t("hwOtherPh")}" style="display:none;margin-top:6px">
     <div class="two"><div><label>${t("hwQty")}</label><input class="inp" id="hw_q" type="number" min="1" value="1" inputmode="numeric"></div><div><label>${t("hwPrice")}</label><input class="inp" id="hw_p" type="number" min="0" inputmode="decimal" placeholder="0"></div></div>
     <label>${t("hwDate")}</label><input class="inp" id="hw_d" type="date" value="${today}">
+    <label>${t("payLbl")}</label>${paySel("hw_pm", payDef())}
     <label>${t("hwNote")}</label><input class="inp" id="hw_n">
     <div class="tot"><span>${t("hwTotal")}</span><span id="hw_t">0 ${t("egp")}</span></div>
     <div style="display:flex;gap:8px;margin-top:14px"><button class="btn y" id="hw_ok" style="flex:1">${t("hwSave")}</button><button class="btn" id="hw_no">${t("cancel")}</button></div></div>`;
@@ -1018,11 +1052,50 @@ function hwModal(dev) {
     const item = q("#hw_i").value === "__o" ? q("#hw_o").value.trim() : q("#hw_i").value; if (!item) return toast(t("hwNoItem"));
     const qty = Math.max(1, Math.round(+q("#hw_q").value || 1)), s0 = shopOf(d), ok = q("#hw_ok"); ok.disabled = true;
     const at = (q("#hw_d").value || today) + "T" + new Date().toISOString().slice(11);
-    try { await saveCustomer({ at, dev: d, name: s0.name, phone: s0.phone, type: s0.type, src: HW, addons: qty > 1 ? `${item} × ${qty}` : item, total: tot(), note: q("#hw_n").value.trim() });
+    localStorage.setItem("df_admin_pay", q("#hw_pm").value); try { await saveCustomer({ at, pay: q("#hw_pm").value, dev: d, name: s0.name, phone: s0.phone, type: s0.type, src: HW, addons: qty > 1 ? `${item} × ${qty}` : item, total: tot(), note: q("#hw_n").value.trim() });
       close(); toast(t("hwOk")); await reload(true); } catch (e) { console.error(e); ok.disabled = false; toast(t("rulesFail")); } };
 }
 
 /* ================= downloads (unique devices) ================= */
+/* ================= overview (cash) ================= */
+function renderOver() {
+  const op = cashOpen && typeof cashOpen.total === "number" ? cashOpen : CASH0, st = String(op.at);
+  const inc = [...custList.filter(c => String(c.at) > st && (+c.total || 0) > 0).map(c => ({ at: c.at, pay: payOf(c), name: c.name || c.dev, what: c.addons ? addTr(c.addons) : (c.plan ? t("ovSub") + " " + planTr(c.plan) : t("basic")), amt: +c.total || 0 })),
+    ...hwList.filter(h => String(h.at) > st && (+h.total || 0) > 0).map(h => ({ at: h.at, pay: payOf(h), name: h.name || h.dev, what: t("ovHw") + ": " + addTr(h.addons), amt: +h.total || 0 }))].sort((a, b) => String(b.at).localeCompare(String(a.at)));
+  const ex = expList.filter(e => String(e.made || e.at) > st).sort((a, b) => String(b.at).localeCompare(String(a.at)) || String(b.made).localeCompare(String(a.made)));
+  const inT = inc.reduce((a, x) => a + x.amt, 0), exT = ex.reduce((a, x) => a + (+x.total || 0), 0), cash = (+op.total || 0) + inT - exT;
+  const PB = {}; PAYS.forEach(k => PB[k] = +((op.bal || {})[k]) || 0); PB[""] = (+op.total || 0) - PAYS.reduce((a, k) => a + PB[k], 0);
+  inc.forEach(x => PB[x.pay] += x.amt); ex.forEach(e => PB[payOf(e)] -= (+e.total || 0)); const PK = [...PAYS, ""].filter(k => Math.round(PB[k] * 100) || k === "vf");
+  const dt = v => new Date(v).toLocaleDateString(dLoc(), { day: "numeric", month: "short", year: "numeric" }), today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
+  const AD = [ADS0, ...expList.filter(e => /^\d{4}-\d\d-\d\d$/.test(e.until || "")).map(e => ({ at: String(e.at).slice(0, 10), total: +e.total || 0, until: e.until, made: e.made }))].sort((a, b) => a.until.localeCompare(b.until) || String(a.made || "").localeCompare(String(b.made || ""))).pop();
+  const adDays = Math.round((new Date(AD.until + "T00:00:00") - new Date(today + "T00:00:00")) / 864e5), dW = v => new Date(v + "T12:00:00").toLocaleDateString(dLoc(), { weekday: "long", day: "numeric", month: "short" });
+  const K = [[nf(+op.total || 0), t("ovOpen"), t("ovOpenAt", dt(op.at)), "cash", "#E0E7FF", "#3730A3"], ["+" + nf(inT), t("ovIn"), t("ovInN", nf(inc.length)), "chart", "#DCFCE7", "#166534"], ["−" + nf(exT), t("ovOut"), t("ovOutN", nf(ex.length)), "dl", "#FEE2E2", "#B91C1C"]];
+  $("#p-over").innerHTML = head(t("ovH"), t("ovP"), canEdit() ? `<button class="btn" id="ovSet">${ic("edit")} ${t("ovSet")}</button>` : "") + `
+    <div class="card" style="margin-bottom:16px;text-align:center;padding:22px"><div class="mut" style="font-weight:700">${t("ovCash")}</div><div class="big" style="margin:8px 0 4px;${cash < 0 ? "color:var(--red)" : ""}">${nf(cash)} <span style="font-size:20px">${t("egp")}</span></div>
+      <div class="mut" style="font-size:12.5px">${nf(+op.total || 0)} + ${nf(inT)} − ${nf(exT)}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px">${PK.map(k => `<span class="badge ${PB[k] < 0 ? "b-ex" : k ? "b-ok" : "b-gray"}" style="font-size:13px;padding:6px 12px">${payName(k)}: <b>${nf(PB[k])}</b> ${t("egp")}</span>`).join("")}</div>
+      <div id="ovPl" style="display:none;margin-top:14px;text-align:start"><p class="mut" style="margin:0 0 8px;font-size:12.5px">${t("ovSetP")}</p><div class="f4">${PAYS.map(k => `<label style="display:grid;gap:4px;font-weight:700;font-size:12.5px">${t("pay_" + k)}<input class="inp" type="number" min="0" inputmode="decimal" data-pb="${k}" value="${Math.max(0, Math.round(PB[k]))}"></label>`).join("")}</div><button class="btn y" id="ovPs" style="margin-top:10px">${t("ovPlaceSave")}</button></div></div>
+    <div class="kpis" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">${K.map(([v, l, s2, i, bg, fg]) => `<div class="k static"><div class="ic" style="background:${bg};color:${fg}">${ic(i)}</div><b>${v}</b><span>${l}</span><small class="mut" style="font-size:11.5px">${s2}</small></div>`).join("")}</div>
+    <div class="card" style="margin-bottom:16px"><h3>📣 ${t("adsH")}</h3>${adDays >= 0 ? `<div style="font-size:16px;font-weight:800;color:var(--teal)">✅ ${t("adsOk", dW(AD.until))} <span class="badge ${adDays <= 1 ? "b-soon" : "b-ok"}" style="margin-inline-start:6px">${adDays ? t("adsLeft", adDays) : t("adsToday")}</span></div>` : `<div class="warn">⚠️ ${t("adsEnd", dW(AD.until))}</div>`}
+      <p class="mut" style="margin:8px 0 0;font-size:12.5px">${t("adsLast", nf(AD.total), dW(AD.at))}${AD === ADS0 ? t("adsFee", nf(ADS0.base), nf(ADS0.fee)) + " " + t("adsPre", nf(CASH0.total)) : ""}<br>${t("adsTip")}</p></div>
+    <div class="warn" style="margin-bottom:16px;background:#ECFDF5;border-color:#A7F3D0;color:#065F46">${t("ovInv", nf(INV0))}</div>
+    ${canEdit() ? `<div class="card" style="margin-bottom:16px"><h3>➖ ${t("ovAdd")}</h3><div class="tools" style="margin:0;flex-wrap:wrap"><input class="inp" id="ovA" type="number" min="0" inputmode="decimal" placeholder="${t("ovAmt")}" style="width:140px">
+      <input class="inp" id="ovF" placeholder="${t("ovFor")}" style="flex:1;min-width:200px"><input class="inp" id="ovD" type="date" value="${today}" title="${t("ovDate")}"><span class="mut" style="font-weight:700;align-self:center">${t("payFrom")}</span>${paySel("ovP", payDef(), "width:auto")}<label class="mut" style="display:flex;gap:6px;align-items:center;font-weight:700;font-size:12.5px">${t("ovUntil")}<input class="inp" id="ovU" type="date" style="width:auto"></label><button class="btn y" id="ovS">${t("ovSave")}</button></div></div>` : ""}
+    <div class="g2"><div class="card"><h3>🧾 ${t("ovExpH")} <span class="mut" style="font-weight:600">(${nf(exT)} ${t("egp")})</span></h3><div class="tw"><table><thead><tr><th>${t("ovDate")}</th><th>${t("ovWhat")}</th><th>${t("cAmt")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
+      ${ex.map(e => `<tr><td>${esc(String(e.at).slice(0, 10))}</td><td style="white-space:normal">${esc(e.note || "")}<br><small class="mut">${payName(payOf(e))}${e.until ? " · 📣 " + esc(t("adsOk", dW(e.until))) : ""}</small></td><td><b style="color:var(--red)">−${nf(+e.total || 0)}</b></td>${canEdit() ? `<td><button class="btn sm" data-ovd="${e._id}">${ic("trash")}</button></td>` : ""}</tr>`).join("")}<tr style="opacity:.75"><td>${ADS0.at}</td><td style="white-space:normal">📣 ${t("ads0Row")}${t("adsFee", nf(ADS0.base), nf(ADS0.fee))}<br><small class="mut">${payName(ADS0.pay)} · ${esc(t("adsOk", dW(ADS0.until)))} · ${t("ads0Not", nf(CASH0.total))}</small></td><td><b class="mut">${nf(ADS0.total)}</b></td>${canEdit() ? "<td></td>" : ""}</tr></tbody></table></div></div>
+      <div class="card"><h3>💰 ${t("ovInH")} <span class="mut" style="font-weight:600">(${nf(inT)} ${t("egp")})</span></h3><div class="tw"><table><thead><tr><th>${t("ovDate")}</th><th>${t("cShop")}</th><th>${t("ovWhat")}</th><th>${t("cAmt")}</th></tr></thead><tbody>
+      ${inc.map(x => `<tr><td>${esc(String(x.at).slice(0, 10))}</td><td><b>${esc(x.name || "—")}</b></td><td style="white-space:normal">${esc(x.what)}<br><small class="mut">${payName(x.pay)}</small></td><td><b style="color:var(--green)">+${nf(x.amt)}</b></td></tr>`).join("") || `<tr><td colspan="4" class="mut" style="text-align:center;padding:22px">${t("ovNoIn")}</td></tr>`}</tbody></table></div></div></div>
+    <p class="mut" style="margin:0">${t("ovNote")}</p>`;
+  const sv = $("#ovS"); if (sv) sv.onclick = async () => { const amt = Math.round((+$("#ovA").value || 0) * 100) / 100, what = $("#ovF").value.trim(), d = $("#ovD").value || today;
+    if (!(amt > 0) || !what) { toast(t("ovBad")); return; } sv.disabled = true; const now = new Date().toISOString();
+    try { await setDoc(doc(db, "customers", "exp_" + Date.now()), { src: EXP, dev: "", total: amt, note: what.slice(0, 200), pay: $("#ovP").value, ...($("#ovU").value ? { until: $("#ovU").value } : {}), at: d + "T" + now.slice(11), made: now, by: me || "" }); toast(t("ovSaved")); await reload(true); } catch (e) { console.error(e); sv.disabled = false; toast(t("rulesFail")); } };
+  const se = $("#ovSet"); if (se) se.onclick = () => { const f = $("#ovPl"); f.style.display = f.style.display === "none" ? "" : "none"; };
+  const ps = $("#ovPs"); if (ps) ps.onclick = async () => { const bal = {}; $$("[data-pb]").forEach(i => { const n = Math.round((+i.value || 0) * 100) / 100; if (n > 0) bal[i.dataset.pb] = n; });
+    const n = Object.values(bal).reduce((a, x) => a + x, 0); if (!confirm(t("ovSetQ") + "\n\n= " + nf(n) + " " + t("egp"))) return; ps.disabled = true;
+    try { await setDoc(doc(db, "customers", "__cash_open"), { src: CASH, dev: "", total: n, bal, at: new Date().toISOString(), by: me || "" }); toast(t("ovSetOk")); await reload(true); } catch { ps.disabled = false; toast(t("rulesFail")); } };
+  $$("[data-ovd]").forEach(b => b.onclick = async () => { if (confirm(t("delRow"))) { try { await deleteDoc(doc(db, "customers", b.dataset.ovd)); await reload(true); } catch { toast(t("rulesFail")); } } });
+}
+
 async function renderDl() {
   const real = rows.filter(r => !isTest(r)), act = real.filter(r => r.activated).length;
   const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
