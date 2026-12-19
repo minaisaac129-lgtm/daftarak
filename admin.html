@@ -384,7 +384,7 @@ const csv = (name, H, R) => { const a = document.createElement("a"); a.href = UR
 const toast = m => { const d = document.createElement("div"); d.className = "toast"; d.textContent = m; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); };
 /* device type: new versions report plat/os/mode; versions before 1.6.0 only existed on computers */
 const devType = r => r.plat ? r.plat : (r.version && vnum(r.version) < vnum("1.6.0") ? "pc" : "unk");
-const isOpen = r => r.open !== false && r.last && Date.now() - r.last < 20 * 6e4;
+const isOpen = r => r.open !== false && r.last && Date.now() - r.last < 65 * 6e4;   /* 1.10.14: البرنامج بيبعت «مفتوح» كل ساعة */
 const nowCell = r => isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<span class="badge b-gray">${t("closed")}</span><br><small class="mut">${t("lastAt", ago(r.last))}</small>`;
 const devCell = r => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", lab = d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown");
   const sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : ""].filter(Boolean).join(" · ");

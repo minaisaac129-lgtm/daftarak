@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.13";
+const VERSION = "1.10.14";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -886,13 +886,13 @@ async function trialFp() {
   if (!gl && !hi) return "";   /* إشارات قليلة = احتمال تشابه بين جهازين مختلفين، فبلاش */
   return "f" + h53(sig, 7).toString(36) + h53(sig, 31).toString(36);
 }
-let trialFpT = 0;
-const trialFpSoon = () => { clearTimeout(trialFpT); trialFpT = setTimeout(trialFpPush, 60000); };
+let trialFpT = 0, trialFpLast = 0;   /* 1.10.14: عدّاد التجربة بيتبعت مرة كل 10 دقايق بالكتير */
+const trialFpSoon = () => { if (trialFpT) return; trialFpT = setTimeout(() => { trialFpT = 0; trialFpPush(); }, Math.max(60000, trialFpLast + 10 * 60e3 - Date.now())); };
 /* تجربة واحدة لكل رقم واتساب: الرقم بيتحفظ متشفّر (hash) في Firebase مع تاريخ أول تشغيل وعدد الفواتير. أي جهاز جديد بنفس الرقم بيكمّل على نفس التجربة، ولو خلصت بتفضل خلصانة. */
 const trialPhId = () => { const d = waNorm(S.settings.optPhone || ""); return waValid(d) ? "p" + h53(d + "|trial", 11).toString(36) + h53(d + "|trial", 29).toString(36) : ""; };
 const trialDocUrl = (c, id) => `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${c}/${id}`;
 async function trialFpPush() {
-  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const t = await fbToken(), fp = await trialFp(), ph = trialPhId();
+  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; trialFpLast = Date.now(); const t = await fbToken(), fp = await trialFp(), ph = trialPhId();
     const body = JSON.stringify({ fields: { fr: { timestampValue: new Date(S.meta.firstRun).toISOString() }, inv: { integerValue: String(trialCount()) } } });
     for (const [c, id] of [["trialfp", fp], ["trialph", ph]]) if (id) await fetch(trialDocUrl(c, id), { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body }).catch(() => { });
   } catch { }
@@ -1492,7 +1492,7 @@ function checkout(print) {
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); vAdj(p, x.v, -bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
   inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   { const nt = $("#invNote"); if (nt && nt.value.trim()) { inv.note = nt.value.trim(); nt.value = ""; } }
-  trialAdd(); S.invoices.push(inv); save(); statsSoon(15000); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
+  trialAdd(); S.invoices.push(inv); save(); statsSale(); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
@@ -3722,7 +3722,7 @@ function soMakeInvoice(o) {
   const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub, discount: dsc, total: tot, method: cr ? "آجل" : (o.pay === "cr" ? "كاش" : SOPAY[o.pay] || "كاش"), customer: cr ? cc.name : o.cust, cid: cr ? cc.id : "", phone: o.phone.replace(/\D/g, ""), paid: cr ? 0 : tot, status: "paid",
     user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "", src: "store", sno: o.no };
   inv.items.forEach(x => { const p = x.pid && prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); stockMove(p, -bq(x), 0, "طلب أونلاين", "#" + inv.no); } });
-  trialAdd(); S.invoices.push(inv); statsSoon(15000);
+  trialAdd(); S.invoices.push(inv); statsSale();
   return inv;
 }
 function soSet(o, st, msg) {
@@ -4095,7 +4095,7 @@ function jobPay(x) {
     const inv = { no: S.nextInvoice++, date: new Date().toISOString(), items, sub: tot, discount: 0, total: tot, method, customer: x.cust, cid: c ? c.id : "", phone: x.phone.replace(/\D/g, ""), paid: method === "كاش" ? tot : paid, status: "paid",
       user: currentUser.name, userId: currentUser.id, shiftId: ensureShift().id, id: uid(), dev: S.meta.deviceId, devName: SY ? SY.devName : "", src: "mnt", mno: x.no,
       note: `${MT[x.mt][1]}${x.ovt ? " (" + x.ovt + ")" : ""} #${x.no} — ${x.veh}${x.plate ? " " + x.plate : ""}` };
-    trialAdd(); S.invoices.push(inv); statsSoon(15000);
+    trialAdd(); S.invoices.push(inv); statsSale();
     const r = S.repairs.find(z => z.id === x.id); Object.assign(r, { st: "out", outAt: inv.date, invId: inv.id, invNo: inv.no, method, cid: inv.cid, hist: [...(r.hist || []), { at: inv.date, st: "out", by: currentUser.name }] });
     audit("تسليم صيانة", `#${x.no} — فاتورة #${inv.no} — ${fmt(tot)} ${method}`);
     save(); m.close(); go("repairs"); toast(`اتسلمت ✓ فاتورة #${inv.no}`, "s");
@@ -5293,7 +5293,7 @@ const pushDiag = () => `DIAG:sw=${+("serviceWorker" in navigator)},pm=${+("PushM
 const NEWS_URL = "https://minaisaac129-lgtm.github.io/daftarak/news.json";
 /* إيقاف التفعيل: صاحب البرنامج يقدر يوقف جهاز من اللوحة (مخالفة السياسات). الجهاز بيسأل لما يكون أونلاين، بس لو عنده كود تفعيل. */
 async function checkRevoked() {
-  if (!navigator.onLine || !FB || !FB.apiKey || !S.meta.onboarded || !S.meta.deviceId) return;
+  if (!navigator.onLine || !FB || !FB.apiKey || !S.meta.onboarded || !S.meta.deviceId) return; window._lastRev = Date.now();
   try {
     const tk = await fbToken();
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/revocations/${encodeURIComponent(S.meta.deviceId)}`, { headers: { Authorization: "Bearer " + tk.idToken }, cache: "no-store" });
@@ -5327,14 +5327,15 @@ function blockScreen() {
 }
 function unblockScreen() { const d = document.getElementById("blockOv"); if (d) d.remove(); }
 /* ===== تفعيل عن بُعد: الأدمن بيكتب licenses/{deviceId} والبرنامج بيلقطه ===== */
-let licBusy = false;
+let licBusy = false, licLast = 0;
 async function applyTrialTok(tok) {
   const i = await licTokInfo(tok);
   if (!i || !i.tr || !i.x || i.d !== String(S.meta.deviceId).toUpperCase()) return false;
   LIC2T = i.rm & ~1; LIC2TX = i.x; LIC2G = i.g ? 1 : 0; return true;
 }
-async function checkLicense() {
-  if (licBusy || S.meta.blocked || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true;
+async function checkLicense(force) {
+  if (force !== true && Date.now() - licLast < 3600e3) return;   /* 1.10.14: مرة في الساعة بالكتير (الزرار بيفحص على طول) */
+  if (licBusy || S.meta.blocked || !navigator.onLine || !S.meta.onboarded || !S.meta.deviceId || !FB || !FB.projectId) return; licBusy = true; licLast = Date.now();
   try {
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/licenses/${encodeURIComponent(S.meta.deviceId)}`, { cache: "no-store" });
     if (!r.ok) return; const F = (await r.json()).fields || {};
@@ -5407,7 +5408,7 @@ function pushAsk(force) {
   $("#pyes", m).onclick = async () => { m.close(); { const ok = await pushSubscribe(); toast(ok ? "التنبيهات اتفعلت ✓" : "التنبيهات ما اتفعلتش (" + (window._pushErr || "") + ")", ok ? "s" : "e"); } if (current === "settings") pSettings($("#page")); };
 }
 async function sendStats() {
-  if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine) return;
+  if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine) return; statLast = Date.now();
   try {
     const t = await fbToken(), ti = trialInfo(), now = new Date().toISOString();
     const f = { dev: { stringValue: S.meta.deviceId }, shopType: { stringValue: S.settings.shopType || "" }, version: { stringValue: VERSION },
@@ -5415,7 +5416,7 @@ async function sendStats() {
       invoices: { integerValue: String(S.invoices.length) }, products: { integerValue: String(S.products.length) },
       activated: { booleanValue: paidAct() }, mask: { integerValue: String(licMask()) }, licExp: { integerValue: String(paidAct() ? licExpiry() : 0) },
       daysLeft: { integerValue: String(ti.daysLeft) }, invLeft: { integerValue: String(ti.invLeft) }, expired: { booleanValue: !paidAct() && ti.expired } };
-    window._fbt = t; f.open = { booleanValue: true };
+    window._fbt = t; f.open = { booleanValue: true }; window._lastPres = Date.now();
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
     if (S.meta.fpHit) f.fph = { stringValue: String(S.meta.fpHit).slice(0, 40) };
@@ -5426,7 +5427,7 @@ async function sendStats() {
       { keepalive: true, method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body: JSON.stringify({ fields: f }) });
   } catch (e) { /* بدون إنترنت أو مشكلة مؤقتة — نحاول بعدين */ }
 }
-/* presence: "open now" ping every 15 min while the app is open, and "closed" when the page is closed */
+/* presence: "open now" ping about every 60 min (1.10.14, كانت 15) while the app is open, and "closed" when the page is closed */
 async function presence(open) {
   if (!S.settings.stats || !FB || !FB.apiKey || !navigator.onLine || !S.meta.onboarded) return;
   try {
@@ -5439,6 +5440,8 @@ async function presence(open) {
   } catch { }
 }
 const statsSoon = (ms = 180000) => { clearTimeout(statTimer); statTimer = setTimeout(sendStats, ms); };
+let statSaleT = 0, statLast = 0;   /* 1.10.14: بعد البيع الإحصائيات بتتبعت مرة كل 10 دقايق بالكتير بدل بعد كل فاتورة */
+const statsSale = () => { if (statSaleT) return; statSaleT = setTimeout(() => { statSaleT = 0; sendStats(); }, Math.max(15000, statLast + 10 * 60e3 - Date.now())); };
 
 /* ---------- backup ---------- */
 let backupDir = null, lastAutoWrite = 0;
@@ -5690,7 +5693,7 @@ function activationModal(pre) {
     if (kv) return toast("الكود غلط — لازم يبدأ بـ DF2 أو DFC", "e");
     if (!navigator.onLine) return toast("مفيش نت دلوقتي. أول ما النت يرجع التفعيل هيوصل لوحده، أو اكتب الكود اللي بعتهولك الدعم", "e");
     const sig = () => [S.meta.key, S.meta.key2, S.meta.key2t].join("|"), was = sig(), b = $("#doAct", m);
-    b.disabled = true; try { await checkLicense(); } finally { b.disabled = false; }
+    b.disabled = true; try { await checkLicense(true); } finally { b.disabled = false; }
     if (sig() !== was) { m.close(); go(current); } else toast("لسه ما اتفعّلش. أول ما نفعّلك من عندنا هيتفعّل لوحده هنا", "e");
   };
 }
@@ -6118,7 +6121,7 @@ async function syHeartbeat() {
 async function syStart() {
   if (!SY) return;
   if (!navigator.onLine) { syChip("off"); return; }
-  try { await fbInit(); await syCheckMembership(); if (SY.denied) { syChip("err"); return; } syListen(); syPush(); syHeartbeat(); setTimeout(syLicSync, 8000); clearInterval(syDevTimer); syDevTimer = setInterval(syHeartbeat, 5 * 60e3); }
+  try { await fbInit(); await syCheckMembership(); if (SY.denied) { syChip("err"); return; } syListen(); syPush(); syHeartbeat(); setTimeout(syLicSync, 8000); clearInterval(syDevTimer); syDevTimer = setInterval(syHeartbeat, 30 * 60e3); }
   catch (e) { console.warn("sync start", e); syChip("err"); }
 }
 function syNewState(id, devName) { return { shopId: id, devName, snap: {}, stk: {}, wh: {}, seq: 0, applied: {}, recAt: 0, delAt: 0, v: 1, role: "member", codes: [] }; }
@@ -6126,29 +6129,29 @@ const rndCode = n => Array.from(crypto.getRandomValues(new Uint8Array(n)), b => 
 const myUid = () => { const u = window.firebase && firebase.auth && firebase.auth().currentUser; return u ? u.uid : ""; };
 const fmtCode = c => c.slice(0, 5) + "-" + c.slice(5);
 async function syCreate(devName) {
-  await fbInit(); const uid = myUid(), id = rndCode(20), base = fdb.collection("shops").doc(id);
-  await base.set({ name: S.settings.storeName || "", owner: myDev(), ownerUid: uid, created: syTS(), v: 2 });
-  await base.collection("members").doc(uid).set({ role: "owner", dev: myDev(), name: devName, at: syTS() });
+  await fbW(fbInit(), 30000); const uid = myUid(), id = rndCode(20), base = fdb.collection("shops").doc(id);
+  await fbW(base.set({ name: S.settings.storeName || "", owner: myDev(), ownerUid: uid, created: syTS(), v: 2 }));
+  await fbW(base.collection("members").doc(uid).set({ role: "owner", dev: myDev(), name: devName, at: syTS() }));
   SY = syNewState(id, devName); SY.v = 2; SY.role = "owner"; syEnsureIds(); await sySave(); await syPush(); await syStart();
-  try { await syNewInvite(); } catch (e) { console.warn("invite", e); }
+  try { await syNewInvite(); } catch (e) { console.warn("invite", e); throw new Error("الربط اشتغل، بس كود الدعوة ما طلعش لأن السيرفر مش متاح دلوقتي — دوس «ربط جهاز جديد» كمان شوية"); }
 }
 async function syJoin(code, devName) {
   const c = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (c.length !== 10) throw new Error("الكود لازم يكون 10 حروف وأرقام");
-  await fbInit(); const uid = myUid(); let id, v2 = false, inv = null;
-  try { inv = await fdb.collection("joincodes").doc(c).get(); } catch { inv = null; }
+  await fbW(fbInit(), 30000); const uid = myUid(); let id, v2 = false, inv = null;
+  try { inv = await fbW(fdb.collection("joincodes").doc(c).get()); } catch (e) { if (fbBusy(e)) throw e; inv = null; }
   if (inv && inv.exists) {
     const d = inv.data(); if (d.exp && d.exp.toMillis() < Date.now()) throw new Error("الكود ده انتهت صلاحيته — اطلب كود دعوة جديد من صاحب المحل");
     id = d.shopId; v2 = true;
   } else {
-    let sd = null; try { sd = await fdb.collection("shops").doc(c).get(); } catch { sd = null; }   // محل قديم: الكود هو رقم المحل نفسه
+    let sd = null; try { sd = await fbW(fdb.collection("shops").doc(c).get()); } catch (e) { if (fbBusy(e)) throw e; sd = null; }   // محل قديم: الكود هو رقم المحل نفسه
     if (!sd || !sd.exists) throw new Error("الكود ده مش موجود أو اتقفل — اتأكد منه أو اطلب كود دعوة جديد");
     id = c;
   }
   manualBackupSilent();
   if (!(await snapshotState("قبل الانضمام للمزامنة"))) throw new Error("مقدرناش نعمل نسخة أمان لبيانات الجهاز ده — نزّل نسخة أمان الأول وجرّب تاني");
-  try { await fdb.collection("shops").doc(id).collection("members").doc(uid).set(v2 ? { role: "member", dev: myDev(), name: devName, at: syTS(), code: c } : { role: "member", dev: myDev(), name: devName, at: syTS() }); }
-  catch (e) { console.warn("member", e); if (v2) throw new Error("مقدرناش نضيف الجهاز ده للمحل — الكود ممكن يكون اتقفل أو انتهى"); /* محل قديم: التسجيل اختياري */ }
+  try { await fbW(fdb.collection("shops").doc(id).collection("members").doc(uid).set(v2 ? { role: "member", dev: myDev(), name: devName, at: syTS(), code: c } : { role: "member", dev: myDev(), name: devName, at: syTS() })); }
+  catch (e) { console.warn("member", e); if (fbBusy(e)) throw e; if (v2) throw new Error("مقدرناش نضيف الجهاز ده للمحل — الكود ممكن يكون اتقفل أو انتهى"); /* محل قديم: التسجيل اختياري */ }
   SYNC_COLS.forEach(k => S[k] = []); S.nextInvoice = 1001;
   SY = syNewState(id, devName); SY.v = v2 ? 2 : 1; SY.role = "member"; SY.loadAll = true; SY.joining = true;
   await sySave(); save(); await syStart();
@@ -6167,9 +6170,14 @@ async function syCheckMembership() {
   } catch (e) { if (SY.v === 2) SY.denied = true; /* محل قديم: التسجيل كعضو "محاولة" — بيشتغل أول ما القواعد الجديدة تتنشر، وقبلها المزامنة بتكمّل عادي */ }
   sySave();
 }
+/* 1.10.14: لو السيرفر مش متاح أو الحصة اليومية خلصت، الكتابة في Firestore بتفضل مستنية من غير ما تقول حاجة — نوقفها ونقول للمستخدم */
+const SY_BUSY = "السيرفر مش متاح دلوقتي — جرّب كمان شوية";
+const fbBusy = e => !!e && (e.message === SY_BUSY || /resource-exhausted|unavailable|deadline-exceeded/.test(String(e.code || "")));
+const fbW = async (p, ms = 15000) => { let tm; try { return await Promise.race([p, new Promise((_, rj) => { tm = setTimeout(() => rj(new Error(SY_BUSY)), ms); })]); } catch (e) { throw fbBusy(e) ? new Error(SY_BUSY) : e; } finally { clearTimeout(tm); } };
 async function syNewInvite() {
   const code = rndCode(10), exp = firebase.firestore.Timestamp.fromMillis(Date.now() + 3 * 864e5);
-  await fdb.collection("joincodes").doc(code).set({ shopId: SY.shopId, by: myUid(), at: syTS(), exp });
+  if (!navigator.onLine) throw new Error("محتاج نت عشان تطلّع كود دعوة");
+  await fbW(fdb.collection("joincodes").doc(code).set({ shopId: SY.shopId, by: myUid(), at: syTS(), exp }));
   SY.codes = (SY.codes || []).filter(x => x.exp > Date.now()).concat([{ code, exp: exp.toMillis() }]); await sySave(); return code;
 }
 async function syRevokeInvite(code) { await fdb.collection("joincodes").doc(code).delete(); SY.codes = (SY.codes || []).filter(x => x.code !== code); await sySave(); }
@@ -6230,7 +6238,7 @@ function syncCardBind(el) {
     $("[data-x]", m.querySelector(".modal-f")).onclick = () => { m.close(); res(null); };
     $("#sy_go", m).onclick = () => { const n = $("#sy_n", m).value.trim() || defName, c = withCode ? $("#sy_c", m).value.trim() : ""; m.close(); res({ n, c }); };
   });
-  const run = async (fn, okMsg) => { if (!navigator.onLine) return toast("محتاج نت عشان تعمل الربط أول مرة", "e"); toast("لحظة..."); try { await fn(); toast(okMsg, "s"); pSettings(el); topChips(); } catch (e) { console.warn(e); toast(e.message && /[؀-ۿ]/.test(e.message) ? e.message : "مقدرناش نوصل للسيرفر — جرّب تاني", "e"); } };
+  const run = async (fn, okMsg) => { if (!navigator.onLine) return toast("محتاج نت عشان تعمل الربط أول مرة", "e"); toast("لحظة..."); try { await fn(); toast(okMsg, "s"); pSettings(el); topChips(); } catch (e) { console.warn(e); if (SY) try { pSettings(el); topChips(); } catch { } toast(e.message && /[؀-ۿ]/.test(e.message) ? e.message : "مقدرناش نوصل للسيرفر — جرّب تاني", "e"); } };
   const nb = $("#syNew", el); if (nb) nb.onclick = async () => { if (!activated()) return upsellAdv("ربط الأجهزة"); const r = await nameModal("ربط جديد", false); if (r) run(() => syCreate(r.n), "الربط اشتغل ✓ — خد الكود واكتبه على باقي الأجهزة"); };
   const jb = $("#syJoin", el); if (jb) jb.onclick = async () => { const r = await nameModal("ربط الجهاز ده بمحل", true); if (r) run(async () => { await syJoin(r.c, r.n); S.meta.onboarded = true; save(); }, "الجهاز اتربط ✓ — البيانات بتنزل دلوقتي"); };
   const cp = $("#syCopy", el); if (cp) cp.onclick = () => { navigator.clipboard?.writeText(shopCode(SY.shopId)); toast("اتنسخ ✓"); };
@@ -6256,7 +6264,7 @@ function syncCardBind(el) {
       if (gone()) { offs.forEach(f => f()); syDevUnsub = null; return; }
       const by = {}; devs.forEach(d => by[d.id] = { ...d }); mems.forEach(m => { const key = m.dev || m.id; by[key] = { ...(by[key] || { name: m.name }), member: m }; });
       const rows = Object.entries(by).map(([id, r]) => ({ id, ...r })).sort((a, b) => (b.seen?.toMillis?.() || 0) - (a.seen?.toMillis?.() || 0));
-      dv.innerHTML = rows.length ? `<table class="t">${rows.map(r => { const sn = r.seen?.toDate?.(), on = sn && Date.now() - sn < 11 * 60e3, me = r.id === myDev();
+      dv.innerHTML = rows.length ? `<table class="t">${rows.map(r => { const sn = r.seen?.toDate?.(), on = sn && Date.now() - sn < 35 * 60e3, me = r.id === myDev();
         return `<tr><td>${r.plat === "mobile" ? "📱" : "💻"} <b>${esc(r.name || r.id)}</b>${me ? ' <span class="badge b-gray">الجهاز ده</span>' : ""}${r.member && r.member.role === "owner" ? ' <span class="badge b-ok">صاحب المحل</span>' : ""}${SY.v !== 2 ? (r.member ? ' <span class="badge b-ok">مسجّل</span>' : ' <span class="badge b-low">لسه ماتسجلش</span>') : ""}</td><td>${on ? '<span class="badge b-ok">متصل</span>' : `<span style="font-size:12px">${sn ? "آخر ظهور " + dshow(sn) + " " + tshow(sn) : "—"}</span>`}</td>
         <td>${SY.role === "owner" && !me && !(r.member && r.member.role === "owner") ? ((S.users || []).length ? `<select class="inp" data-du="${esc(r.id)}" style="min-width:150px;padding:6px" title="مين بيستخدم الجهاز ده؟"><option value="">👑 كل حاجة (المالك)</option>${S.users.map(u => `<option value="${u.id}" ${(u.devs || []).includes(r.id) ? "selected" : ""}>👤 ${esc(u.name)} — ${u.role === "manager" ? "مدير" : u.perm ? "صلاحيات مخصصة" : "كاشير"}</option>`).join("")}</select>` : `<small>ضيف مستخدمين عشان تحدد صلاحياته</small>`) : ""}</td>
         <td>${SY.v === 2 && SY.role === "owner" && r.member && !me ? `<button class="btn r sm" data-kick="${r.member.id}">شيل الجهاز</button>` : ""}</td></tr>`; }).join("")}</table><div style="font-size:12px;margin-top:6px">💡 اختار لكل جهاز مين بيستخدمه: الجهاز هيفتح بصلاحيات المستخدم ده بس (ولو له رقم سري هيطلبه)، والتغيير بيوصل للجهاز لوحده.</div>` : "لسه مفيش";
@@ -6374,9 +6382,9 @@ async function boot() {
   setTimeout(() => cloudBackup(), 20000); setInterval(() => cloudBackup(), 3600e3); addEventListener("online", () => { if (S.meta.bkPending) setTimeout(() => cloudBackup(true), 3000); });
   if (S.meta.onboarded && !S.settings.cloudBk && !S.meta.cloudAsked && !isCashier()) setTimeout(() => { if (!$(".ov")) cloudAskModal(); }, 7000);
   checkUpdate(); setInterval(checkUpdate, 3600e3); addEventListener("focus", () => { if (Date.now() - (window._lastUpChk || 0) > 15 * 60e3) { window._lastUpChk = Date.now(); checkUpdate(); } });
-  statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden) presence(true); }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 10 * 60e3) { window._lastPres = Date.now(); presence(true); } });
+  statsSoon(5000); setInterval(sendStats, 6 * 3600e3); setInterval(() => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 55 * 60e3) { window._lastPres = Date.now(); presence(true); } }, 15 * 60e3); addEventListener("pagehide", () => presence(false)); document.addEventListener("visibilitychange", () => { if (document.hidden && Date.now() - (window._lastStatsBg || 0) > 5 * 60e3) { window._lastStatsBg = Date.now(); sendStats(); } }); document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - (window._lastPres || 0) > 60 * 60e3) { window._lastPres = Date.now(); presence(true); } });
   bootNotifs(); setInterval(topChips, 120000);
-  setTimeout(checkRevoked, 9000); setInterval(checkRevoked, 3 * 3600e3); addEventListener("online", () => setTimeout(checkRevoked, 5000));
+  setTimeout(checkRevoked, 9000); setInterval(checkRevoked, 3 * 3600e3); addEventListener("online", () => setTimeout(() => { if (Date.now() - (window._lastRev || 0) > 3600e3) checkRevoked(); }, 5000));
   document.addEventListener("keydown", e => { if (S.meta.blocked) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); if (S.meta.blocked) blockScreen();
   setInterval(() => { if (LIC2G && !giftOn() && !window._giftEnded) { window._giftEnded = 1; topChips(); try { go(current); } catch { } } }, 60e3);
   setTimeout(async () => { if (S.meta.storeId) { await storeSync(); if (S.meta.storeDirty && storeOn()) storePublish().catch(() => {}); else if (S.meta.storeCatDirty) storeCatPush().catch(() => {}); storeOrdPull().finally(storeOrdLoop); } }, 25000); addEventListener("focus", () => { if (S.meta.storePubAt && Date.now() - (S.meta.storeOrdChk || 0) > 60e3) storeOrdPull(); }); addEventListener("online", () => { if (S.meta.storePubAt) setTimeout(() => storeOrdPull(), 6000); }); addEventListener("online", () => { if (S.meta.storeDirty && storeOn()) setTimeout(() => storePublish().catch(() => {}), 4000); else if (S.meta.storeCatDirty) setTimeout(() => storeCatPush().catch(() => {}), 5000); });
