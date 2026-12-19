@@ -874,7 +874,36 @@ function roWatch(p) { roObs && roObs.disconnect(); roObs = null; if (!pageRO(p))
   roLock(pg); roObs = new MutationObserver(() => roLock(pg)); roObs.observe(pg, { childList: true, subtree: true }); }
 /* عداد فواتير التجربة محفوظ في meta وما بيقلّش أبدًا: مسح كل البيانات أو حذف الفواتير ما بيصفّروش */
 function trialCount() { const n = S.invoices.length; if (!(S.meta.trialInv >= n)) S.meta.trialInv = n; return S.meta.trialInv; }
-const trialAdd = () => { trialCount(); S.meta.trialInv++; };
+const trialAdd = () => { trialCount(); S.meta.trialInv++; trialFpSoon(); };
+/* تجربة واحدة لكل جهاز: بصمة من خصائص الجهاز الثابتة (من غير رقم نسخة المتصفح). لو العميل مسح بيانات المتصفح، أول تشغيل بيقرا البصمة مرة واحدة من Firebase ويرجّع تاريخ أول تشغيل وعداد الفواتير.
+   أي شك أو خطأ أو من غير نت = بنسيب التجربة تمشي عادي. البصمة مش فيها أي بيانات شخصية. */
+async function trialFp() {
+  const n = navigator, sc = screen || {}, ua = (n.userAgent || "").replace(/[\d._]+/g, "#");
+  let gl = "", hi = "";
+  try { const c = document.createElement("canvas").getContext("webgl"), e = c && c.getExtension("WEBGL_debug_renderer_info"); if (e) gl = c.getParameter(e.UNMASKED_VENDOR_WEBGL) + "|" + c.getParameter(e.UNMASKED_RENDERER_WEBGL); } catch { }
+  try { if (n.userAgentData && n.userAgentData.getHighEntropyValues) { const v = await n.userAgentData.getHighEntropyValues(["model", "platformVersion", "architecture", "bitness"]); hi = [v.platform, v.model, v.platformVersion, v.architecture, v.bitness].join("|"); } } catch { }
+  const sig = [ua, hi, gl, n.platform, n.hardwareConcurrency, n.deviceMemory, n.maxTouchPoints, (n.languages || []).join(","), sc.width + "x" + sc.height + "x" + sc.colorDepth, Math.max(sc.availWidth, sc.availHeight) + "x" + Math.min(sc.availWidth, sc.availHeight), window.devicePixelRatio, Intl.DateTimeFormat().resolvedOptions().timeZone].join("~");
+  if (!gl && !hi) return "";   /* إشارات قليلة = احتمال تشابه بين جهازين مختلفين، فبلاش */
+  return "f" + h53(sig, 7).toString(36) + h53(sig, 31).toString(36);
+}
+let trialFpT = 0;
+const trialFpSoon = () => { clearTimeout(trialFpT); trialFpT = setTimeout(trialFpPush, 60000); };
+async function trialFpPush() {
+  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const fp = await trialFp(); if (!fp) return; const t = await fbToken();
+    await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/trialfp/${fp}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken },
+      body: JSON.stringify({ fields: { fr: { timestampValue: new Date(S.meta.firstRun).toISOString() }, inv: { integerValue: String(trialCount()) } } }) });
+  } catch { }
+}
+async function trialFpCheck() {   /* بيشتغل مرة واحدة بس في أول تشغيل على الجهاز */
+  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const fp = await trialFp(); if (!fp) return; const t = await fbToken();
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/trialfp/${fp}`, { headers: { Authorization: "Bearer " + t.idToken } });
+    if (r.ok) { const f = ((await r.json()).fields) || {}, fr = f.fr && f.fr.timestampValue, inv = +(f.inv && f.inv.integerValue) || 0;
+      if (fr && new Date(fr) < new Date(S.meta.firstRun)) S.meta.firstRun = new Date(fr).toISOString();
+      if (inv > trialCount()) S.meta.trialInv = inv;
+      save(); topChips(); }
+    trialFpPush();
+  } catch { }
+}
 function trialInfo() {
   const days = Math.floor((Date.now() - new Date(S.meta.firstRun).getTime()) / 864e5);
   const inv = trialCount();
@@ -6292,6 +6321,7 @@ async function boot() {
   S.users = S.users || []; S.shifts = S.shifts || []; S.wallets = S.wallets || []; S.wops = S.wops || []; S.nextShift = S.nextShift || 1;
   if (S.settings.cashierPin && !S.users.length) { S.users.push({ id: uid(), name: "كاشير", role: "cashier", pin: S.settings.cashierPin }); S.settings.cashierPin = ""; }
   if (!S.meta.deviceId) S.meta.deviceId = "DF-" + Array.from({ length: 8 }, () => ALPH[Math.floor(Math.random() * 32)]).join("");
+  const trialFresh = !S.meta.firstRun;
   if (!S.meta.firstRun) S.meta.firstRun = new Date().toISOString();
   try { SY = (await DB.get("sync")) || null; } catch { SY = null; }
   if (SY) syEnsureIds();
@@ -6310,6 +6340,7 @@ async function boot() {
   setInterval(() => { const du = devUser(); if ((du ? du.id : null) !== devLock) location.reload(); }, 5000);
   if (S.settings.password) { $("#ver").insertAdjacentHTML("afterend", `<button class="btn o sm" id="logout" style="width:100%;margin-top:8px;background:transparent;color:#94A3B8;border-color:#334155">${I("lock")} قفل / تبديل المستخدم</button>`); $("#logout").onclick = () => location.reload(); }
   localStorage.removeItem("df_boot_pending");
+  if (trialFresh) setTimeout(trialFpCheck, 3000); else if (!activated()) trialFpSoon();
   go(isCashier() ? "pos" : "home");
   setTimeout(installBar, 2500);
   if (SY) syStart();
