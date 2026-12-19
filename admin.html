@@ -272,7 +272,7 @@ Object.assign(L.ar, { cuSub: "كل محل بيتحسب مرة واحدة، حت�
   payH: "الدافعين الأكتيف", payP: "دفعوا فلوس فعلاً واشتراكهم شغال. مش محسوبين هنا: {0} مفعّلين من غير فلوس (تحت في قائمة لوحدهم)، و{1} دفعوا واشتراكهم خلص.", lastOpen: "آخر فتح",
   topBuyH: "أكتر نشاط بيشتري", topBuyP: "من الدافعين الأكتيف بس", nShop: "محل", freeP: "هدايا أو تجارب أو إعلانات. متفعّلين بس مفيش ليهم بيعة بفلوس متسجلة، فمش محسوبين مع الدافعين.",
   hidTip: "اللي مالهمش رقم واتساب ومش فاتحين من أكتر من 3 أيام، والمفعّلين عمرهم ما بيتخفوا", hidShow: "👁 اعرض المخفيين", hidHide: "🙈 اخفي اللي مالهمش واتساب وقافلين",
-  expWarn: "📲 دي المحلات اللي تجربتها خلصت من غير شراء. دوس «رسالة التجربة خلصت» جنب كل محل، هيفتح واتساب والرسالة مكتوبة جاهزة، وانت تدوس إرسال. المحلات اللي مفيش ليها رقم مش هيظهر جنبها الزرار.", waExp: "رسالة التجربة خلصت",
+  expWarn: "📲 دي المحلات اللي تجربتها خلصت من غير شراء. دوس «رسالة التجربة خلصت» جنب كل محل، هيفتح واتساب والرسالة مكتوبة جاهزة، وانت تدوس إرسال. المحلات اللي مفيش ليها رقم مش هيظهر جنبها الزرار.", waExp: "رسالة التجربة خلصت", waLast: "📲 آخر إرسال واتساب: {0}", waNever: "📲 لسه ما اتبعتلوش واتساب", trEnd: "⏳ التجربة تخلص {0}", trEnded: "⏳ التجربة خلصت {0}",
   revSoonTip: "هيتطبق أول ما الجهاز يفتح على النت", deactB: "إنهاء تفعيل", undoTip: "تراجع عن إنهاء التفعيل", undoB: "↩ تراجع", deactTip: "الكود يتلغي والجهاز يرجع لحالته", blkTip: "بلوك: البرنامج مايفتحش خالص",
   undoQ: "نتراجع عن إنهاء التفعيل للجهاز {0}؟", undoOk: "اتراجعنا، والجهاز فاضل مفعّل", deactQ: "إنهاء تفعيل {0}:\nالكود بيتلغي، والبرنامج يرجع لحالته (فترة التجربة لو لسه فيها، أو التجربة خلصت). البيانات بتفضل محفوظة.\n\nالسبب (اختياري، بيظهر للعميل):", deactOk: "تمام، التفعيل هيتلغي أول ما الجهاز يفتح على النت",
   unblkDevQ: "نفك البلوك عن {0}؟ هيرجع لحالته اللي كان عليها.", blkDevQ: "بلوك للجهاز {0}:\nالبرنامج مش هيفتح خالص على الجهاز ده لحد ما تفك البلوك. البيانات بتفضل محفوظة.\n\nالسبب (بيظهر للعميل):", blkDevOk: "🚫 اتعمل بلوك، وهيتطبق أول ما الجهاز يفتح على النت",
@@ -288,7 +288,7 @@ Object.assign(L.en, { cuSub: "Each shop counts once, even if it has several link
   payH: "Active paying customers", payP: "Paid real money and their subscription is running. Not counted here: {0} activated without payment (listed separately below) and {1} who paid but whose subscription ended.", lastOpen: "Last opened",
   topBuyH: "Business types that buy most", topBuyP: "Active paying customers only", nShop: "shops", freeP: "Gifts, trials or promotions. Activated, but with no paid sale recorded, so they aren't counted as paying.",
   hidTip: "Hides shops with no WhatsApp number that haven't opened in over 3 days. Activated shops are never hidden.", hidShow: "👁 Show hidden", hidHide: "🙈 Hide idle shops with no WhatsApp",
-  expWarn: "📲 These shops finished their trial without buying. Press \"Trial-ended message\" next to a shop to open WhatsApp with the message ready, then press send. Shops with no number have no button.", waExp: "Trial-ended message",
+  expWarn: "📲 These shops finished their trial without buying. Press \"Trial-ended message\" next to a shop to open WhatsApp with the message ready, then press send. Shops with no number have no button.", waExp: "Trial-ended message", waLast: "📲 Last WhatsApp: {0}", waNever: "📲 No WhatsApp sent yet", trEnd: "⏳ Trial ends {0}", trEnded: "⏳ Trial ended {0}",
   revSoonTip: "Applies as soon as the device goes online", deactB: "Deactivate", undoTip: "Undo deactivation", undoB: "↩ Undo", deactTip: "Cancels the code and returns the device to its previous state", blkTip: "Block: the app won't open at all",
   undoQ: "Undo the deactivation of {0}?", undoOk: "Undone. The device stays activated", deactQ: "Deactivate {0}:\nThe code is cancelled and the app returns to its previous state (trial if any is left, or trial ended). Data stays saved.\n\nReason (optional, shown to the customer):", deactOk: "Done. Activation ends as soon as the device goes online",
   unblkDevQ: "Unblock {0}? It returns to its previous state.", blkDevQ: "Block device {0}:\nThe app won't open at all on this device until you unblock it. Data stays saved.\n\nReason (shown to the customer):", blkDevOk: "🚫 Blocked. It applies as soon as the device goes online",
@@ -498,7 +498,7 @@ async function reload(redraw) {
   setRefLabel(true);
   try {
     const [inst, cust] = await Promise.all([instFetch(), getDocs(collection(db, "customers"))]);
-    custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
+    custList = []; hwList = []; expList = []; cashOpen = null; customers = {}; waSent = {}; cust.forEach(d => { const c = d.data(); c._id = d.id; if (c.src === WA) { waSent[c.dev] = c; return; } if (c.src === EXP) { expList.push(c); return; } if (c.src === CASH) { cashOpen = c; return; } if (c.src === HW) { hwList.push(c); return; } custList.push(c); const p = customers[c.dev] || { total: 0 }; customers[c.dev] = { ...p, ...c, total: (p.total || 0) + (+c.total || 0) }; });
     custList.sort((a, b) => String(b.at).localeCompare(String(a.at))); hwList.sort((a, b) => String(b.at).localeCompare(String(a.at)));
     rows = []; Object.entries(inst).forEach(([id, x]) => { const r = { ...x }; r._id = id; r.first = ts(r.firstRun); r.last = ts(r.lastSeen); r.st = status(r); r.c = customers[r.dev] || {}; rows.push(r); });
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
@@ -519,6 +519,7 @@ const barsHtml = (obj, color = "var(--teal)") => { const e = Object.entries(obj)
   return e.length ? `<div class="bars">${e.map(([k, v]) => `<div class="row"><span>${esc(k)}</span><div class="tr"><i style="width:${v / mx * 100}%;background:${color}"></i></div><b>${v}</b></div>`).join("")}</div>` : `<span class="mut">${t("noneYet")}</span>`; };
 
 /* ================= shops: كل محل مرة واحدة (أجهزته المربوطة + نفس الرقم) ================= */
+let waSent = {}; const WA = "__wa";
 let SHOPS = [], shopOfDev = {}, lics = {}, trFrom = "", trTo = "", cuFrom = "", cuTo = "", cuQ = "", cuType = "", topBy = "inv";
 const isoL = x => new Date(x - x.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 const phKey = p => { const d = String(p || "").replace(/\D/g, "").replace(/^(002|20)/, "0"); return d.length >= 10 ? "P:" + d : ""; };
@@ -564,6 +565,14 @@ const waMsg = (st, nm) => { const hi = "أهلاً" + (nm ? " " + nm : "") + " �
   return hi + "حبينا نطمّن البرنامج ماشي معاك تمام؟ لو محتاج أي مساعدة إحنا موجودين 🙏"; };
 /* واتساب ويب بيبوّظ الإيموجي اللي جاية من wa.me، فبنستخدم api.whatsapp.com، وبننسخ الرسالة كمان احتياطي */
 const waHref = (ph, m) => "https://api.whatsapp.com/send?phone=" + waNum(ph) + "&text=" + encodeURIComponent(m);
+/* آخر مرة اتبعت واتساب لكل جهاز: مستند واحد صغير لكل جهاز في customers (src "__wa")، بيتقري مع باقي العملاء من غير قراية زيادة */
+const fDT = d => new Date(d).toLocaleString(dLoc(), { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
+const waLastOf = devs => devs.map(d => waSent[d] && waSent[d].at).filter(Boolean).sort().pop() || "";
+const waLine = devs => { const a = waLastOf(devs); return `<span data-wal="${esc(devs.join(","))}">${a ? t("waLast", esc(fDT(a))) : t("waNever")}</span>`; };
+const trLine = first => { if (!first || !isFinite(+first)) return ""; const e = new Date(+first + 5 * 864e5), f = e.toLocaleDateString(dLoc(), { day: "numeric", month: "short" }); return e <= Date.now() ? t("trEnded", f) : t("trEnd", f); };
+document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-wad]"); if (!a) return; const dev = a.dataset.wad.split(",")[0]; if (!dev) return; const at = new Date().toISOString();
+  waSent[dev] = { src: WA, dev, at, note: a.dataset.wst || "" }; $$("[data-wal]").forEach(s => { if (s.dataset.wal.split(",").includes(dev)) s.innerHTML = t("waLast", esc(fDT(at))); });
+  setDoc(doc(db, "customers", "wa_" + dev.replace(/[^\w-]/g, "_")), { src: WA, dev, total: 0, note: a.dataset.wst || "", at, by: me || "" }).catch(e => console.error(e)); });
 document.addEventListener("click", e => { const a = e.target.closest && e.target.closest("[data-wam]"); if (!a) return;
   try { navigator.clipboard.writeText(a.dataset.wam).then(() => toast("✓ الرسالة اتنسخت كمان. لو الإيموجي ظهرت غلط، امسح اللي في الخانة واعمل لصق")); } catch { } });
 /* ================= tracking ================= */
@@ -628,7 +637,8 @@ function renderTrack() {
       ${sb && !x.test ? `<div class="sh-sub ${sb.cls}"><span>💳 <b>${t("subT")}${sb.plan ? ": " + esc(planTr(sb.plan)) : ""}</b> · ${!sb.known ? t("subUnk") : !sb.exp ? t("subLife") : esc(t("subTo", sb.to)) + " · " + esc(sb.big)}</span><em>${sb.paid ? t("subPaid", nf(sb.paid)) : t("subNone")}</em></div>` : ""}
       <div class="sh-dv">${x.g.map((r, i) => dvRow(r, i, many)).join("")}${pend}</div>
       ${hwOf(x.g).length ? `<div class="sh-hw"><span>🖨️ <b>${t("hwBought")}:</b> ${hwOf(x.g).map(h => esc(addTr(h.addons))).join(sepL())}</span><em>${nf(hwOf(x.g).reduce((a, h) => a + (+h.total || 0), 0))} ${t("egp")}</em></div>` : ""}
-      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(x.test ? "" : x.st[2], x.nm))}" data-wam="${esc(waMsg(x.test ? "" : x.st[2], x.nm))}">${ic("wa")} ${x.st[2] === "exp" && !x.test ? t("waExp") : t("wa")}</a>` : ""}</div></div>`; };
+      ${!x.test ? `<div class="mut" style="font-size:12px;display:flex;flex-wrap:wrap;gap:4px 12px;margin:4px 0">${sb ? "" : `<span>${trLine(Math.min(...x.g.map(r => +r.first || Infinity)))}</span>`}${ph ? waLine(x.g.map(r => r.dev)) : ""}</div>` : ""}
+      <div class="sh-f"><span class="mut">${ph ? esc(ph) : ""}</span>${canEdit() && !x.test ? `<button class="btn sm" data-hw="${esc(r0.dev)}">🖨️ ${t("hwAdd")}</button>` : ""}${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(x.test ? "" : x.st[2], x.nm))}" data-wad="${esc(x.g.map(r => r.dev).join(","))}" data-wst="${esc(x.st[2] || "")}" data-wam="${esc(waMsg(x.test ? "" : x.st[2], x.nm))}">${ic("wa")} ${x.st[2] === "exp" && !x.test ? t("waExp") : t("wa")}</a>` : ""}</div></div>`; };
   $("#p-track").innerHTML = `<div class="hero"><div><h1>${t("hGreet")}</h1><p>${t("trackP")}</p></div><div class="hs">
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
@@ -658,8 +668,8 @@ function renderTrack() {
       <td>${nowCell(r)}</td><td class="mono">${esc(r.dev)}</td>
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
-      <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?")}</td><td>${esc(r.version || "")}</td>
-      <td>${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(tst ? "" : r.st[2], r.c.name))}" data-wam="${esc(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a>` : '<span class="mut">—</span>'}</td>
+      <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?") + `<br><small class="mut">${trLine(r.first)}</small>`}</td><td>${esc(r.version || "")}</td>
+      <td>${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(tst ? "" : r.st[2], r.c.name))}" data-wad="${esc(r.dev)}" data-wst="${esc(r.st[2])}" data-wam="${esc(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a><br><small class="mut">${waLine([r.dev])}</small>` : '<span class="mut">—</span>'}</td>
       ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
