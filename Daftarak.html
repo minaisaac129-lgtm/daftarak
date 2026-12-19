@@ -2432,12 +2432,26 @@ function parseCSV(t) {
   if (f || row.length) { row.push(f); rows.push(row); }
   return rows;
 }
+/* 1.10.16: الجهاز المربوط ما يرفعش أكتر من 200 صنف مرة واحدة إلا لو الدعم سمح (licenses/{dev}.bulk = آخر وقت مسموح) — بنقرا السيرفر بس ساعة الرفع الكبير */
+const BULK_MAX = 200;
+async function bulkOk() {
+  if (!(SY && SY.shopId && !SY.denied)) return true;
+  try { if (!FB || !FB.projectId || !S.meta.deviceId || !navigator.onLine) return false;
+    const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/licenses/${encodeURIComponent(S.meta.deviceId)}`, { cache: "no-store" });
+    if (!r.ok) return false; const F = (await r.json()).fields || {}; return +(F.bulk?.integerValue || F.bulk?.doubleValue || 0) > Date.now();
+  } catch { return false; }
+}
+function bulkBlocked(n) {
+  const m = modal({ title: "قايمة كبيرة محتاجة موافقة", body: `<p style="line-height:2">الجهاز ده مربوط بأجهزة تانية، والملف فيه <b>${fmt(n)}</b> صنف. عشان ترفع أكتر من ${BULK_MAX} صنف مرة واحدة كلّم الدعم يفتحهولك، وبعدها ارفع الملف تاني.</p><p>رقم الجهاز: <b dir="ltr">${esc(S.meta.deviceId || "")}</b></p>`,
+    foot: `<a class="btn g" target="_blank" href="${buyLink("عايز أرفع قايمة أصناف كبيرة — رقم الجهاز " + (S.meta.deviceId || ""))}">${I("wa")} كلّم الدعم</a><button class="btn o" id="bkOk">تمام</button>` }); $("#bkOk", m).onclick = () => m.close();
+}
 function importProducts() {
   const inp = document.createElement("input"); inp.type = "file"; inp.accept = ".csv,text/csv";
   inp.onchange = async () => {
     const t = (await inp.files[0].text()).replace(/^﻿/, "");
     const rows = parseCSV(t).filter(r => r.some(x => x.trim()));
     if (rows.length && isNaN(num(rows[0][4])) || (rows[0] && rows[0][1] === "اسم الصنف")) rows.shift();
+    if (rows.length > BULK_MAX && SY && SY.shopId && !SY.denied) { toast("لحظة..."); if (!(await bulkOk())) return bulkBlocked(rows.length); }
     let add = 0, upd = 0; const before = new Set(S.products.map(x => x.id)), seen = new Set();
     rows.forEach(r => {
       const [bc, name, cat, unit, buy, sell, stock, min, u2, per2, sell2, bc2] = r.map(x => (x || "").trim());
@@ -2589,12 +2603,20 @@ function supplierByName(name, create = true) {
   let sp = S.suppliers.find(x => x.name === name && !x.del); if (!sp && create) { sp = { id: uid(), name, phone: "", created: new Date().toISOString() }; S.suppliers.push(sp); } return sp;
 }
 const poStatus = o => o.status === "cancelled" ? "ملغي" : o.lines.every(l => num(l.recv) >= num(l.qty) - 1e-9) ? "مستلم بالكامل" : o.lines.some(l => num(l.recv) > 0) ? "مستلم جزئيًا" : "مفتوح";
-function purInvoiceModal(po) {
+/* 1.10.16: تعديل فاتورة شراء = نرجّع أثر الفاتورة القديمة (كميات، تكلفة، حساب المورد) ونسجّلها من جديد بنفس الرقم */
+function purInvUndo(x, why) {
+  S.purchases.filter(y => y.inv === x.id).forEach(y => { const p = prodById(y.pid); if (p) { if (y.to === "wh") p.wh = r2(num(p.wh) - y.qty); else p.stock = r2(num(p.stock) - y.qty); stockMove(p, y.to === "wh" ? 0 : -y.qty, y.to === "wh" ? -y.qty : 0, why, x.invNo ? "فاتورة " + x.invNo : ""); } });
+  S.purchases = S.purchases.filter(y => y.inv !== x.id); S.supPayments = (S.supPayments || []).filter(y => y.inv !== x.id);
+  if (x.poId) { const po = (S.purOrders || []).find(o => o.id === x.poId); if (po) x.lines.forEach(l => { const pl = po.lines.find(z => z.pid === l.pid); if (pl) pl.recv = Math.max(0, r2(num(pl.recv) - l.qty)); }); }
+  S.purInvoices = S.purInvoices.filter(y => y !== x);
+}
+function purInvoiceModal(po, ed0) {
   S.purInvoices = S.purInvoices || []; S.purOrders = S.purOrders || [];
-  const L = po ? po.lines.filter(l => num(l.qty) - num(l.recv) > 1e-9).map(l => ({ pid: l.pid, name: l.name, ord: l.qty, recv: l.recv || 0, qty: String(r2(num(l.qty) - num(l.recv))), cost: l.cost })) : [{ pid: "", name: "", qty: "", cost: "" }];
+  if (ed0) po = null;
+  const L = ed0 ? ed0.lines.map(l => ({ pid: l.pid, name: l.name, qty: String(l.qty), cost: l.cost })) : po ? po.lines.filter(l => num(l.qty) - num(l.recv) > 1e-9).map(l => ({ pid: l.pid, name: l.name, ord: l.qty, recv: l.recv || 0, qty: String(r2(num(l.qty) - num(l.recv))), cost: l.cost })) : [{ pid: "", name: "", qty: "", cost: "" }];
   if (po && !L.length) return toast("الأمر ده اتستلم بالكامل", "e");
-  let paidTouched = false;
-  const m = modal({ title: po ? `استلام أمر شراء ${esc(po.no)}` : "فاتورة شراء", wide: true, body: `<div class="fields"><div><label class="f">المورد *</label><input class="inp" id="pv_s" list="sul" value="${esc(po ? po.supplier : "")}" ${po ? "readonly" : ""}><datalist id="sul">${liveSup().map(x => `<option value="${esc(x.name)}">`).join("")}</datalist></div>
+  let paidTouched = !!ed0;
+  const m = modal({ title: ed0 ? "تعديل فاتورة شراء" : po ? `استلام أمر شراء ${esc(po.no)}` : "فاتورة شراء", wide: true, body: `<div class="fields"><div><label class="f">المورد *</label><input class="inp" id="pv_s" list="sul" value="${esc(po ? po.supplier : "")}" ${po ? "readonly" : ""}><datalist id="sul">${liveSup().map(x => `<option value="${esc(x.name)}">`).join("")}</datalist></div>
       <div><label class="f">رقم فاتورة المورد</label><input class="inp" id="pv_n" placeholder="اختياري"></div><div><label class="f">التاريخ</label><input class="inp" id="pv_d" type="date" value="${dkey(new Date())}"></div>
       ${has("warehouse") ? `<div><label class="f">استلام في</label><select class="inp" id="pv_to"><option value="shop">🏪 المحل</option><option value="wh">📦 المخزن</option></select></div>` : ""}</div>
     <div id="pv_lines" style="margin:10px 0"></div>
@@ -2602,7 +2624,10 @@ function purInvoiceModal(po) {
       <div class="full"><label class="f">📷 صورة فاتورة المورد (اختياري)</label><input class="inp" type="file" accept="image/*" id="pv_img"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pv_dr"> اتدفع من درج الكاشير</label><div id="pv_rest" style="margin-top:6px;font-weight:700"></div></div>
       <div class="full"><label class="f">ملاحظة</label><input class="inp" id="pv_note"></div></div>`,
     foot: `<button class="btn p" id="pv_ok">${I("save")} حفظ واستلام البضاعة</button>` });
-  let pvImg = ""; $("#pv_img", m).onchange = async e => { const f = e.target.files[0]; pvImg = f ? await resizeImg(f, 900) : ""; };
+  let pvImg = ed0 && ed0.img || "";
+  if (ed0) { $("#pv_s", m).value = ed0.supplier || ""; $("#pv_n", m).value = ed0.invNo || ""; $("#pv_d", m).value = dkey(new Date(ed0.date)); if ($("#pv_to", m)) $("#pv_to", m).value = ed0.to === "wh" ? "wh" : "shop";
+    $("#pv_paid", m).value = ed0.paid || 0; $("#pv_dsc", m).value = ed0.disc || ""; $("#pv_note", m).value = ed0.note || ""; $("#pv_dr", m).checked = (S.supPayments || []).some(y => y.inv === ed0.id && y.fromDrawer); $("#pv_ok", m).innerHTML = `${I("save")} حفظ التعديل`; }
+  $("#pv_img", m).onchange = async e => { const f = e.target.files[0]; pvImg = f ? await resizeImg(f, 900) : ""; };
   /* 1.10.16: خصم المورد — بيتوزّع على أسعار الأصناف بالنسبة عشان تكلفة المخزن وحساب المورد يبقوا على الصافي */
   const pvDisc = t => { const v = Math.max(0, num($("#pv_dsc", m).value)); return r2($("#pv_dt", m).value === "p" ? t * Math.min(v, 100) / 100 : Math.min(v, t)); };
   const upd = () => { const t0 = ed.total(), t = r2(t0 - pvDisc(t0)); $("#pv_tot", m).textContent = fmt(t0) + " " + cur(); $("#pv_net", m).textContent = fmt(t) + " " + cur(); if (!paidTouched) $("#pv_paid", m).value = t || ""; const pd = num($("#pv_paid", m).value), rest = r2(t - pd); $("#pv_rest", m).innerHTML = rest > 0.001 ? `<span style="color:var(--orange)">الباقي ${fmt(rest)} هيتسجل آجل على المورد</span>` : pd > t + 0.001 ? `<span style="color:var(--red)">المدفوع أكبر من الإجمالي</span>` : `<span style="color:var(--green)">مدفوعة بالكامل</span>`; };
@@ -2617,17 +2642,18 @@ function purInvoiceModal(po) {
     if (num($("#pv_dsc", m).value) < 0) return toast("الخصم مينفعش سالب", "e");
     if (paid > total + 0.001) return toast("المدفوع أكبر من إجمالي الفاتورة", "e"); if (paid < 0) return toast("المدفوع مينفعش سالب", "e");
     const invNo = $("#pv_n", m).value.trim(), sp = supplierByName(sn);
-    if (invNo && S.purInvoices.some(x => x.sid === sp.id && x.invNo === invNo)) return toast(`فاتورة المورد رقم ${esc(invNo)} اتسجلت قبل كده — مش هنضيف البضاعة مرتين`, "e");
+    if (invNo && S.purInvoices.some(x => x.sid === sp.id && x.invNo === invNo && x !== ed0)) return toast(`فاتورة المورد رقم ${esc(invNo)} اتسجلت قبل كده — مش هنضيف البضاعة مرتين`, "e");
     if (po) { const over = lines.find(l => { const pl = po.lines.find(x => x.pid === l.pid); return !pl || num(pl.recv) + num(l.qty) > num(pl.qty) + 1e-9; }); if (over) return toast(`«${esc(over.name)}»: الكمية أكبر من المتبقي في الأمر`, "e"); }
     $("#pv_ok", m).disabled = true;
     const rest = r2(total - paid), fd = $("#pv_dr", m).checked && paid > 0, credit = rest > 0.001 || fd, to = ($("#pv_to", m) || {}).value === "wh" ? "wh" : "shop";
-    const id = uid(), date = (() => { const dv = $("#pv_d", m).value, d = dv ? new Date(dv + "T12:00:00") : new Date(); return (isNaN(d) ? new Date() : d).toISOString(); })();
+    if (ed0) purInvUndo(ed0, "تعديل فاتورة شراء");
+    const id = ed0 ? ed0.id : uid(), date = (() => { const dv = $("#pv_d", m).value, d = dv ? new Date(dv + "T12:00:00") : new Date(); return (isNaN(d) ? new Date() : d).toISOString(); })();
     lines.forEach(l => receiveLine(disc > 0 ? { ...l, cost: Math.round(num(l.cost) * dF * 1e4) / 1e4 } : l, to, { date, supplier: sp.name, sid: sp.id, pay: credit ? "آجل" : "كاش", inv: id, invNo }));
     if (credit && paid > 0) S.supPayments.push({ id: uid(), sid: sp.id, date, amount: paid, note: `دفعة على فاتورة ${invNo || "شراء"}`, fromDrawer: fd, shiftId: fd ? ensureShift().id : "", user: currentUser.name, inv: id });
     S.purInvoices.push({ id, invNo, date, sid: sp.id, supplier: sp.name, ...(pvImg ? { img: pvImg } : {}), lines: lines.map(l => ({ pid: l.pid, name: l.name, qty: num(l.qty), cost: num(l.cost) })), ...(disc > 0 ? { sub, disc } : {}), total, paid, to, poId: po ? po.id : "", note: $("#pv_note", m).value.trim(), user: currentUser.name, dev: S.meta.deviceId });
     if (po) lines.forEach(l => { const pl = po.lines.find(x => x.pid === l.pid); pl.recv = r2(num(pl.recv) + num(l.qty)); });
-    audit("فاتورة شراء", `${sp.name}${invNo ? " #" + invNo : ""} — ${fmt(total)}${disc > 0 ? " بعد خصم " + fmt(disc) : ""} (مدفوع ${fmt(paid)})`, { k: "purchase", id });
-    save(); m.close(); toast(`اتسجلت فاتورة الشراء وزادت الأرصدة ✓${rest > 0.001 ? " — الباقي " + fmt(rest) + " على المورد" : ""}`, "s"); go(current);
+    audit(ed0 ? "تعديل فاتورة شراء" : "فاتورة شراء", `${ed0 ? "قبل: " + fmt(ed0.total) + " ← " : ""}${sp.name}${invNo ? " #" + invNo : ""} — ${fmt(total)}${disc > 0 ? " بعد خصم " + fmt(disc) : ""} (مدفوع ${fmt(paid)})`, { k: "purchase", id });
+    save(); m.close(); toast(ed0 ? `اتعدّلت فاتورة الشراء واتظبطت الكميات وحساب المورد ✓` : `اتسجلت فاتورة الشراء وزادت الأرصدة ✓${rest > 0.001 ? " — الباقي " + fmt(rest) + " على المورد" : ""}`, "s"); go(current);
   };
 }
 function poModal() {
@@ -2649,16 +2675,14 @@ function poListModal() {
 }
 function purListModal() {
   S.purInvoices = S.purInvoices || []; const rows = [...S.purInvoices].reverse().slice(0, 300);
-  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b>${x.disc ? `<div style="font-size:12px;color:var(--muted)">قبل الخصم ${fmt(x.sub)} • خصم ${fmt(x.disc)}</div>` : ""}</td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td style="white-space:nowrap"><button class="icon-btn" data-pw="${x.id}" title="ابعتها واتساب" style="color:#16A34A">${I("wa")}</button><button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
+  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b>${x.disc ? `<div style="font-size:12px;color:var(--muted)">قبل الخصم ${fmt(x.sub)} • خصم ${fmt(x.disc)}</div>` : ""}</td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td style="white-space:nowrap"><button class="icon-btn" data-pw="${x.id}" title="ابعتها واتساب" style="color:#16A34A">${I("wa")}</button>${x.poId ? "" : `<button class="icon-btn" data-pe="${x.id}" title="تعديل الفاتورة">${I("edit")}</button>`}<button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
   $$("[data-pw]", m).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); const x = S.purInvoices.find(y => y.id === b.dataset.pw); if (!x) return; const sp = S.suppliers.find(s => s.id === x.sid) || {};
     shareInvoice({ no: x.invNo || "—", date: x.date, customer: x.supplier, who: "المورد: ", ttl: "فاتورة شراء", phone: sp.phone, items: x.lines.map(l => ({ pid: l.pid, name: l.name, qty: l.qty, price: l.cost })), total: x.total, sub: x.sub || x.total, ...(x.disc ? { discount: x.disc } : {}), paid: x.paid, method: x.total - x.paid > 0 ? "آجل" : "" }); });
+  $$("[data-pe]", m).forEach(b => b.onclick = () => { const x = S.purInvoices.find(y => y.id === b.dataset.pe); if (!x) return; m.close(); purInvoiceModal(null, x); });
   $$("[data-dp]", m).forEach(b => b.onclick = async () => {
     const x = S.purInvoices.find(y => y.id === b.dataset.dp); if (!x) return;
     if (!(await ask(`مسح فاتورة الشراء من ${esc(x.supplier)} (${fmt(x.total)}) هينقص كميات البضاعة اللي دخلت بيها، ويشيل دينها من حساب المورد. متأكد؟`, "امسح الفاتورة"))) return;
-    S.purchases.filter(y => y.inv === x.id).forEach(y => { const p = prodById(y.pid); if (p) { if (y.to === "wh") p.wh = r2(num(p.wh) - y.qty); else p.stock = r2(num(p.stock) - y.qty); stockMove(p, y.to === "wh" ? 0 : -y.qty, y.to === "wh" ? -y.qty : 0, "مسح فاتورة شراء", x.invNo ? "فاتورة " + x.invNo : ""); } });
-    S.purchases = S.purchases.filter(y => y.inv !== x.id); S.supPayments = (S.supPayments || []).filter(y => y.inv !== x.id);
-    if (x.poId) { const po = (S.purOrders || []).find(o => o.id === x.poId); if (po) x.lines.forEach(l => { const pl = po.lines.find(z => z.pid === l.pid); if (pl) pl.recv = Math.max(0, r2(num(pl.recv) - l.qty)); }); }
-    S.purInvoices = S.purInvoices.filter(y => y !== x); audit("مسح فاتورة شراء", `${x.supplier}${x.invNo ? " #" + x.invNo : ""} — ${fmt(x.total)}`, { k: "purchase", id: x.id }); save(); m.close(); purListModal(); go(current);
+    purInvUndo(x, "مسح فاتورة شراء"); audit("مسح فاتورة شراء", `${x.supplier}${x.invNo ? " #" + x.invNo : ""} — ${fmt(x.total)}`, { k: "purchase", id: x.id }); save(); m.close(); purListModal(); go(current);
   });
 }
 function purReturnModal() {
@@ -2700,12 +2724,13 @@ function pSuppliers(el) {
     <div class="tools"><div class="search">${I("search")}<input class="inp" id="sq" placeholder="ابحث باسم المورد أو الموبايل..." value="${esc(supQuery)}"></div><button class="btn y" id="addS">${I("plus")} مورد جديد</button></div>
     <div class="card" style="padding:0;overflow:hidden">${rows.length ? `<table class="t"><tr><th>المورد</th><th>الموبايل</th><th>ليه عندنا</th><th></th></tr>${rows.map(({ c, bal }) => `<tr><td><b>${esc(c.name)}</b></td><td style="font-family:monospace">${esc(c.phone || "—")}</td>
       <td>${bal > 0 ? `<span class="badge b-out" style="font-size:13px">${fmt(bal)} ${esc(cur())}</span>` : bal < 0 ? `<span class="badge b-ok">عليه ${fmt(-bal)}</span>` : '<span class="badge b-gray">خالص ✓</span>'}</td>
-      <td style="white-space:nowrap"><button class="btn g sm" data-spay="${c.id}">دفع</button> <button class="btn sm" style="background:#FEE2E2;color:var(--red)" data-sdebt="${c.id}">+ مديونية</button> <button class="btn o sm" data-sopen="${c.id}">كشف حساب</button> <button class="icon-btn" data-sdel="${c.id}" title="مسح المورد">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">${I("folder")}<div>لسه مفيش موردين — بيتسجلوا لوحدهم لما تكتب اسم مورد في «البضاعة الداخلة»</div></div>`}</div>`;
+      <td style="white-space:nowrap"><button class="btn g sm" data-spay="${c.id}">دفع</button> <button class="btn sm" style="background:#FEE2E2;color:var(--red)" data-sdebt="${c.id}">+ مديونية</button> <button class="btn o sm" data-sopen="${c.id}">كشف حساب</button> <button class="btn sm" data-sedit="${c.id}">تعديل</button> <button class="icon-btn" data-sdel="${c.id}" title="مسح المورد">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">${I("folder")}<div>لسه مفيش موردين — بيتسجلوا لوحدهم لما تكتب اسم مورد في «البضاعة الداخلة»</div></div>`}</div>`;
   $("#sq").oninput = e => { supQuery = e.target.value.trim(); pSuppliers(el); $("#sq").focus(); $("#sq").setSelectionRange(99, 99); };
   $("#addS").onclick = () => supplierModal(null, () => pSuppliers(el));
   $$("[data-spay]", el).forEach(b => b.onclick = () => supPayModal(b.dataset.spay, () => pSuppliers(el)));
   $$("[data-sdebt]", el).forEach(b => b.onclick = () => supDebtModal(b.dataset.sdebt, () => pSuppliers(el)));
   $$("[data-sopen]", el).forEach(b => b.onclick = () => supStatementModal(b.dataset.sopen, () => pSuppliers(el)));
+  $$("[data-sedit]", el).forEach(b => b.onclick = () => { const c = S.suppliers.find(x => x.id === b.dataset.sedit); if (c) supplierModal(c, () => pSuppliers(el)); });
   $$("[data-sdel]", el).forEach(b => b.onclick = () => deleteSupplier(b.dataset.sdel, () => pSuppliers(el)));
 }
 function supplierModal(c, after) {
@@ -2716,7 +2741,7 @@ function supplierModal(c, after) {
     const n = $("#s_n", m).value.trim(); if (!n) return toast("اكتب الاسم", "e");
     if (S.suppliers.some(x => x.id !== c.id && !x.del && x.name === n)) return toast("في مورد بنفس الاسم", "e");
     const old = S.suppliers.find(x => x.id === c.id); c.name = n; c.phone = $("#s_p", m).value.trim(); c.address = $("#s_ad", m).value.trim(); c.taxNo = $("#s_tx", m).value.trim(); c.notes = $("#s_nt", m).value.trim();
-    if (old) { Object.assign(old, c); S.purchases.forEach(p => { if (p.sid === c.id) p.supplier = n; }); } else S.suppliers.push(c);
+    if (old) { Object.assign(old, c); S.purchases.forEach(p => { if (p.sid === c.id) p.supplier = n; }); (S.purInvoices || []).forEach(p => { if (p.sid === c.id) p.supplier = n; }); } else S.suppliers.push(c);
     const ob = isNew ? num(($("#s_o", m) || {}).value) : 0;
     if (ob > 0) S.supPayments.push({ id: uid(), sid: c.id, kind: "debt", date: new Date().toISOString(), amount: r2(ob), note: "رصيد سابق", user: currentUser.name });
     save(); m.close(); after && after();
