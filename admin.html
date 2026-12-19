@@ -654,6 +654,17 @@ const giftBadge = r => { const g = giftOf(r.dev); return g ? ` <span class="badg
 let UO = new Set();
 function unoffDevs() { const paidL = new Set(rows.filter(r => r.link && r.dev && entLic(r.dev)).map(r => r.link));
   return new Set(rows.filter(r => r.activated && r.dev && !entLic(r.dev) && !(isOwner() && ents[r.dev]) && !(r.link && paidL.has(r.link))).map(r => r.dev)); }
+function uoCard() {
+  if (!UO.size || !canEdit()) return ""; const ar = lang === "ar", L = rows.filter(r => UO.has(r.dev)).sort((a, b) => (+b.last || 0) - (+a.last || 0));
+  setTimeout(() => $$("[data-uook]").forEach(b => b.onclick = async () => { const dev = b.dataset.uook; if (!isOwner() || !confirm(ar ? `اعتماد الجهاز ${dev}؟ معناه إنك عارفه، وهيقدر يستخدم المزامنة ونسخة الأمان الأونلاين.` : `Approve ${dev}?`)) return;
+    b.disabled = true; const cur = ents[dev] || {}, uids = [...new Set([...(cur.uids || []), ...rows.filter(r => r.dev === dev).map(r => r._id)])].slice(-10), exp = cur.exp || Timestamp.fromMillis(ENT_FAR * 1000);
+    try { await setDoc(doc(db, "ent", dev), { uids, k: cur.k || "manual", exp, at: new Date().toISOString(), by: me || "", from: cur.from || "" }); ents[dev] = { ...cur, uids, k: cur.k || "manual", exp }; toast("✓"); renderTrack(); } catch (e) { console.error(e); b.disabled = false; toast(t("rulesFail")); } }), 0);
+  return `<div class="card" style="margin-bottom:12px;border:1px solid #F59E0B;background:#FFFBEB"><b>⚠ ${ar ? "أجهزة اتفعلت مش من خلالك" : "Devices activated outside the dashboard"} (${nf(UO.size)})</b>
+    <div class="mut" style="margin:4px 0 8px">${ar ? "بتقول إنها مفعّلة، بس مالهاش تفعيل من اللوحة ولا اعتماد منك ولا مربوطة بمحل إنت مفعّله. اعتمد اللي تعرفه، و🚫 لأي حد مش معروف." : "They show as activated without a dashboard activation or your approval."}</div>
+    <div class="tw"><table><thead><tr><th>${t("cDev")}</th><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cVer")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th></th></tr></thead><tbody>${L.map(r => { const sh = shopOf(r.dev) || {}; return `<tr>
+      <td class="mono">${esc(r.dev)}${revKind(r.dev) === "block" ? ` <span class="badge b-ex">${t("blkBadge")}</span>` : ""}</td><td>${esc(r.c.name || sh.name || r.linkName || "—")}<br><small class="mut">${esc(typeName(r.shopType))}</small></td><td>${esc(r.phone || r.c.phone || "—")}</td><td>${esc(r.version || "—")}</td>
+      <td>${r.first ? fDT(r.first) : "—"}</td><td>${r.last ? ago(r.last) : "—"}</td><td style="white-space:nowrap">${isOwner() ? `<button class="btn sm g" data-uook="${esc(r.dev)}">${ar ? "اعتماد" : "Approve"}</button> ${revKind(r.dev) === "block" ? "" : `<button class="btn sm" data-blk="${esc(r.dev)}" title="${t("blkTip")}">🚫</button>`}` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
+}
 const unoffBadge = r => UO.has(r.dev) ? ` <span class="badge" style="background:#FEF3C7;color:#B45309;border:1px solid #F59E0B" title="${lang === "ar" ? "الجهاز ده بيقول إنه مفعّل، بس مالوش تفعيل من اللوحة ولا اعتماد منك ولا مربوط بمحل إنت مفعّله. ممكن كود قديم أو نسخة متعدّلة." : "Shows as activated, but not activated or approved from this dashboard."}">⚠</span>` : "";
 const revBadge = r => { const k = revKind(r.dev); return unoffBadge(r) + k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">${t("blkBadge")}</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="${t("revSoonTip")}">⏳ ${t("deactB")}</span>` : ""; };
 const revBtns = r => { const k = revKind(r.dev); if (k === "block") return `<button class="btn sm r" data-blk="${esc(r.dev)}">${t("unblock")}</button>`;
@@ -748,6 +759,7 @@ function renderTrack() {
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
       ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
     ${entPanel(real)}
+    ${uoCard()}
     ${(() => { const lg = real.filter(r => r.sv === 1 && live3(r)), by = {}; real.filter(r => r.activated && live3(r) && r.dev).forEach(r => { (by[r.dev] = by[r.dev] || []).push(r); }); const dup = Object.keys(by).filter(d => by[d].length > 1);
       return (lg.length ? `<div class="warn" style="margin-bottom:10px">🔓 ${nf(lg.length)} ${lang === "ar" ? "جهاز لسه على ربط أجهزة قديم مش متأمّن (اتفتحوا آخر 3 أيام). لما الرقم ده يقرّب من الصفر، انشر قواعد 1.10.20 الخطوة التانية." : "devices still on old unsecured device linking (seen in 3 days). When this is near zero, publish rules 1.10.20 step 2."}</div>` : "")
         + (dup.length ? `<div class="warn" style="margin-bottom:10px">👥 ${lang === "ar" ? "رقم جهاز مفعّل شغال على أكتر من جهاز في نفس الوقت (ممكن حد نسخ التفعيل):" : "Activated device number running on more than one device (activation may be copied):"} ${dup.map(d => `<b>${esc(d)}</b> (${by[d].length})`).join("، ")}</div>` : ""); })()}
