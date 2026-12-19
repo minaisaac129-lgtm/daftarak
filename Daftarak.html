@@ -1256,7 +1256,7 @@ function pPos(el) {
         <div class="row${payMethod === "آجل" || payMethod === "مقسّم" ? "" : " hide"}" id="dueRow" style="margin-bottom:8px;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px;white-space:nowrap">📅 ميعاد السداد</b><input class="inp" id="dueD" type="date" style="flex:1;min-width:120px;padding:6px 8px">${[30, 60].map(d => `<button type="button" class="btn o sm" data-dd="${d}" style="padding:6px 8px">${d} يوم</button>`).join("")}<div id="dueH" style="width:100%;font-size:11.5px;color:var(--muted);line-height:1.5"></div></div>
         <div class="change" id="chg"></div>
         <input class="inp" id="invNote" placeholder="ملحوظة على الفاتورة (ضمان، ضريبة...) — اختياري" style="margin-top:6px">
-        ${bdOwner() ? `<div style="margin-top:4px;font-size:12px"><a href="#" id="invDtL" style="color:var(--muted)">📆 فاتورة بتاريخ قديم؟</a><div class="row hide" id="invDtR" style="gap:6px;align-items:center;margin-top:4px"><b style="white-space:nowrap">📆 تاريخ الفاتورة</b><input class="inp" id="invDt" type="date" max="${dkey(new Date())}" style="flex:1;padding:6px 8px"><button type="button" class="btn o sm" id="invDtX">النهارده</button></div><div id="invDtH" style="color:var(--orange);margin-top:2px"></div></div>` : ""}
+        ${bdOwner() ? `<div style="margin-top:4px;font-size:12px"><a href="#" id="invDtL" style="color:var(--muted)">📆 فاتورة بتاريخ قديم؟</a><div class="row hide" id="invDtR" style="gap:6px;align-items:center;margin-top:4px"><b style="white-space:nowrap">📆 تاريخ الفاتورة</b><input class="inp" id="invDt" type="date" max="${dkey(new Date())}" style="flex:1;padding:6px 8px"><button type="button" class="btn o sm" id="invDtX">النهارده</button></div><select class="inp hide" id="invDtM" style="margin-top:4px;padding:6px 8px"><option value="">فلوس الفاتورة دي تبان إمتى؟ اختار</option><option value="day">📆 تبان في يوم التاريخ ده (تقاريره، ومش في درج النهارده)</option><option value="today">💵 تبان النهارده (في درج الوردية وتقارير النهارده)</option></select><div id="invDtH" style="color:var(--orange);margin-top:2px"></div></div>` : ""}
         <div class="row" style="margin-top:6px"><button class="btn g lg" style="flex:1" id="payPrint">${I("print")} دفع وطباعة <span style="font-size:11px;opacity:.7">F9</span></button>
         <button class="btn o lg" id="payOnly" title="دفع من غير طباعة">${I("save")}</button>${paperSel("posPaper")}</div>
       </div>
@@ -1289,10 +1289,11 @@ function pPos(el) {
   $("#dueD").addEventListener("input", () => { $("#dueD").dataset.man = $("#dueD").value ? "1" : ""; dueFill(); });
   $$("[data-dd]", el).forEach(b => b.onclick = () => { $("#dueD").value = addDaysK(invBase(), +b.dataset.dd); $("#dueD").dataset.man = "1"; dueFill(); });
   dueFill();
-  if ($("#invDtL")) { const hint = () => { const v = invBackDate(); $("#invDtH").textContent = v ? `الفاتورة هتتسجل بتاريخ ${dueShow(v)}: في تقارير اليوم ده، ومش هتدخل في درج الوردية الحالية` : ""; $("#invDtL").style.fontWeight = v ? "800" : ""; };
+  if ($("#invDtL")) { const hint = () => { const v = invBackDate(), md = $("#invDtM").value; $("#invDtM").classList.toggle("hide", !v); $("#invDtH").textContent = !v ? "" : md === "today" ? `الفاتورة هيتكتب عليها ${dueShow(v)}، وفلوسها هتدخل في درج الوردية وتقارير النهارده` : md === "day" ? `الفاتورة هتتسجل بتاريخ ${dueShow(v)}: في تقارير اليوم ده، ومش هتدخل في درج النهارده` : "اختار فلوسها تبان النهارده ولا في يوم التاريخ ده"; $("#invDtL").style.fontWeight = v ? "800" : ""; };
+    $("#invDtM").addEventListener("change", hint);
     $("#invDtL").onclick = e => { e.preventDefault(); $("#invDtR").classList.toggle("hide"); hint(); dueFill(); };
     $("#invDt").addEventListener("input", () => { if ($("#invDt").value > dkey(new Date())) $("#invDt").value = dkey(new Date()); hint(); dueFill(); });
-    $("#invDtX").onclick = () => { $("#invDt").value = ""; $("#invDtR").classList.add("hide"); hint(); dueFill(); }; }
+    $("#invDtX").onclick = () => { $("#invDt").value = ""; $("#invDtM").value = ""; $("#invDtR").classList.add("hide"); hint(); dueFill(); }; }
   $("#disc").oninput = e => { cartDisc = num(e.target.value); drawCart(); };
   $("#paid").oninput = drawChange; drawSplit();
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
@@ -1533,6 +1534,7 @@ function drawChange() {
   el.textContent = paid ? (paid >= tot ? `الباقي للعميل: ${fmt(paid - tot)} ${cur()}` : `ناقص: ${fmt(tot - paid)} ${cur()}`) : "";
 }
 function checkout(print) {
+  if (invBackDate() && !$("#invDtM").value) { $("#invDtM").focus(); return toast("اختار فلوس الفاتورة القديمة تبان النهارده ولا في يوم التاريخ", "e"); }
   if (!cart.length) return toast("الفاتورة فاضية", "e");
   if (!canSell()) return activationModal();
   const sub = cart.reduce((a, c) => a + c.qty * c.price, 0);
@@ -1567,7 +1569,10 @@ function checkout(print) {
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); vAdj(p, x.v, -bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
   inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   { const nt = $("#invNote"); if (nt && nt.value.trim()) { inv.note = nt.value.trim(); nt.value = ""; } }
-  { const bd = invBackDate(); if (bd) { const n0 = new Date(), d = new Date(bd + "T00:00:00"); d.setHours(n0.getHours(), n0.getMinutes(), n0.getSeconds()); inv.date = d.toISOString(); inv.shiftId = ""; inv.bd = n0.toISOString(); audit("فاتورة بتاريخ قديم", `#${inv.no} بتاريخ ${bd} — ${fmt(inv.total)} ${inv.method}`); } }
+  { const bd = invBackDate(); if (bd) { const n0 = new Date(), md = $("#invDtM").value; inv.bd = n0.toISOString();
+    if (md === "today") inv.dd = bd;   // الفلوس النهارده (درج + تقارير)، والتاريخ القديم مكتوب على الفاتورة بس
+    else { const d = new Date(bd + "T00:00:00"); d.setHours(n0.getHours(), n0.getMinutes(), n0.getSeconds()); inv.date = d.toISOString(); inv.shiftId = ""; }
+    audit("فاتورة بتاريخ قديم", `#${inv.no} بتاريخ ${bd} — ${fmt(inv.total)} ${inv.method} — الفلوس ${md === "today" ? "النهارده" : "في يوم التاريخ"}`); } }
   setDue(inv); { const dd = $("#dueD"); if (dd && dd.value && !$("#dueRow").classList.contains("hide") && creditOf(inv) > 0.001) inv.due = dd.value; }
   trialAdd(); S.invoices.push(inv); save(); statsSale(); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
@@ -1599,7 +1604,7 @@ function receiptHTML(inv) {
     <h2>${esc(st.storeName || "اسم المحل")}</h2>
     ${st.address ? `<div class="s">${esc(st.address)}</div>` : ""}${st.phone ? `<div class="s">ت: ${esc(st.phone)}</div>` : ""}
     ${st.crNo || st.taxNo ? `<div class="s">${st.crNo ? `س.ت: ${esc(st.crNo)}` : ""}${st.crNo && st.taxNo ? " &nbsp;•&nbsp; " : ""}${st.taxNo ? `ب.ض: ${esc(st.taxNo)}` : ""}</div>` : ""}
-    <hr><div class="tot"><b>${inv.mi ? "فاتورة صيانة" : "فاتورة"} رقم: ${invLabel(inv)}</b><span>${dshow(inv.date)} ${tshow(inv.date)}</span></div>
+    <hr><div class="tot"><b>${inv.mi ? "فاتورة صيانة" : "فاتورة"} رقم: ${invLabel(inv)}</b><span>${inv.dd ? dueShow(inv.dd) : dshow(inv.date) + " " + tshow(inv.date)}</span></div>
     ${inv.customer ? `<div class="tot"><span>العميل: ${esc(inv.customer)}</span></div>` : ""}
     ${inv.user && (S.users || []).length ? `<div class="tot"><span>الكاشير: ${esc(inv.user)}</span></div>` : ""}
     ${inv.status === "returned" ? `<div class="wm">مرتجع</div>` : ""}
@@ -4905,7 +4910,7 @@ async function invoicePNG(inv) {
   cx.fillStyle = "#FACC15"; const tb = 220; cx.beginPath(); cx.roundRect(W / 2 - tb / 2, 160 + hy, tb, 52, 26); cx.fill(); cx.fillStyle = "#0F2744"; cx.font = F(28, 800); cx.fillText(inv.ttl || (inv.status === "returned" ? "فاتورة مرتجع" : "فاتورة"), W / 2, 196 + hy);
   let y = top + 30; cx.fillStyle = "#fff"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 100, 18); cx.fill();
   cx.textAlign = "right"; cx.fillStyle = "#0F2744"; cx.font = F(32, 800); cx.fillText(`فاتورة رقم ${invLabel(inv)}`, W - P - 24, y + 46); cx.font = F(22); cx.fillStyle = "#64748B"; cx.fillText(inv.customer ? (inv.who || "العميل: ") + inv.customer : "", W - P - 24, y + 82);
-  cx.textAlign = "left"; cx.fillText(dshow(inv.date), P + 24, y + 46); cx.fillText(tshow(inv.date), P + 24, y + 82);
+  cx.textAlign = "left"; cx.fillText(inv.dd ? dueShow(inv.dd) : dshow(inv.date), P + 24, y + 46); if (!inv.dd) cx.fillText(tshow(inv.date), P + 24, y + 82);
   y += 124; const xs = []; let xr = W - P; cols.forEach(cl => { xs.push([xr - cl.w, xr]); xr -= cl.w; });
   cx.fillStyle = "#0F2744"; cx.beginPath(); cx.roundRect(P, y, W - 2 * P, 60, [14, 14, 0, 0]); cx.fill();
   cx.fillStyle = "#fff"; cx.font = F(24, 700); cx.textAlign = "center"; ["الصنف", "الكمية", "السعر", "الإجمالي"].forEach((h, i) => cx.fillText(h, (xs[i][0] + xs[i][1]) / 2, y + 39));
