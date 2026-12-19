@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.21";
+const VERSION = "1.10.22";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -4271,10 +4271,11 @@ function jobModal(x0) {
       <div class="full"><label class="f">🔩 قطع الغيار المصروفة</label><div id="j_pt"></div><button class="btn o sm" type="button" id="j_pa" style="margin-top:6px">${I("plus")} قطعة</button><datalist id="j_prl">${prods.map(p => `<option value="${esc(p.name)}">رصيد ${fmt(p.stock)}</option>`).join("")}</datalist></div>
       <div><label class="f">المصنعية</label><input class="inp" type="number" min="0" id="j_lb" value="${x.labor}"></div>
       <div><label class="f">العربون</label><div class="row" style="gap:6px"><input class="inp" type="number" min="0" id="j_dp" value="${depSum(x) || ""}" placeholder="0" style="flex:1">${depSel("j_dm", x)}</div></div>
+      <div class="full" style="font-size:12.5px;color:var(--muted);margin-top:-6px">💡 العربون هنا للي العميل دفعه مقدم بس. الحساب نفسه (كاش أو 📒 آجل على العميل أو أي طريقة) بيتعمل من «✅ تسليم وحساب».</div>
       <div><label class="f">الحالة</label><select class="inp" id="j_st">${Object.entries(JST).filter(([k]) => k !== "out" || x.st === "out").map(([k, [n]]) => `<option value="${k}"${k === x.st ? " selected" : ""}>${n}</option>`).join("")}</select></div>
       <div class="full banner b" style="margin:0" id="j_tot"></div>
       ${done ? `<div class="full banner y" style="margin:0">اتحاسبت في فاتورة #${x.invNo}${x.method === "آجل" ? ` (آجل على ${esc(x.cust)})` : ""}. لو محتاج تعدّل، اعمل مرتجع للفاتورة من «الفواتير».</div>` : ""}</div>`,
-    foot: done ? `<button class="btn o" id="j_pr">${I("print")} طباعة</button>` : `<button class="btn p" id="j_sv">${I("save")} حفظ</button><button class="btn o" id="j_pr">${I("print")} حفظ واطبع</button>${isNew ? "" : `<button class="btn y" id="j_out">✅ تسليم وحساب</button>`}${!isNew && x.phone ? `<a class="btn g" style="text-decoration:none" target="_blank" href="${jWa(x)}">${I("wa")}</a>` : ""}` });
+    foot: done ? `<button class="btn o" id="j_pr">${I("print")} طباعة</button>` : `<button class="btn p" id="j_sv">${I("save")} حفظ</button><button class="btn o" id="j_pr">${I("print")} حفظ واطبع</button><button class="btn y" id="j_out">✅ تسليم وحساب${isNew ? " (كاش أو آجل)" : ""}</button>${!isNew && x.phone ? `<a class="btn g" style="text-decoration:none" target="_blank" href="${jWa(x)}">${I("wa")}</a>` : ""}` });
   const setMt = k => { x.mt = k; $$("[data-mt]", m).forEach(b => b.classList.toggle("on", b.dataset.mt === k)); $("#j_plw", m).style.display = k === "ext" ? "" : "none"; $("#j_ow", m).style.display = k === "ovh" ? "" : "none"; };
   $$("[data-mt]", m).forEach(b => b.onclick = () => !done && setMt(b.dataset.mt)); setMt(x.mt);
   const tot = () => { x.labor = num($("#j_lb", m).value); $("#j_tot", m).innerHTML = `قطع غيار <b>${fmt(jParts(x))}</b> + شغل ومصنعية <b>${fmt(jWork(x))}</b> = الإجمالي <b>${fmt(jTot(x))} ${cur()}</b>${num($("#j_dp", m).value) > 0 ? ` — العربون ${fmt(num($("#j_dp", m).value))} والباقي <b>${fmt(jTot(x) - num($("#j_dp", m).value))}</b>` : ""}`; };
