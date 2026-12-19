@@ -1,9 +1,10 @@
 {
-  "version": "1.10.17",
+  "version": "1.10.18",
   "notes": [
-    "✏️ تقدر تعدّل أوامر الشراء وفواتير الشراء اللي جاية منها",
-    "🧾 خصم المورد في فاتورة الشراء، والحساب بيتسجّل على الصافي",
-    "✏️ تقدر تعدّل فاتورة الشراء والمورد بعد الحفظ"
+    "📅 مدة سداد للآجل لكل عميل، وتقرير المستحق والمتأخر",
+    "💵 الكاش منفصل عن الآجل في الرئيسية والتقارير وتقفيل الوردية",
+    "🚜 نوع نشاط معدات ثقيلة، وبحث أذكى برقم القطعة وأي جزء من الاسم",
+    "➕ مصنعية أو خدمة في الفاتورة، وإخفاء أقسام من القايمة"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -24,5 +25,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.17.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.18.json"
 }
