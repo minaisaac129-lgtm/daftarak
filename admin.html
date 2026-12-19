@@ -569,6 +569,8 @@ document.addEventListener("click", e => { const a = e.target.closest && e.target
 /* ================= tracking ================= */
 function status(r) {
   if (r.activated) return ["sAct", "b-ok", "act"];
+  /* التجربة 5 أيام من أول تشغيل، فبنحسب الباقي من التاريخ ومش بنستنى الجهاز يفتح تاني ويبلّغ */
+  if (r.first && !isNaN(r.first)) { const dl = Math.max(0, 5 - Math.floor((Date.now() - r.first.getTime()) / 864e5)); if (r.daysLeft == null || dl < r.daysLeft) r.daysLeft = dl; if (!dl) r.expired = true; }
   if (r.expired) return ["sExp", "b-ex", "exp"];
   if ((r.daysLeft ?? 9) <= 1 || (r.invLeft ?? 99) <= 5) return ["sSoon", "b-soon", "soon"];
   return ["sTrial", "b-tr", "trial"];
