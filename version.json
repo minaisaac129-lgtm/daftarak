@@ -1,6 +1,7 @@
 {
-  "version": "1.10.16",
+  "version": "1.10.17",
   "notes": [
+    "✏️ تقدر تعدّل أوامر الشراء وفواتير الشراء اللي جاية منها",
     "🧾 خصم المورد في فاتورة الشراء، والحساب بيتسجّل على الصافي",
     "✏️ تقدر تعدّل فاتورة الشراء والمورد بعد الحفظ"
   ],
@@ -23,5 +24,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.16.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.17.json"
 }
