@@ -1,8 +1,8 @@
 {
-  "version": "1.10.14",
+  "version": "1.10.15",
   "notes": [
-    "⚡ البرنامج بقى أخف على النت وأسرع في الخلفية",
-    "🔗 ربط الأجهزة بقى يقولك لو السيرفر مش متاح بدل ما يفضل مستني"
+    "🔎 في فاتورة الشراء، اكتب جزء من اسم الصنف أو الباركود وهتلاقي قايمة تختار منها",
+    "⚡ البرنامج بقى أخف على النت وأسرع في الخلفية"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -23,5 +23,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.14.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.15.json"
 }
