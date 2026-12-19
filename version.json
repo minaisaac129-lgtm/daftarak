@@ -1,12 +1,12 @@
 {
-  "version": "1.10.23",
+  "version": "1.10.24",
   "notes": [
+    "🔒 حماية أقوى لبرنامجك: النسخة بتتأكد إنها أصلية، والمزامنة ونسخة الأمان الأونلاين بقوا أأمن",
     "🧾 تعديل الفاتورة بقى فيه آجل بحساب العميل وميعاد السداد",
     "🛠️ بعد مرتجع فاتورة الصيانة تقدر تعدّلها وتحاسبها تاني",
     "🗂️ الربح لكل قسم في التقارير",
     "📆 فاتورة بتاريخ قديم للمالك: وتختار فلوسها تبان النهارده ولا في يومها",
-    "🛠️ تسليم وحساب (كاش أو آجل) بيظهر في الصيانة الجديدة كمان",
-    "🚜 المعدات الثقيلة: القطعة بتركب على الماركة والموديل بس"
+    "🛠️ تسليم وحساب (كاش أو آجل) بيظهر في الصيانة الجديدة كمان"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -27,5 +27,8 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.23.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.24.json",
+  "sigs": {
+    "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA=="
+  }
 }

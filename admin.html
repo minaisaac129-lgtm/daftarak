@@ -481,13 +481,23 @@ const INSTC = "df_admin_inst1", INST_MARGIN = 2 * 3600e3, INST_FULL = 24 * 3600e
 const tsEnc = v => v instanceof Timestamp ? { __ts: [v.seconds, v.nanoseconds] } : Array.isArray(v) ? v.map(tsEnc) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tsEnc(x)])) : v;
 const tsDec = v => !v || typeof v !== "object" ? v : Array.isArray(v) ? v.map(tsDec) : Array.isArray(v.__ts) && Object.keys(v).length === 1 ? new Timestamp(v.__ts[0], v.__ts[1]) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, tsDec(x)]));
 let instCache = null;
+/* 1.10.24: سجلات الأجهزة (dv) = أنهي install شغال بأنهي رقم جهاز. بتتقري كلها مرة في اليوم وبعدها الجديد بس */
+const DVC = "df_admin_dv1"; let dvCache = null, dvs = {}, ents = {}, entBusy = false;
+async function dvFetch(local) {
+  if (!dvCache) { try { const c = JSON.parse(localStorage.getItem(DVC) || "null"); if (c && c.who === me) dvCache = c; } catch {} }
+  if (local && dvCache) return dvCache.docs;
+  const now = Date.now(), toM = v => v && v.toMillis ? v.toMillis() : 0;
+  if (!dvCache || now - dvCache.full > 24 * 3600e3) { const s = await getDocs(collection(db, "dv")), docs = {}; s.forEach(d => { const x = d.data(); docs[d.id] = { dev: x.dev, c: toM(x.c), fr: toM(x.fr) }; }); dvCache = { who: me, at: now, full: now, docs }; }
+  else { const s = await getDocs(query(collection(db, "dv"), where("c", ">", Timestamp.fromMillis(dvCache.at - 600e3)))); s.forEach(d => { const x = d.data(); dvCache.docs[d.id] = { dev: x.dev, c: toM(x.c), fr: toM(x.fr) }; }); dvCache.at = now; }
+  try { localStorage.setItem(DVC, JSON.stringify(dvCache)); } catch {} return dvCache.docs;
+}
 function instLoadCache() { try { const c = JSON.parse(localStorage.getItem(INSTC) || "null"); if (c && c.docs && c.at && c.who === me) return { at: c.at, full: c.full || 0, docs: tsDec(c.docs) }; } catch {} return null; }
 function instSaveCache() { try { localStorage.setItem(INSTC, JSON.stringify({ who: me, at: instCache.at, full: instCache.full, docs: tsEnc(instCache.docs) })); } catch { try { localStorage.removeItem(INSTC); } catch {} } }
 function instForget(id) { if (instCache && instCache.docs[id]) { delete instCache.docs[id]; instSaveCache(); } }
 /* 1.10.14: العملاء والتراخيص والإيقافات والفريق والإشعارات كمان بتتحفظ في المتصفح.
    العملاء والتراخيص: كل كتابة من اللوحة بتحط upd، فالتحديث بيجيب اللي اتغير بس (قراءة كاملة مرة في اليوم).
    الباقي (مالوش حقل وقت): بيتقري كامل لو النسخة أقدم من مدتها. وبعد أي زرار السطر بيتعدّل محلياً من غير قراءة. «تحديث كامل» بيجيب كل حاجة من الأول. */
-const COLC = "df_admin_col1", COL_INC = { customers: 1, licenses: 1 }, COL_TTL = { customers: 24 * 3600e3, licenses: 24 * 3600e3, revocations: 6 * 3600e3, admins: 6 * 3600e3, pushq: 5 * 60e3 }, COL_MARGIN = 10 * 60e3;
+const COLC = "df_admin_col1", COL_INC = { customers: 1, licenses: 1 }, COL_TTL = { customers: 24 * 3600e3, licenses: 24 * 3600e3, revocations: 6 * 3600e3, admins: 6 * 3600e3, pushq: 5 * 60e3, ent: 6 * 3600e3 }, COL_MARGIN = 10 * 60e3;
 let colCache = null;
 function colLoad() { if (colCache) return colCache; try { const c = JSON.parse(localStorage.getItem(COLC) || "null"); if (c && c.who === me && c.cols) { colCache = Object.fromEntries(Object.entries(c.cols).map(([k, v]) => [k, { ...v, docs: tsDec(v.docs) }])); return colCache; } } catch {} return colCache = {}; }
 function colSave() { try { localStorage.setItem(COLC, JSON.stringify({ who: me, cols: Object.fromEntries(Object.entries(colCache || {}).map(([k, v]) => [k, { ...v, docs: tsEnc(v.docs) }])) })); } catch { try { localStorage.removeItem(COLC); } catch {} } }
@@ -536,11 +546,65 @@ async function reload(redraw, local) {
     rows.sort((a, b) => (b.last || 0) - (a.last || 0));
     revoked = {}; try { Object.assign(revoked, await colFetch("revocations", local)); } catch {}
     lics = {}; try { Object.assign(lics, await colFetch("licenses", local)); } catch {}
+    if (isOwner()) { ents = {}; try { Object.assign(ents, await colFetch("ent", local)); } catch {} try { dvs = await dvFetch(local); } catch {} }
     buildShops(); lifeFix();
     if (isOwner()) { members = []; try { Object.entries(await colFetch("admins", local)).forEach(([id, d]) => members.push({ email: id, ...d })); } catch {} }
     lastLoad = new Date(); stamp();
   } finally { setRefLabel(false); }
   if (redraw) show(tab);
+  if (isOwner() && !local) entAuto().then(n => { if (n && tab === "track") show(tab); }).catch(e => console.error("ent", e));
+}
+/* ===== 1.10.24: الاعتراف بالأجهزة على السيرفر (ent) ===== */
+const ENT_FAR = 4102444800, ENT_LIVE = 14 * 864e5, ENT_SEATS = 2;
+function entLic(dev) { const l = lics[dev]; if (!l) return null; const now = Date.now() / 1000;
+  if (l.key) { const k = String(l.key); if (/^DF2\./.test(k)) { const p = tokPl(k); if (p && !p.tr && String(p.d).toUpperCase() === dev && (!p.x || p.x > now)) return { k: "paid", exp: p.x || 0 }; } else return { k: "paid", exp: 0 }; }
+  const g = tokPl(l.tkey); if (g && g.tr && g.g && g.x > now) return { k: "gift", exp: g.x };
+  return null; }
+function entPlan() {
+  const now = Date.now(), lastOf = {}, byDev = {}, add = (dev, uid, last) => { if (!dev || !uid) return; const a = byDev[dev] = byDev[dev] || {}; a[uid] = Math.max(a[uid] || 0, last || 0); };
+  rows.forEach(r => add(r.dev, r._id, +r.last || 0)); Object.entries(dvs).forEach(([u, x]) => add(x.dev, u, x.c || 0));
+  const live = dev => Object.entries(byDev[dev] || {}).filter(([, l]) => now - l < ENT_LIVE).map(([u]) => u);
+  const grants = [], need = [], covered = new Set(), entU = d => (ents[d] && Array.isArray(ents[d].uids) ? ents[d].uids : []);
+  const plan = (dev, info, from) => { const cur = entU(dev), lv = live(dev), exp = info.exp || ENT_FAR, curExp = ents[dev] && ents[dev].exp && ents[dev].exp.toMillis ? Math.round(ents[dev].exp.toMillis() / 1000) : 0;
+    let uids = cur.slice(); const fresh = lv.filter(u => !cur.includes(u));
+    if (!cur.length) { if (lv.length === 1) uids = lv; else if (!lv.length) { const all = Object.entries(byDev[dev] || {}).sort((a, b) => b[1] - a[1]); if (all.length) uids = [all[0][0]]; } else fresh.forEach(u => need.push({ dev, uid: u, why: "dup" })); }
+    else if (fresh.length) { if (!cur.some(u => lv.includes(u)) && fresh.length === 1) uids = cur.concat(fresh).slice(-10); else fresh.forEach(u => need.push({ dev, uid: u, why: "dup" })); }
+    covered.add(dev);
+    if (uids.length && (uids.join() !== cur.join() || curExp !== exp || (ents[dev] && ents[dev].k !== info.k && ents[dev].k !== "manual"))) grants.push({ dev, uids, k: ents[dev] && ents[dev].k === "manual" ? "manual" : info.k, exp, from: from || "" }); };
+  const paidDevs = [];
+  Object.keys(lics).forEach(dev => { if (revKind(dev)) return; const i = entLic(dev); if (!i) return; plan(dev, i); paidDevs.push([dev, i]); });
+  /* الأجهزة المربوطة بمحل جهاز مدفوع (نفس رابط المحل): أول جهازين بياخدوا نفس التفعيل */
+  const linkPaid = {};
+  paidDevs.forEach(([dev, i]) => { const links = new Set(rows.filter(r => r.dev === dev && r.link).map(r => r.link)); if (!links.size) return; links.forEach(l => linkPaid[l] = 1);
+    const seats = [...new Set(rows.filter(r => r.link && links.has(r.link) && r.dev && r.dev !== dev && !entLic(r.dev) && !revKind(r.dev)).sort((a, b) => (+a.first || 9e15) - (+b.first || 9e15)).map(r => r.dev))];
+    seats.slice(0, ENT_SEATS).forEach(sd => { if (!ents[sd] || ents[sd].k === "seat") plan(sd, { k: "seat", exp: i.exp }, dev); else covered.add(sd); }); });
+  Object.keys(ents).forEach(d => covered.add(d));
+  /* مفعّل على جهازه ومالوش اعتماد هنا: يا كود قديم من غير سيرفر، يا نسخة متعدّلة. القرار لمينا */
+  rows.filter(r => r.activated && r.dev && now - (+r.last || 0) < ENT_LIVE && !covered.has(r.dev) && !revKind(r.dev) && !(r.link && linkPaid[r.link] && r.sv === 2))
+    .forEach(r => { if (!need.some(n => n.uid === r._id)) need.push({ dev: r.dev, uid: r._id, why: "nolic" }); });
+  return { grants, need, paidDevs };
+}
+async function entAuto() {
+  if (entBusy || !isOwner() || !rows.length) return 0; entBusy = true; let n = 0;
+  try { const { grants } = entPlan(); for (const g of grants.slice(0, 60)) { try { await setDoc(doc(db, "ent", g.dev), { uids: g.uids, k: g.k, exp: Timestamp.fromMillis(g.exp * 1000), at: new Date().toISOString(), by: me || "", from: g.from || "" }); ents[g.dev] = { uids: g.uids, k: g.k, exp: Timestamp.fromMillis(g.exp * 1000), from: g.from }; n++; } catch (e) { console.error("ent write", g.dev, e); break; } } }
+  finally { entBusy = false; } return n;
+}
+function entPanel(real) {
+  if (!isOwner()) return "";
+  const { need, paidDevs } = entPlan(), now = Date.now(), lv = r => now - (+r.last || 0) < ENT_LIVE, ar = lang === "ar";
+  const liveRows = real.filter(lv), recog = liveRows.filter(r => ents[r.dev] && (ents[r.dev].uids || []).includes(r._id) && (!ents[r.dev].exp || ents[r.dev].exp.toMillis() > now)).length;
+  const actLive = liveRows.filter(r => r.activated).length, chg = liveRows.filter(r => r.it === 2), vOld = v => { const a = String(v || "0").split(".").map(Number); return (a[0] * 1e6 + (a[1] || 0) * 1e3 + (a[2] || 0)) < 1010024; };
+  const oldLinkedTrial = liveRows.filter(r => !r.activated && r.sv && vOld(r.version)).length, oldAll = liveRows.filter(r => vOld(r.version)).length, ready = !need.length && !oldLinkedTrial;
+  const row = (x, i) => { const r = rows.find(y => y._id === x.uid) || {}; return `<tr><td class="mono">${esc(x.dev)}</td><td>${x.why === "dup" ? (ar ? "رقم الجهاز ده شغال على جهاز تاني كمان" : "this number is also live on another install") : (ar ? "مفعّل على جهازه ومالوش تفعيل من اللوحة (كود قديم أو نسخة متعدّلة)" : "activated on the device, no dashboard activation (old code or edited copy)")}</td><td>${esc(r.version || "—")}${r.it === 2 ? " ⚠" : ""}</td><td>${r.last ? ago(r.last) : "—"}</td><td style="white-space:nowrap"><button class="btn sm g" data-entok="${i}">${ar ? "اعتماد" : "Approve"}</button> <button class="btn sm" data-blk="${esc(x.dev)}" title="${t("blkTip")}">🚫</button></td></tr>`; };
+  setTimeout(() => $$("[data-entok]").forEach(b => b.onclick = async () => { const x = need[+b.dataset.entok]; if (!x || !confirm(ar ? `اعتماد الجهاز ${x.dev} على السيرفر؟ هيقدر يستخدم المزامنة ونسخة الأمان الأونلاين.` : `Approve ${x.dev} on the server?`)) return;
+    b.disabled = true; const cur = ents[x.dev] || {}, uids = [...new Set([...(cur.uids || []), x.uid])].slice(-10), exp = cur.exp || Timestamp.fromMillis(ENT_FAR * 1000);
+    try { await setDoc(doc(db, "ent", x.dev), { uids, k: cur.k || "manual", exp, at: new Date().toISOString(), by: me || "", from: cur.from || "" }); ents[x.dev] = { ...cur, uids, k: cur.k || "manual", exp }; toast("✓"); renderTrack(); } catch (e) { console.error(e); b.disabled = false; toast(t("rulesFail")); } }), 0);
+  return `<div class="card" style="margin-bottom:12px;border:1px solid ${ready ? "#86EFAC" : "#FCD34D"}"><b>🛡️ ${ar ? "حماية السيرفر (1.10.24)" : "Server protection (1.10.24)"}</b>
+    <div class="mut" style="margin:6px 0;line-height:1.9">${ar ? `${nf(recog)} جهاز شغال معترف بيه على السيرفر، من ${nf(actLive)} مفعّلين شغالين آخر 14 يوم · ${nf(paidDevs.length)} رقم جهاز مدفوع · ${nf(Object.keys(dvs).length)} جهاز سجّل نفسه · ${nf(oldAll)} شغالين لسه على نسخة أقدم من 1.10.24` : `${nf(recog)} live installs recognised of ${nf(actLive)} activated · ${nf(paidDevs.length)} paid numbers · ${nf(Object.keys(dvs).length)} device records · ${nf(oldAll)} on versions before 1.10.24`}</div>
+    ${need.length ? `<div class="warn" style="margin:6px 0">${ar ? `${nf(need.length)} جهاز محتاج قرارك: اعتمده لو ده عميلك، أو 🚫 لو مش معروف. لحد ما تقرر، الخطوة B تقفل عليه المزامنة والنسخ الأونلاين بس (بياناته على جهازه زي ما هي).` : `${nf(need.length)} devices need your decision.`}</div>
+      <div class="tw"><table><thead><tr><th>${t("cDev")}</th><th>${ar ? "السبب" : "Why"}</th><th>${t("cVer")}</th><th>${t("cLast")}</th><th></th></tr></thead><tbody>${need.map(row).join("")}</tbody></table></div>` : ""}
+    ${chg.length ? `<div class="warn" style="margin:6px 0">⚠ ${ar ? "نسخ متعدّلة (الملف مش مطابق للتوقيع):" : "Edited copies (file does not match the signature):"} ${chg.map(r => `<b class="mono">${esc(r.dev)}</b>`).join("، ")}</div>` : ""}
+    <div style="margin-top:6px;font-weight:700;color:${ready ? "#166534" : "#B45309"}">${ready ? (ar ? "✅ جاهز: تقدر تنشر قواعد 1.10.24 الخطوة B" : "✅ Ready: publish rules 1.10.24 step B") : (ar ? `⏳ لسه مش جاهز للخطوة B${need.length ? ` · ${nf(need.length)} محتاجين قرارك` : ""}${oldLinkedTrial ? ` · ${nf(oldLinkedTrial)} جهاز تجربة مربوط لسه على نسخة قديمة` : ""}` : "⏳ Not ready for step B yet")}</div></div>`;
 }
 async function importPending() { let arr; try { arr = JSON.parse(localStorage.getItem(LSPEND) || "[]"); } catch { arr = []; } if (!arr.length) return;
   for (const c of arr) await saveCustomer(c); localStorage.removeItem(LSPEND); }
@@ -677,6 +741,7 @@ function renderTrack() {
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
       ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
+    ${entPanel(real)}
     ${(() => { const lg = real.filter(r => r.sv === 1 && live3(r)), by = {}; real.filter(r => r.activated && live3(r) && r.dev).forEach(r => { (by[r.dev] = by[r.dev] || []).push(r); }); const dup = Object.keys(by).filter(d => by[d].length > 1);
       return (lg.length ? `<div class="warn" style="margin-bottom:10px">🔓 ${nf(lg.length)} ${lang === "ar" ? "جهاز لسه على ربط أجهزة قديم مش متأمّن (اتفتحوا آخر 3 أيام). لما الرقم ده يقرّب من الصفر، انشر قواعد 1.10.20 الخطوة التانية." : "devices still on old unsecured device linking (seen in 3 days). When this is near zero, publish rules 1.10.20 step 2."}</div>` : "")
         + (dup.length ? `<div class="warn" style="margin-bottom:10px">👥 ${lang === "ar" ? "رقم جهاز مفعّل شغال على أكتر من جهاز في نفس الوقت (ممكن حد نسخ التفعيل):" : "Activated device number running on more than one device (activation may be copied):"} ${dup.map(d => `<b>${esc(d)}</b> (${by[d].length})`).join("، ")}</div>` : ""); })()}
@@ -724,7 +789,7 @@ function renderTrack() {
   const revSet = async (dev, k, q, def) => { const reason = prompt(q, def); if (reason === null) return false; await setDoc(doc(db, "revocations", dev), { at: new Date().toISOString(), reason: String(reason).slice(0, 200), by: me, k }); return true; };
   $$("[data-rev]").forEach(b => b.onclick = async () => { const dev = b.dataset.rev;
     try { if (revKind(dev) === "deact") { if (!confirm(t("undoQ", dev))) return; await deleteDoc(doc(db, "revocations", dev)); toast(t("undoOk")); }
-      else if (await revSet(dev, "deact", t("deactQ", dev), "")) toast(t("deactOk"));
+      else if (await revSet(dev, "deact", t("deactQ", dev), "")) { toast(t("deactOk")); try { await deleteDoc(doc(db, "ent", dev)); delete ents[dev]; } catch {} }
       await reload(true, true); } catch { toast(t("rulesFail")); } });
   $$("[data-blk]").forEach(b => b.onclick = async () => { const dev = b.dataset.blk;
     try { if (revKind(dev) === "block") { if (!confirm(t("unblkDevQ", dev))) return; await deleteDoc(doc(db, "revocations", dev)); toast(t("unblkOk")); }
