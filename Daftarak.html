@@ -109,7 +109,7 @@ table.t{width:100%;border-collapse:collapse}
 .cats{display:flex;gap:8px;margin-bottom:12px;overflow:auto;padding-bottom:2px}
 .cats button{padding:7px 15px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:700;white-space:nowrap;font-size:13px}
 .cats button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
-.pgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-content:start;padding:2px}
+.pgrid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px;align-content:start;grid-auto-rows:max-content;padding:2px}
 .pcard{background:#fff;border-radius:13px;box-shadow:var(--sh);overflow:hidden;text-align:right;transition:.12s;border:2px solid transparent}
 .pcard:hover{border-color:var(--yellow);transform:translateY(-2px)}
 .pcard .im{height:92px;display:grid;place-items:center;font-size:34px;font-weight:800;color:#fff;background-size:cover;background-position:center}
@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.11";
+const VERSION = "1.10.12";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -2420,11 +2420,13 @@ function importProducts() {
     const t = (await inp.files[0].text()).replace(/^﻿/, "");
     const rows = parseCSV(t).filter(r => r.some(x => x.trim()));
     if (rows.length && isNaN(num(rows[0][4])) || (rows[0] && rows[0][1] === "اسم الصنف")) rows.shift();
-    let add = 0, upd = 0;
+    let add = 0, upd = 0; const before = new Set(S.products.map(x => x.id)), seen = new Set();
     rows.forEach(r => {
       const [bc, name, cat, unit, buy, sell, stock, min, u2, per2, sell2, bc2] = r.map(x => (x || "").trim());
       if (!name) return;
-      let p = (bc && prodByCode(bc)) || S.products.find(x => normName(x.name) === normName(name));
+      /* بنطابق بس مع الأصناف اللي كانت موجودة قبل الملف ده، فالأسامي المكررة جوه نفس الملف بتتضاف كأصناف منفصلة */
+      const old = x => before.has(x.id) && !seen.has(x.id);
+      const p = (bc && S.products.find(x => old(x) && String(x.barcode).trim() === bc)) || S.products.find(x => old(x) && normName(x.name) === normName(name)); if (p) seen.add(p.id);
       const data = { barcode: bc, name, category: cat, unit: unit || "قطعة", buy: num(buy), avg: num(buy), sell: num(sell), stock: num(stock), min: min === "" ? 5 : num(min) };
       if (u2 && num(per2) > 1) Object.assign(data, { unit2: u2, per2: num(per2), sell2: num(sell2), barcode2: bc2 || "" });
       if (p) { const _s = num(p.stock); Object.assign(p, data); stockMove(p, num(p.stock) - _s, 0, "استيراد CSV"); upd++; } else { const np = { id: uid(), image: "", ...data }; S.products.push(np); stockMove(np, np.stock, 0, "رصيد افتتاحي (استيراد)"); add++; }
