@@ -2392,11 +2392,13 @@ function importProducts() {
     const t = (await inp.files[0].text()).replace(/^﻿/, "");
     const rows = parseCSV(t).filter(r => r.some(x => x.trim()));
     if (rows.length && isNaN(num(rows[0][4])) || (rows[0] && rows[0][1] === "اسم الصنف")) rows.shift();
-    let add = 0, upd = 0;
+    let add = 0, upd = 0; const before = new Set(S.products.map(x => x.id)), seen = new Set();
     rows.forEach(r => {
       const [bc, name, cat, unit, buy, sell, stock, min, u2, per2, sell2, bc2] = r.map(x => (x || "").trim());
       if (!name) return;
-      let p = (bc && prodByCode(bc)) || S.products.find(x => normName(x.name) === normName(name));
+      /* بنطابق بس مع الأصناف اللي كانت موجودة قبل الملف ده، فالأسامي المكررة جوه نفس الملف بتتضاف كأصناف منفصلة */
+      const old = x => before.has(x.id) && !seen.has(x.id);
+      const p = (bc && S.products.find(x => old(x) && String(x.barcode).trim() === bc)) || S.products.find(x => old(x) && normName(x.name) === normName(name)); if (p) seen.add(p.id);
       const data = { barcode: bc, name, category: cat, unit: unit || "قطعة", buy: num(buy), avg: num(buy), sell: num(sell), stock: num(stock), min: min === "" ? 5 : num(min) };
       if (u2 && num(per2) > 1) Object.assign(data, { unit2: u2, per2: num(per2), sell2: num(sell2), barcode2: bc2 || "" });
       if (p) { const _s = num(p.stock); Object.assign(p, data); stockMove(p, num(p.stock) - _s, 0, "استيراد CSV"); upd++; } else { const np = { id: uid(), image: "", ...data }; S.products.push(np); stockMove(np, np.stock, 0, "رصيد افتتاحي (استيراد)"); add++; }
