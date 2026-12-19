@@ -666,7 +666,8 @@ function uoCard() {
       <td>${r.first ? fDT(r.first) : "—"}</td><td>${r.last ? ago(r.last) : "—"}</td><td style="white-space:nowrap">${isOwner() ? `<button class="btn sm g" data-uook="${esc(r.dev)}">${ar ? "اعتماد" : "Approve"}</button> ${revKind(r.dev) === "block" ? "" : `<button class="btn sm" data-blk="${esc(r.dev)}" title="${t("blkTip")}">🚫</button>`}` : ""}</td></tr>`; }).join("")}</tbody></table></div></div>`;
 }
 const unoffBadge = r => UO.has(r.dev) ? ` <span class="badge" style="background:#FEF3C7;color:#B45309;border:1px solid #F59E0B" title="${lang === "ar" ? "الجهاز ده بيقول إنه مفعّل، بس مالوش تفعيل من اللوحة ولا اعتماد منك ولا مربوط بمحل إنت مفعّله. ممكن كود قديم أو نسخة متعدّلة." : "Shows as activated, but not activated or approved from this dashboard."}">⚠</span>` : "";
-const revBadge = r => { const k = revKind(r.dev); return unoffBadge(r) + k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">${t("blkBadge")}</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="${t("revSoonTip")}">⏳ ${t("deactB")}</span>` : ""; };
+const revBadge = r => unoffBadge(r) + revBadge0(r);
+const revBadge0 = r => { const k = revKind(r.dev); return k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">${t("blkBadge")}</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="${t("revSoonTip")}">⏳ ${t("deactB")}</span>` : ""; };
 const revBtns = r => { const k = revKind(r.dev); if (k === "block") return `<button class="btn sm r" data-blk="${esc(r.dev)}">${t("unblock")}</button>`;
   return (k === "deact" && r.activated ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("undoTip")}">${t("undoB")}</button>` : r.activated && !k ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("deactTip")}">${t("deactB")}</button>` : "") + `<button class="btn sm" data-blk="${esc(r.dev)}" title="${t("blkTip")}">🚫</button>`; };
 
