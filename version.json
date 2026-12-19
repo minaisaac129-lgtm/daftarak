@@ -1,9 +1,8 @@
 {
-  "version": "1.10.11",
+  "version": "1.10.12",
   "notes": [
-    "🛠️ صيانة وعمرات لمحلات قطع غيار العربيات والموتوسيكلات والنقل التقيل: خارجية وداخلية وعمرة، بالقطع المصروفة من المخزن",
-    "💵 تحاسب على الصيانة كاش أو آجل على حساب العميل بفاتورة",
-    "🚛 نشاط جديد: قطع غيار النقل التقيل"
+    "🔎 أسامي الأصناف والبحث في الكاشير بقوا واضحين حتى لو عندك آلاف الأصناف",
+    "📥 الاستيراد من Excel بقى بيضيف الأصناف اللي أساميها مكررة كأصناف منفصلة"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -24,5 +23,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.11.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.12.json"
 }
