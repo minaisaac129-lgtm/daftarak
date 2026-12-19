@@ -875,7 +875,7 @@ function roWatch(p) { roObs && roObs.disconnect(); roObs = null; if (!pageRO(p))
 /* عداد فواتير التجربة محفوظ في meta وما بيقلّش أبدًا: مسح كل البيانات أو حذف الفواتير ما بيصفّروش */
 function trialCount() { const n = S.invoices.length; if (!(S.meta.trialInv >= n)) S.meta.trialInv = n; return S.meta.trialInv; }
 const trialAdd = () => { trialCount(); S.meta.trialInv++; trialFpSoon(); };
-/* تجربة واحدة لكل جهاز: بصمة من خصائص الجهاز الثابتة (من غير رقم نسخة المتصفح). لو العميل مسح بيانات المتصفح، أول تشغيل بيقرا البصمة مرة واحدة من Firebase ويرجّع تاريخ أول تشغيل وعداد الفواتير.
+/* بصمة الجهاز: من خصائص الجهاز الثابتة (من غير رقم نسخة المتصفح). لو العميل مسح بيانات المتصفح، أول تشغيل بيقرا البصمة مرة واحدة من Firebase، ولو لقى تجربة قديمة بيعلّم الجهاز في لوحة التحكم بس.
    أي شك أو خطأ أو من غير نت = بنسيب التجربة تمشي عادي. البصمة مش فيها أي بيانات شخصية. */
 async function trialFp() {
   const n = navigator, sc = screen || {}, ua = (n.userAgent || "").replace(/[\d._]+/g, "#");
@@ -898,9 +898,8 @@ async function trialFpCheck() {   /* بيشتغل مرة واحدة بس في أ
   try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const fp = await trialFp(); if (!fp) return; const t = await fbToken();
     const r = await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/trialfp/${fp}`, { headers: { Authorization: "Bearer " + t.idToken } });
     if (r.ok) { const f = ((await r.json()).fields) || {}, fr = f.fr && f.fr.timestampValue, inv = +(f.inv && f.inv.integerValue) || 0;
-      if (fr && new Date(fr) < new Date(S.meta.firstRun)) S.meta.firstRun = new Date(fr).toISOString();
-      if (inv > trialCount()) S.meta.trialInv = inv;
-      save(); topChips(); }
+      /* البصمة لوحدها مش بتقفل التجربة (ممكن جهازين من نفس الموديل يتشابهوا) — بتتعلّم بس في لوحة التحكم عشان صاحب البرنامج يقرر */
+      if (fr && new Date(fr) < new Date(S.meta.firstRun) - 864e5) { S.meta.fpHit = new Date(fr).toISOString().slice(0, 10) + "|" + inv; save(); } }
     trialFpPush();
   } catch { }
 }
@@ -5399,6 +5398,7 @@ async function sendStats() {
     window._fbt = t; f.open = { booleanValue: true };
     const di = devInfo(); f.plat = { stringValue: di.plat }; f.os = { stringValue: di.os }; f.mode = { stringValue: di.mode };
     if (S.settings.optPhone) f.phone = { stringValue: S.settings.optPhone };
+    if (S.meta.fpHit) f.fph = { stringValue: String(S.meta.fpHit).slice(0, 40) };
     f.link = { stringValue: SY && SY.shopId && !SY.denied ? "L" + h53(String(SY.shopId) + "|link", 7).toString(36).toUpperCase().slice(0, 8) : "" };
     if (SY && SY.devName) f.linkName = { stringValue: String(SY.devName).slice(0, 40) };
     if (pushCapable() || devInfo().plat === "mobile") f.push = { stringValue: pushOn() ? S.meta.push : (S.meta.push && S.meta.push.startsWith("ERR") ? S.meta.push : pushDiag()).slice(0, 400) };
