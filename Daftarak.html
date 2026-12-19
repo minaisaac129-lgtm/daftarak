@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.12";
+const VERSION = "1.10.13";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -888,10 +888,26 @@ async function trialFp() {
 }
 let trialFpT = 0;
 const trialFpSoon = () => { clearTimeout(trialFpT); trialFpT = setTimeout(trialFpPush, 60000); };
+/* تجربة واحدة لكل رقم واتساب: الرقم بيتحفظ متشفّر (hash) في Firebase مع تاريخ أول تشغيل وعدد الفواتير. أي جهاز جديد بنفس الرقم بيكمّل على نفس التجربة، ولو خلصت بتفضل خلصانة. */
+const trialPhId = () => { const d = waNorm(S.settings.optPhone || ""); return waValid(d) ? "p" + h53(d + "|trial", 11).toString(36) + h53(d + "|trial", 29).toString(36) : ""; };
+const trialDocUrl = (c, id) => `https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/${c}/${id}`;
 async function trialFpPush() {
-  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const fp = await trialFp(); if (!fp) return; const t = await fbToken();
-    await fetch(`https://firestore.googleapis.com/v1/projects/${FB.projectId}/databases/(default)/documents/trialfp/${fp}`, { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken },
-      body: JSON.stringify({ fields: { fr: { timestampValue: new Date(S.meta.firstRun).toISOString() }, inv: { integerValue: String(trialCount()) } } }) });
+  try { if (activated() || !FB || !FB.apiKey || !navigator.onLine) return; const t = await fbToken(), fp = await trialFp(), ph = trialPhId();
+    const body = JSON.stringify({ fields: { fr: { timestampValue: new Date(S.meta.firstRun).toISOString() }, inv: { integerValue: String(trialCount()) } } });
+    for (const [c, id] of [["trialfp", fp], ["trialph", ph]]) if (id) await fetch(trialDocUrl(c, id), { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + t.idToken }, body }).catch(() => { });
+  } catch { }
+}
+async function trialPhCheck() {
+  try { const id = trialPhId(); if (activated() || !id || !FB || !FB.apiKey || !navigator.onLine) return; const t = await fbToken();
+    const r = await fetch(trialDocUrl("trialph", id), { headers: { Authorization: "Bearer " + t.idToken } });
+    if (!r.ok && r.status !== 404) return;   /* مشكلة مؤقتة: نحاول في الفتحة الجاية */
+    if (r.ok) { const f = ((await r.json()).fields) || {}, fr = f.fr && f.fr.timestampValue, inv = +(f.inv && f.inv.integerValue) || 0, was = trialInfo().expired;
+      if (fr && new Date(fr) < new Date(S.meta.firstRun)) S.meta.firstRun = new Date(fr).toISOString();
+      if (inv > trialCount()) S.meta.trialInv = inv;
+      topChips();
+      if (!was && trialInfo().expired) { const m = modal({ title: "التجربة المجانية خلصت", body: `<p style="line-height:2">رقم الواتساب ده اتعمل عليه تجربة قبل كده، والتجربة المجانية مرة واحدة بس لكل محل.<br>كلّمنا عشان تفعّل البرنامج وتكمّل شغلك.</p>`,
+        foot: `<a class="btn g" target="_blank" href="${buyLink("عايز أفعّل دفترك")}">${I("wa")} كلّمنا واتساب</a><button class="btn o" id="tpOk">تمام</button>` }); $("#tpOk", m).onclick = () => m.close(); } }
+    S.meta.trialPhOk = id; save(); trialFpPush();
   } catch { }
 }
 async function trialFpCheck() {   /* بيشتغل مرة واحدة بس في أول تشغيل على الجهاز */
@@ -1002,7 +1018,7 @@ const CASHIER_HIDDEN = ["store", "phones", "purchases", "reports", "settings", "
 let current = "home";
 function navBadges() {
   const m = { products: lowList().length, debts: has("debts") ? liveCust().filter(c => custBalance(c.id) > 0).length : 0, suppliers: advSup() ? liveSup().filter(c => supBalance(c.id) > 0).length : 0 };
-  $$(".nav button").forEach(b => { const o = b.querySelector(".nb"); if (o) o.remove(); const n = m[b.dataset.p]; if (n) b.insertAdjacentHTML("beforeend", `<span class="nb${b.dataset.p === "products" ? " w" : ""}" title="${b.dataset.p === "products" ? "أصناف قربت تخلص" : "ليهم رصيد"}">${n}</span>`); });
+  $$(".nav button").forEach(b => { const o = b.querySelector(".nb"); if (o) o.remove(); const n = m[b.dataset.p]; if (n) b.insertAdjacentHTML("beforeend", `<span class="nb${b.dataset.p === "products" ? " w" : ""}" title="${b.dataset.p === "products" ? "أصناف قربت تخلص" : "ليهم رصيد"}"${b.dataset.p === "products" ? ' style="white-space:nowrap"' : ""}>${b.dataset.p === "products" ? "قرب يخلص " + n : n}</span>`); });
 }
 /* بحث سريع (Ctrl+K أو /): صفحات، إجراءات، أصناف، عملاء */
 function cmdK() {
@@ -1991,12 +2007,14 @@ function pProducts(el) {
   el.innerHTML = `<div class="tools"><div class="search">${I("search")}<input class="inp" id="pq" placeholder="${isParts() ? "ابحث باسم القطعة أو رقمها أو العربية (مثلاً: لانسر 2015)..." : "ابحث باسم الصنف أو الباركود..."}" value="${esc(prodQuery)}"></div>
     ${C ? "" : `<button class="btn y" id="addP">${I("plus")} صنف جديد</button><button class="btn o" id="lblAll">${I("barcode")} طباعة باركود${lockTag("labels")}</button><button class="btn o" id="expP">${I("dl")} تصدير Excel</button><button class="btn o" id="impP">${I("upload")} استيراد من Excel</button><button class="btn o" id="stkP">📋 جرد المخزون${adv() ? "" : " 🔒"}</button>${isPackShop() ? `<button class="btn o" id="packP">🏭 أمر تعبئة${adv() ? "" : " 🔒"}</button>` : ""}<button class="btn o" id="wantP">📝 طلبات الزباين${wants().some(w => !w.done) ? ` (${wants().filter(w => !w.done).length})` : ""}</button>`}</div>
     ${!C && dupGroups().length ? `<div class="banner y" style="margin-bottom:12px">⚠️ في ${dupGroups().length} مجموعة أصناف مكررة (نفس الاسم أو نفس الباركود).<div class="sp"></div><button class="btn p sm" id="dupGo">راجعهم وادمجهم</button></div>` : ""}
+    <div id="ptot" style="font-weight:700;color:var(--navy);margin:0 2px 8px"></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="ptable"></div></div>
     ${!C && S.products.some(isDemo) ? `<div class="banner y" style="margin-top:12px">دي أصناف تجريبية عشان تتفرج على البرنامج.<div class="sp"></div><button class="btn p sm" id="rmDemo">امسح الأصناف التجريبية</button></div>` : ""}
     ${C ? "" : `<div style="color:var(--muted);font-size:12.5px;margin-top:10px">💡 الاستيراد: نزّل ملف التصدير، املاه بأصنافك في Excel واحفظه CSV، وبعدين استورده. • الأصناف اللي بتتباع بالوزن خلي وحدتها «كيلو».</div>`}`;
   const draw = () => {
     const q = prodQuery;
     const list = S.products.filter(p => !q || pMatch(p, q));
+    { const tt = $("#ptot"); if (tt) tt.textContent = `إجمالي الأصناف: ${fmt(S.products.length)}` + (q ? ` • نتيجة البحث: ${fmt(list.length)}` : ""); }
     const mob = matchMedia("(max-width:820px)").matches;
     $("#ptable").innerHTML = list.length && mob ? `<div class="plist">${list.map(p => { const st = status(p); return `<div class="pli">${thumbHTML(p)}<div class="pli-m"><b>${esc(p.name)}</b>${vOn(p) ? `<div class="vsl">${vBrief(p)}</div>` : ""}${spBrief(p)}<div class="pli-s">${esc(p.barcode || "بدون باركود")}${p.category ? " • " + esc(p.category) : ""}</div><div class="pli-n"><span>البيع <b class="money">${fmt(p.sell)}</b></span>${C ? "" : `<span>الشراء <b class="money">${fmt(p.buy)}</b></span>`}<span>${has("warehouse") ? "المحل" : "الرصيد"} <b class="money">${stockTxt(p)}</b></span>${has("warehouse") ? `<span>المخزن <b class="money">${fmt(p.wh || 0)}</b></span>` : ""}</div></div><div class="pli-r"><span class="badge ${st[1]}">${st[0]}</span>${C ? "" : `<div class="pli-a">${has("warehouse") ? `<button class="icon-btn" data-tr="${p.id}" title="تحويل">${I("refresh")}</button>` : ""}<button class="icon-btn" data-ph="${p.id}" title="الأسعار ومقارنة الموردين">📈</button><button class="icon-btn" data-l="${p.id}" title="طباعة باركود">${I("barcode")}</button><button class="icon-btn" data-e="${p.id}" title="تعديل">${I("edit")}</button><button class="icon-btn" data-d="${p.id}" title="مسح">${I("trash")}</button></div>`}</div></div>`; }).join("")}</div>`
       : list.length ? `<table class="t"><tr><th></th><th>الصنف</th><th>باركود</th><th>القسم</th>${C ? "" : "<th>سعر الشراء</th>"}<th>سعر البيع</th>${C ? "" : "<th>الربح</th>"}<th>${has("warehouse") ? "رصيد المحل" : "الرصيد"}</th>${has("warehouse") ? "<th>المخزن</th>" : ""}<th>الحالة</th>${C ? "" : "<th></th>"}</tr>
@@ -5800,7 +5818,7 @@ function onboarding() {
     Object.assign(S.settings, { optPhone: wa, shopType: type, storeName: $("#o_n", m).value.trim(), phone: $("#o_p", m).value.trim(), address: $("#o_a", m).value.trim() });
     if ($("#o_demo", m).checked) loadDemo(type);
     S.meta.onboarded = true; { S.settings.cloudBk = true; S.meta.cloudOn = new Date().toISOString(); S.meta.cloudAsked = 1; } save(); m.close(); statsSoon(1500);
-    go("pos"); setTimeout(() => toast(S.products.length ? "👆 دوس على أي صنف عشان تبيع أول فاتورة" : "ضيف أول صنف من «الأصناف» وابدأ تبيع", "s"), 600);
+    trialPhCheck(); go("pos"); setTimeout(() => toast(S.products.length ? "👆 دوس على أي صنف عشان تبيع أول فاتورة" : "ضيف أول صنف من «الأصناف» وابدأ تبيع", "s"), 600);
   };
 }
 const isDemo = p => p.demo || /^62230012345\d\d$/.test(String(p.barcode));
@@ -6343,6 +6361,7 @@ async function boot() {
   if (S.settings.password) { $("#ver").insertAdjacentHTML("afterend", `<button class="btn o sm" id="logout" style="width:100%;margin-top:8px;background:transparent;color:#94A3B8;border-color:#334155">${I("lock")} قفل / تبديل المستخدم</button>`); $("#logout").onclick = () => location.reload(); }
   localStorage.removeItem("df_boot_pending");
   if (trialFresh) setTimeout(trialFpCheck, 3000); else if (!activated()) trialFpSoon();
+  if (!activated() && S.settings.optPhone && S.meta.trialPhOk !== trialPhId()) setTimeout(trialPhCheck, 4000);
   go(isCashier() ? "pos" : "home");
   setTimeout(installBar, 2500);
   if (SY) syStart();
