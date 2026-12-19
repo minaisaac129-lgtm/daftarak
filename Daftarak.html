@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.14";
+const VERSION = "1.10.15";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -2469,7 +2469,8 @@ function pPurchases(el) {
     <label style="display:flex;gap:8px;align-items:center;margin-top:10px;color:var(--muted);font-weight:700"><input type="checkbox" id="pu_upd" checked> حدّث سعر الشراء في الصنف</label></div>
     <div class="card" style="padding:0;overflow:hidden"><div id="putable"></div></div>`;
   { const g = (f, t) => () => advSup() ? f() : upsellAdv(t); $("#pi_new").onclick = g(() => purInvoiceModal(), "فواتير الشراء"); $("#po_new").onclick = g(() => poModal(), "أوامر الشراء"); $("#po_list").onclick = g(poListModal, "أوامر الشراء"); $("#pi_list").onclick = g(purListModal, "فواتير الشراء"); $("#pr_new").onclick = g(() => purReturnModal(), "مرتجع المشتريات"); }
-  const pick = () => { const v = $("#pu_p").value.trim(); return prodByCode(v) || S.products.find(p => p.name === v); };
+  const pick = () => { const v = $("#pu_p").value.trim(), ip = $("#pu_p").dataset.pid && prodById($("#pu_p").dataset.pid); return (ip && ip.name === v ? ip : null) || prodByCode(v) || S.products.find(p => p.name === v); };
+  prodAC($("#pu_p"));
   const uSel = $("#pu_u"), fac = () => uSel.classList.contains("hide") ? 1 : num(uSel.value) || 1;
   $("#pu_p").addEventListener("change", () => { const p = pick(); if (!p) return; $("#pu_p").value = p.name;
     if (hasU2(p)) { uSel.innerHTML = `<option value="1">${esc(p.unit || "قطعة")}</option><option value="${p.per2}">${esc(p.unit2)} (${fmt(p.per2)})</option>`; uSel.classList.remove("hide"); } else uSel.classList.add("hide");
@@ -2515,13 +2516,54 @@ function pPurchases(el) {
 
 /* ================= PURCHASE DOCUMENTS: فاتورة شراء / أمر شراء / استلام جزئي / مرتجع مشتريات ================= */
 const newProdFrom = (v, after) => { v = String(v || "").trim(); const bc = /^\d{6,}$/.test(v); productModal(null, bc ? v : "", after, bc ? "" : v); };
+/* 1.10.15: بحث الأصناف في فواتير الشراء — قايمة اقتراحات بتاعتنا بدل datalist بتاع المتصفح (كانت مش بتظهر مع آلاف الأصناف عند بعض العملاء) */
+const acHay = new WeakMap();
+const acKey = p => { let c = acHay.get(p); const k = p.name + "|" + (p.barcode || "") + "|" + (p.barcode2 || ""); if (!c || c.k !== k) { c = { k, h: normName([p.name, p.barcode, p.barcode2].join(" ")).toLowerCase() }; acHay.set(p, c); } return c.h; };
+function acFind(q, list) {
+  const raw = String(q || "").trim(); if (!raw) return []; const toks = normName(raw).toLowerCase().split(/\s+/).filter(Boolean), out = [], ex = [];
+  for (const p of list) { if (String(p.barcode || "").trim() === raw || String(p.barcode2 || "").trim() === raw || p.name === raw) { ex.push(p); continue; } if (out.length < 60 && toks.every(x => acKey(p).includes(x))) out.push(p); }
+  const nq = normName(raw).toLowerCase(); out.sort((a, b) => (normName(b.name).toLowerCase().startsWith(nq) ? 1 : 0) - (normName(a.name).toLowerCase().startsWith(nq) ? 1 : 0));
+  return { ex: ex.length > 0, items: ex.concat(out).slice(0, 30) };
+}
+let acBox = null, acOwner = null;
+function acHide() { if (acBox) acBox.style.display = "none"; acOwner = null; }
+function prodAC(inp, getList = () => S.products) {
+  if (!inp || inp.readOnly || inp._ac) return; inp._ac = 1; inp.removeAttribute("list"); inp.setAttribute("autocomplete", "off");
+  let items = [], hi = -1;
+  const place = () => { if (!acBox || acOwner !== inp) return; if (!inp.isConnected) return acHide(); const r = inp.getBoundingClientRect(), w = Math.max(r.width, 280), below = innerHeight - r.bottom;
+    acBox.style.width = w + "px"; acBox.style.left = Math.max(4, Math.min(r.right - w, innerWidth - w - 4)) + "px";
+    if (below < 220 && r.top > below) { acBox.style.top = ""; acBox.style.bottom = (innerHeight - r.top + 2) + "px"; acBox.style.maxHeight = Math.min(320, r.top - 8) + "px"; }
+    else { acBox.style.bottom = ""; acBox.style.top = (r.bottom + 2) + "px"; acBox.style.maxHeight = Math.min(320, below - 8) + "px"; } };
+  const paint = () => { acBox.innerHTML = items.length ? items.map((p, i) => `<div data-aci="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);${i === hi ? "background:var(--soft);" : ""}"><b style="font-weight:700">${esc(p.name)}</b><div style="font-size:12px;color:var(--muted)">${esc(p.barcode || "")}${p.barcode ? " • " : ""}رصيد ${fmt(num(p.stock))}${num(p.wh) ? " + مخزن " + fmt(num(p.wh)) : ""} • ${fmt(num(p.sell))}</div></div>`).join("") : `<div style="padding:9px 10px;color:var(--muted)">مفيش صنف بالاسم ده — تقدر تضيفه كصنف جديد</div>`;
+    const h = acBox.querySelector(`[data-aci="${hi}"]`); if (h) h.scrollIntoView({ block: "nearest" }); };
+  const show = () => {
+    const q = inp.value; if (!q.trim()) { if (acOwner === inp) acHide(); return; }
+    const r = acFind(q, getList()); items = r.items; hi = r.ex ? 0 : -1;
+    if (!acBox) { acBox = document.createElement("div"); acBox.dir = "rtl"; acBox.style.cssText = "position:fixed;z-index:100000;background:var(--card,#fff);color:var(--text,#0F2744);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);overflow:auto;font-size:14px;display:none";
+      acBox.addEventListener("mousedown", e => { e.preventDefault(); const d = e.target.closest("[data-aci]"); if (d && acBox._pick) acBox._pick(+d.dataset.aci); });
+      addEventListener("scroll", () => acBox._place && acBox._place(), true); addEventListener("resize", () => acBox._place && acBox._place());
+      document.body.appendChild(acBox); }
+    acOwner = inp; acBox._place = place; acBox._pick = pick; acBox.style.display = "block"; paint(); place();
+  };
+  const pick = i => { const p = items[i]; if (!p) return; inp.value = p.name; inp.dataset.pid = p.id; acHide(); inp.dispatchEvent(new Event("change", { bubbles: true })); };
+  inp.addEventListener("input", () => { delete inp.dataset.pid; show(); });
+  inp.addEventListener("focus", () => { if (inp.value.trim() && !inp.dataset.pid) show(); });
+  inp.addEventListener("blur", () => setTimeout(() => { if (acOwner === inp && document.activeElement !== inp) acHide(); }, 120));
+  inp.addEventListener("keydown", e => {
+    if (acOwner !== inp || !acBox || acBox.style.display === "none") { if (e.key === "ArrowDown" && inp.value.trim()) { show(); e.preventDefault(); } return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; hi = e.key === "ArrowDown" ? (hi + 1) % items.length : (hi <= 0 ? items.length - 1 : hi - 1); paint(); }
+    else if (e.key === "Enter" && hi >= 0 && items[hi]) { e.preventDefault(); e.stopImmediatePropagation(); pick(hi); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); acHide(); }
+    else if (e.key === "Tab") acHide();
+  }, true);
+}
 function lineEditor(host, L, o = {}) {
   const pick = v => { v = String(v || "").trim(); return prodByCode2(v) || prodByCode(v) || S.products.find(p => p.name === v); };
   const upTotals = () => { L.forEach((l, i) => { const c = $(`[data-lt="${i}"]`, host); if (c) c.textContent = fmt(num(l.qty) * num(l.cost)); }); o.onChange && o.onChange(); };
   const draw = () => {
-    host.innerHTML = `<table class="t"><tr><th>الصنف</th>${o.ordered ? "<th>مطلوب</th><th>اتستلم</th>" : ""}<th>${o.qtyLabel || "الكمية"}</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>${L.map((l, i) => `<tr><td><input class="inp" list="pdl" data-lp="${i}" value="${esc(l.name || "")}" ${o.fixed ? "readonly" : ""} placeholder="اسم الصنف أو الباركود" style="min-width:170px">${!o.fixed && !l.pid && String(l.name || "").trim() ? `<button class="btn y sm" data-lnew="${i}" style="margin-top:4px">➕ صنف جديد</button>` : ""}</td>${o.ordered ? `<td>${fmt(l.ord)}</td><td>${fmt(l.recv)}</td>` : ""}<td><input class="inp" type="number" step="any" data-lq="${i}" value="${esc(l.qty ?? "")}" style="width:90px"></td><td><input class="inp" type="number" step="any" data-lc="${i}" value="${esc(l.cost ?? "")}" style="width:100px"></td><td class="money" data-lt="${i}">${fmt(num(l.qty) * num(l.cost))}</td><td>${o.fixed ? "" : `<button class="icon-btn" data-lx="${i}">${I("x")}</button>`}</td></tr>`).join("")}</table>${o.fixed ? "" : `<div class="row" style="margin-top:8px;gap:8px"><button class="btn o sm" data-ladd>+ صنف</button><input class="inp" data-lscan placeholder="📷 سكان باركود لإضافة صنف" style="flex:1"></div>`}<datalist id="pdl">${S.products.map(p => `<option value="${esc(p.name)}">`).join("")}</datalist>`;
-    $$("[data-lp]", host).forEach(e => e.onchange = () => { const l = L[e.dataset.lp], pr = pick(e.value); if (pr) { l.pid = pr.id; l.name = pr.name; if (!num(l.cost)) l.cost = costOf(pr) || ""; } else { l.pid = ""; l.name = e.value; } draw(); o.onChange && o.onChange(); });
-    $$("[data-lnew]", host).forEach(e => e.onclick = () => { const l = L[e.dataset.lnew]; newProdFrom(l.name, np => { l.pid = np.id; l.name = np.name; if (!num(l.cost)) l.cost = costOf(np) || ""; const dl = document.getElementById("pdl"); if (dl) dl.insertAdjacentHTML("beforeend", `<option value="${esc(np.name)}">`); draw(); o.onChange && o.onChange(); }); });
+    host.innerHTML = `<table class="t"><tr><th>الصنف</th>${o.ordered ? "<th>مطلوب</th><th>اتستلم</th>" : ""}<th>${o.qtyLabel || "الكمية"}</th><th>سعر الوحدة</th><th>الإجمالي</th><th></th></tr>${L.map((l, i) => `<tr><td><input class="inp" list="pdl" data-lp="${i}" value="${esc(l.name || "")}" ${o.fixed ? "readonly" : ""} placeholder="اسم الصنف أو الباركود" style="min-width:170px">${!o.fixed && !l.pid && String(l.name || "").trim() ? `<button class="btn y sm" data-lnew="${i}" style="margin-top:4px">➕ صنف جديد</button>` : ""}</td>${o.ordered ? `<td>${fmt(l.ord)}</td><td>${fmt(l.recv)}</td>` : ""}<td><input class="inp" type="number" step="any" data-lq="${i}" value="${esc(l.qty ?? "")}" style="width:90px"></td><td><input class="inp" type="number" step="any" data-lc="${i}" value="${esc(l.cost ?? "")}" style="width:100px"></td><td class="money" data-lt="${i}">${fmt(num(l.qty) * num(l.cost))}</td><td>${o.fixed ? "" : `<button class="icon-btn" data-lx="${i}">${I("x")}</button>`}</td></tr>`).join("")}</table>${o.fixed ? "" : `<div class="row" style="margin-top:8px;gap:8px"><button class="btn o sm" data-ladd>+ صنف</button><input class="inp" data-lscan placeholder="📷 سكان باركود لإضافة صنف" style="flex:1"></div>`}`;
+    $$("[data-lp]", host).forEach(e => prodAC(e)); $$("[data-lp]", host).forEach(e => e.onchange = () => { const l = L[e.dataset.lp], pr = (e.dataset.pid && prodById(e.dataset.pid)) || pick(e.value); if (pr) { l.pid = pr.id; l.name = pr.name; if (!num(l.cost)) l.cost = costOf(pr) || ""; } else { l.pid = ""; l.name = e.value; } draw(); o.onChange && o.onChange(); });
+    $$("[data-lnew]", host).forEach(e => e.onclick = () => { const l = L[e.dataset.lnew]; newProdFrom(l.name, np => { l.pid = np.id; l.name = np.name; if (!num(l.cost)) l.cost = costOf(np) || ""; draw(); o.onChange && o.onChange(); }); });
     $$("[data-lq]", host).forEach(e => e.oninput = () => { L[e.dataset.lq].qty = e.value; upTotals(); });
     $$("[data-lc]", host).forEach(e => e.oninput = () => { L[e.dataset.lc].cost = e.value; upTotals(); });
     $$("[data-lx]", host).forEach(e => e.onclick = () => { L.splice(+e.dataset.lx, 1); draw(); o.onChange && o.onChange(); });
