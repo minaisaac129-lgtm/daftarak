@@ -1256,6 +1256,7 @@ function pPos(el) {
         <div class="row${payMethod === "آجل" || payMethod === "مقسّم" ? "" : " hide"}" id="dueRow" style="margin-bottom:8px;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px;white-space:nowrap">📅 ميعاد السداد</b><input class="inp" id="dueD" type="date" style="flex:1;min-width:120px;padding:6px 8px">${[30, 60].map(d => `<button type="button" class="btn o sm" data-dd="${d}" style="padding:6px 8px">${d} يوم</button>`).join("")}<div id="dueH" style="width:100%;font-size:11.5px;color:var(--muted);line-height:1.5"></div></div>
         <div class="change" id="chg"></div>
         <input class="inp" id="invNote" placeholder="ملحوظة على الفاتورة (ضمان، ضريبة...) — اختياري" style="margin-top:6px">
+        ${bdOwner() ? `<div style="margin-top:4px;font-size:12px"><a href="#" id="invDtL" style="color:var(--muted)">📆 فاتورة بتاريخ قديم؟</a><div class="row hide" id="invDtR" style="gap:6px;align-items:center;margin-top:4px"><b style="white-space:nowrap">📆 تاريخ الفاتورة</b><input class="inp" id="invDt" type="date" max="${dkey(new Date())}" style="flex:1;padding:6px 8px"><button type="button" class="btn o sm" id="invDtX">النهارده</button></div><div id="invDtH" style="color:var(--orange);margin-top:2px"></div></div>` : ""}
         <div class="row" style="margin-top:6px"><button class="btn g lg" style="flex:1" id="payPrint">${I("print")} دفع وطباعة <span style="font-size:11px;opacity:.7">F9</span></button>
         <button class="btn o lg" id="payOnly" title="دفع من غير طباعة">${I("save")}</button>${paperSel("posPaper")}</div>
       </div>
@@ -1286,8 +1287,12 @@ function pPos(el) {
   $("#cust").addEventListener("change", () => { const c = liveCust().find(x => x.name === $("#cust").value.trim()); if (c && c.phone) $("#cphone").value = c.phone; dueFill(); });
   custAC($("#cust")); $("#cust").addEventListener("input", dueFill);
   $("#dueD").addEventListener("input", () => { $("#dueD").dataset.man = $("#dueD").value ? "1" : ""; dueFill(); });
-  $$("[data-dd]", el).forEach(b => b.onclick = () => { $("#dueD").value = addDaysK(new Date(), +b.dataset.dd); $("#dueD").dataset.man = "1"; dueFill(); });
+  $$("[data-dd]", el).forEach(b => b.onclick = () => { $("#dueD").value = addDaysK(invBase(), +b.dataset.dd); $("#dueD").dataset.man = "1"; dueFill(); });
   dueFill();
+  if ($("#invDtL")) { const hint = () => { const v = invBackDate(); $("#invDtH").textContent = v ? `الفاتورة هتتسجل بتاريخ ${dueShow(v)}: في تقارير اليوم ده، ومش هتدخل في درج الوردية الحالية` : ""; $("#invDtL").style.fontWeight = v ? "800" : ""; };
+    $("#invDtL").onclick = e => { e.preventDefault(); $("#invDtR").classList.toggle("hide"); hint(); dueFill(); };
+    $("#invDt").addEventListener("input", () => { if ($("#invDt").value > dkey(new Date())) $("#invDt").value = dkey(new Date()); hint(); dueFill(); });
+    $("#invDtX").onclick = () => { $("#invDt").value = ""; $("#invDtR").classList.add("hide"); hint(); dueFill(); }; }
   $("#disc").oninput = e => { cartDisc = num(e.target.value); drawCart(); };
   $("#paid").oninput = drawChange; drawSplit();
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
@@ -1476,12 +1481,16 @@ function updateSplitSum() {
   if (sc.remainder > 0.001) { el.style.color = "var(--orange)"; el.textContent = `اتوزّع ${fmt(sc.total - sc.remainder)} من ${fmt(sc.total)} — الباقي ${fmt(sc.remainder)} هيتسجل آجل (لازم اسم عميل)`; return; }
   el.style.color = "var(--green)"; el.textContent = `✓ الإجمالي متوزّع بالكامل${sc.change > 0 ? ` — الباقي للعميل كاش: ${fmt(sc.change)} ${cur()}` : ""}`;
 }
+/* 1.10.22: فاتورة بتاريخ قديم — للمالك بس. التقارير وميعاد السداد بيمشوا على تاريخها، ومش بتدخل في درج الوردية الحالية */
+const bdOwner = () => currentUser && currentUser.id === "owner" && !isCashier();
+const invBackDate = () => { const i = $("#invDt"), v = bdOwner() && i && !$("#invDtR").classList.contains("hide") ? i.value : ""; return v && v < dkey(new Date()) ? v : ""; };
+const invBase = () => { const v = invBackDate(); return v ? new Date(v + "T12:00:00") : new Date(); };
 /* 1.10.19: ميعاد السداد في الكاشير: بيظهر مع «آجل» و«تقسيم»، وبيتملى لوحده من مدة العميل، وتقدر تغيّره للفاتورة دي */
 function dueFill() {
   const row = $("#dueRow"), d = $("#dueD"), h = $("#dueH"); if (!row || !d) return;
   const on = has("debts") && (payMethod === "آجل" || payMethod === "مقسّم"); row.classList.toggle("hide", !on); if (!on) return;
   const c = posCustObj(), tr = c ? Math.max(0, Math.round(num(c.terms))) : 0;
-  if (!d.dataset.man) d.value = tr ? addDaysK(new Date(), tr) : "";
+  if (!d.dataset.man) d.value = tr ? addDaysK(invBase(), tr) : "";
   h.textContent = d.value ? `الفاتورة هيتكتب عليها: آخر ميعاد للسداد ${dueShow(d.value)}${tr && !d.dataset.man ? ` (مدة العميل ${tr} يوم)` : ""}` : c ? "العميل ده مالوش مدة سداد — اختار ميعاد للفاتورة دي، أو حدد مدته من «تعديل» في صفحة العملاء" : "اختار العميل، أو حدد ميعاد السداد (اختياري)";
 }
 /* 1.10.19: اختيار العميل في الكاشير: قايمة بتاعتنا (كل العملاء المسجلين، بحث بالاسم أو الموبايل) بدل datalist المتصفح اللي كان مش بيظهر عند بعض العملاء */
@@ -1558,6 +1567,7 @@ function checkout(print) {
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); vAdj(p, x.v, -bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
   inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   { const nt = $("#invNote"); if (nt && nt.value.trim()) { inv.note = nt.value.trim(); nt.value = ""; } }
+  { const bd = invBackDate(); if (bd) { const n0 = new Date(), d = new Date(bd + "T00:00:00"); d.setHours(n0.getHours(), n0.getMinutes(), n0.getSeconds()); inv.date = d.toISOString(); inv.shiftId = ""; inv.bd = n0.toISOString(); audit("فاتورة بتاريخ قديم", `#${inv.no} بتاريخ ${bd} — ${fmt(inv.total)} ${inv.method}`); } }
   setDue(inv); { const dd = $("#dueD"); if (dd && dd.value && !$("#dueRow").classList.contains("hide") && creditOf(inv) > 0.001) inv.due = dd.value; }
   trialAdd(); S.invoices.push(inv); save(); statsSale(); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
