@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.20";
+const VERSION = "1.10.21";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -2240,12 +2240,12 @@ function spBox(m, p) {
     <div><label class="f">بلد الصنع</label><input class="inp" id="sp_or" list="sp_orl" value="${V("origin")}"><datalist id="sp_orl">${[...new Set([...SP_ORIGIN, ...uniq("origin")])].map(o => `<option value="${esc(o)}">`).join("")}</datalist></div>
     <div><label class="f">ماركة الشركة المصنعة</label><input class="inp" id="sp_br" list="sp_brl" value="${V("brand")}" placeholder="مثلاً: Bosch"><datalist id="sp_brl">${[...new Set([...uniq("brand"), ...SP_BRANDS])].map(o => `<option value="${esc(o)}">`).join("")}</datalist></div>
     <div><label class="f">مكانها في المحل</label><input class="inp" id="sp_loc" list="sp_locl" value="${V("loc")}" placeholder="مثلاً: رف A3 أو المخزن"><datalist id="sp_locl">${uniq("loc").map(o => `<option value="${esc(o)}">`).join("")}</datalist></div>
-    <div class="full"><label class="f">${hv ? "المعدات اللي القطعة بتركب عليها (الماركة والموديل ورقم الشاسيه)" : moto ? "الموتوسيكلات اللي القطعة بتركب عليها" : kd === "truck" ? "عربيات النقل اللي القطعة بتركب عليها" : "العربيات اللي القطعة بتركب عليها"}</label><div id="sp_fits"></div><button class="btn o sm" id="sp_add" type="button" style="margin-top:6px">${I("plus")} ${hv ? "معدة تانية" : moto ? "موتوسيكل تاني" : "عربية تانية"}</button></div>
+    <div class="full"><label class="f">${hv ? "المعدات اللي القطعة بتركب عليها (الماركة والموديل)" : moto ? "الموتوسيكلات اللي القطعة بتركب عليها" : kd === "truck" ? "عربيات النقل اللي القطعة بتركب عليها" : "العربيات اللي القطعة بتركب عليها"}</label><div id="sp_fits"></div><button class="btn o sm" id="sp_add" type="button" style="margin-top:6px">${I("plus")} ${hv ? "معدة تانية" : moto ? "موتوسيكل تاني" : "عربية تانية"}</button></div>
     </div><datalist id="sp_mkl">${mk.map(x => `<option value="${esc(x.n[0])}">${esc(x.n.slice(1).join(" / "))}</option>`).join("")}</datalist>`;
   const draw = () => {
     $("#sp_fits", box).innerHTML = fits.map((f, i) => `<div class="spfit${hv ? " h" : ""}" data-i="${i}"><input class="inp" data-k="mk" list="sp_mkl" value="${esc(f.mk || "")}" placeholder="الماركة">
       <input class="inp" data-k="md" list="sp_mdl${i}" value="${esc(f.md || "")}" placeholder="الموديل"><datalist id="sp_mdl${i}">${mdOpts(spFindMake(f.mk, mk))}</datalist>
-      ${hv ? `<input class="inp" data-k="ch" value="${esc(f.ch || "")}" placeholder="رقم الشاسيه (اختياري)" style="direction:ltr;text-align:right"><button class="icon-btn" data-rm="${i}" type="button" title="شيل">${I("trash")}</button></div>` : `<input class="inp" data-k="y1" type="number" value="${f.y1 || ""}" placeholder="من سنة"><input class="inp" data-k="y2" type="number" value="${f.y2 || ""}" placeholder="لحد سنة">
+      ${hv ? `<button class="icon-btn" data-rm="${i}" type="button" title="شيل">${I("trash")}</button></div>` : `<input class="inp" data-k="y1" type="number" value="${f.y1 || ""}" placeholder="من سنة"><input class="inp" data-k="y2" type="number" value="${f.y2 || ""}" placeholder="لحد سنة">
       <input class="inp" data-k="en" value="${esc(f.en || "")}" placeholder="${moto ? "سعة الموتور (cc)" : "المحرك: السعة أو الكود"}"><button class="icon-btn" data-rm="${i}" type="button" title="شيل">${I("trash")}</button></div>`}`).join("");
     $$(".spfit input", box).forEach(inp => inp.oninput = () => { const i = +inp.closest(".spfit").dataset.i, k = inp.dataset.k; fits[i][k] = inp.value.trim(); if (k === "mk") $("#sp_mdl" + i, box).innerHTML = mdOpts(spFindMake(inp.value, mk)); });
     $$("[data-rm]", box).forEach(b => b.onclick = () => { fits.splice(+b.dataset.rm, 1); if (!fits.length) fits.push({}); draw(); });
@@ -2298,7 +2298,7 @@ function spDemo(moto) {
     P("مارش مستعمل فيرنا", "كهرباء", 700, 1100, 1, 1, { cond: "مستعمل", loc: "المخزن", fit: [{ mk: "هيونداي", md: "فيرنا", y1: 2008, y2: 2016 }] })];
 }
 document.head.insertAdjacentHTML("beforeend", `<style>.spl{font-size:11.5px;color:var(--muted);margin-top:2px;line-height:1.5;font-weight:600}.pcard .spl{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.spfit{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .8fr 1.1fr auto;gap:6px;margin-top:6px;align-items:center}.spfit.h{grid-template-columns:1.2fr 1.2fr 1.4fr auto}.spfit .inp{padding:8px}
+.spfit{display:grid;grid-template-columns:1.2fr 1.2fr .8fr .8fr 1.1fr auto;gap:6px;margin-top:6px;align-items:center}.spfit.h{grid-template-columns:1fr 1fr auto}.spfit .inp{padding:8px}
 @media (max-width:820px){.spfit{grid-template-columns:1fr 1fr;background:#fff;border-radius:10px;padding:6px}.spfit .icon-btn{justify-self:start}}</style>`);
 /* ---------- سجل الأسعار ومقارنة الموردين، البدائل، طلبات الأصناف الناقصة ---------- */
 function priceHistModal(p) {
@@ -2322,9 +2322,16 @@ function altsOf(p) {
 function altBox(m, p) {
   const box = $("#f_alt", m), sel = [...(p.alts || [])].filter(id => prodById(id));
   const draw = () => { box.innerHTML = `<b style="color:var(--navy)">🔁 بدائل الصنف</b> <span style="font-size:12px;color:var(--muted)">(اختياري، لما الصنف يخلص الكاشير هيقترحهم)</span>
-    <div class="row" style="margin-top:8px;gap:6px"><input class="inp" id="alt_q" list="alt_l" placeholder="اكتب اسم الصنف البديل" style="flex:1"><datalist id="alt_l">${S.products.filter(x => x.id !== p.id && !sel.includes(x.id)).slice(0, 800).map(x => `<option value="${esc(x.name)}">`).join("")}</datalist><button class="btn o sm" id="alt_add" type="button">${I("plus")} ضيف</button></div>
-    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${sel.map(id => `<span class="badge b-gray" style="font-size:13px">${esc(prodById(id).name)} <a href="#" data-ar="${id}" style="color:var(--red);text-decoration:none">✕</a></span>`).join("")}</div>`;
-    $("#alt_add", box).onclick = () => { const n = normName($("#alt_q", box).value), x = n && S.products.find(y => y.id !== p.id && normName(y.name) === n); if (!x) return toast("اختار صنف من القايمة", "e"); if (!sel.includes(x.id)) sel.push(x.id); draw(); };
+    <div class="row" style="margin-top:8px;gap:6px"><input class="inp" id="alt_q" placeholder="${isParts() ? "رقم القطعة البديلة (البارت نامبر) أو اسمها" : "اكتب اسم الصنف البديل أو الباركود"}" style="flex:1"><button class="btn o sm" id="alt_add" type="button">${I("plus")} ضيف</button></div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${sel.map(id => `<span class="badge b-gray" style="font-size:13px">${esc(prodById(id).name)}${prodById(id).barcode || (prodById(id).sp && prodById(id).sp.pn) ? ` <span style="font-family:monospace;direction:ltr">#${esc(prodById(id).barcode || prodById(id).sp.pn)}</span>` : ""} <a href="#" data-ar="${id}" style="color:var(--red);text-decoration:none">✕</a></span>`).join("")}</div>`;
+    const q = $("#alt_q", box); prodAC(q, () => S.products.filter(y => y.id !== p.id && !sel.includes(y.id)));
+    const addA = () => { const v = q.value.trim(), n = normName(v), ip = q.dataset.pid && prodById(q.dataset.pid);
+      const x = (ip && ip.name === v ? ip : null) || (v && (S.products.find(y => y.id !== p.id && (String(y.barcode || "").trim() === v || String(y.barcode2 || "").trim() === v)) || prodByPn(v))) || (n && S.products.find(y => y.id !== p.id && normName(y.name) === n));
+      if (x && x.id !== p.id) { if (!sel.includes(x.id)) sel.push(x.id); draw(); return; }
+      const sa = $("#sp_alt", m);   // 1.10.21: رقم بديل مش متسجل كصنف → يتحفظ في «الأرقام البديلة» والبحث بيلاقيه
+      if (sa && v && /\d/.test(v)) { const L = sa.value.split(/[,،;\n]+/).map(s => s.trim()).filter(Boolean); if (!L.some(s => spCompact(s) === spCompact(v))) L.push(v); sa.value = L.join(", "); q.value = ""; toast(`اتضاف ${v} للأرقام البديلة ✓ — احفظ الصنف`, "s"); return; }
+      toast(isParts() ? "اكتب رقم قطعة أو اختار صنف من القايمة" : "اختار صنف من القايمة", "e"); };
+    $("#alt_add", box).onclick = addA; q.addEventListener("keydown", e => { if (e.key === "Enter" && !e.defaultPrevented) { e.preventDefault(); addA(); } }); q.addEventListener("change", () => { if (q.dataset.pid) addA(); });
     $$("[data-ar]", box).forEach(a => a.onclick = e => { e.preventDefault(); sel.splice(sel.indexOf(a.dataset.ar), 1); draw(); }); };
   draw(); return () => sel.slice();
 }
@@ -5137,7 +5144,8 @@ function closeShiftModal() {
         ${line("<b>💵 مبيعات اتدفعت</b>", fmt(sm.paidS), "color:var(--green)")}
         ${Object.entries(sm.byM).map(([k, v]) => line("&nbsp;&nbsp;• " + esc(k), fmt(v))).join("")}
         ${line("<b>📒 مبيعات آجل على الزباين</b>", fmt(sm.credit), "color:var(--orange)")}
-        ${sm.svc ? line("🔩 " + goodsLbl(), fmt(r2(sm.sales - sm.svc))) + line("🛠️ " + svcLbl(), fmt(sm.svc)) : ""}
+        ${sm.svc || isParts() || isMobileShop() ? line("🔩 " + goodsLbl(), fmt(r2(sm.sales - sm.svc))) + line("🛠️ " + svcLbl(), fmt(sm.svc)) : ""}
+        ${(() => { const rd = (S.repairs || []).filter(x => x.vj ? x.st === "ready" : isMobileShop() && x.st === "ready"); return rd.length ? `<tr><td colspan="2" style="font-size:12.5px;color:var(--orange)">🔧 ${rd.length} صيانة خلصت ولسه ماتحاسبتش، فمش محسوبة هنا. افتحها من «الصيانة» ودوس «✅ تسليم وحساب» (كاش أو آجل).</td></tr>` : ""; })()}
         ${sm.returns ? line(`مرتجعات (${sm.returns})`, "− " + fmt(sm.retCash), "color:var(--red)") : ""}
         ${sm.coll ? line("تحصيل ديون (كاش)", "+ " + fmt(sm.coll), "color:var(--green)") : ""}
         ${sm.depAll ? line(`عربون صيانة${sm.depCash !== sm.depAll ? ` (منه كاش ${fmt(sm.depCash)})` : ""}`, (sm.depAll < 0 ? "− " : "+ ") + fmt(Math.abs(sm.depAll)), sm.depAll < 0 ? "color:var(--red)" : "color:var(--green)") : ""}
