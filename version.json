@@ -1,8 +1,8 @@
 {
-  "version": "1.10.12",
+  "version": "1.10.13",
   "notes": [
-    "🔎 أسامي الأصناف والبحث في الكاشير بقوا واضحين حتى لو عندك آلاف الأصناف",
-    "📥 الاستيراد من Excel بقى بيضيف الأصناف اللي أساميها مكررة كأصناف منفصلة"
+    "📦 «إجمالي الأصناف» بقى ظاهر فوق جدول الأصناف",
+    "🔴 العلامة جنب «الأصناف» بقت «قرب يخلص» عشان تعرف الأصناف اللي محتاجة تتطلب"
   ],
   "download": "https://minaisaac129-lgtm.github.io/daftarak/#download",
   "videos": {
@@ -23,5 +23,5 @@
     "users": "https://minaisaac129-lgtm.github.io/daftarak/12-users.mp4",
     "updates": "https://minaisaac129-lgtm.github.io/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.12.json"
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.13.json"
 }
