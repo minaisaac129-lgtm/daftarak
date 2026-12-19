@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.15";
+const VERSION = "1.10.16";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -2598,20 +2598,23 @@ function purInvoiceModal(po) {
       <div><label class="f">رقم فاتورة المورد</label><input class="inp" id="pv_n" placeholder="اختياري"></div><div><label class="f">التاريخ</label><input class="inp" id="pv_d" type="date" value="${dkey(new Date())}"></div>
       ${has("warehouse") ? `<div><label class="f">استلام في</label><select class="inp" id="pv_to"><option value="shop">🏪 المحل</option><option value="wh">📦 المخزن</option></select></div>` : ""}</div>
     <div id="pv_lines" style="margin:10px 0"></div>
-    <div class="fields"><div><label class="f">الإجمالي</label><div class="inp" id="pv_tot" style="background:var(--soft);font-weight:800">0</div></div><div><label class="f">المدفوع للمورد</label><input class="inp" id="pv_paid" type="number" step="any"></div>
+    <div class="fields"><div><label class="f">الإجمالي</label><div class="inp" id="pv_tot" style="background:var(--soft);font-weight:800">0</div></div><div><label class="f">خصم المورد (اختياري)</label><div style="display:flex;gap:6px"><input class="inp" id="pv_dsc" type="number" step="any" min="0" placeholder="0" style="flex:1"><select class="inp" id="pv_dt" style="width:86px;flex:none"><option value="a">${cur()}</option><option value="p">%</option></select></div></div><div><label class="f">الصافي بعد الخصم</label><div class="inp" id="pv_net" style="background:var(--soft);font-weight:800">0</div></div><div><label class="f">المدفوع للمورد</label><input class="inp" id="pv_paid" type="number" step="any"></div>
       <div class="full"><label class="f">📷 صورة فاتورة المورد (اختياري)</label><input class="inp" type="file" accept="image/*" id="pv_img"></div><div class="full"><label style="display:flex;gap:8px;align-items:center;font-weight:700"><input type="checkbox" id="pv_dr"> اتدفع من درج الكاشير</label><div id="pv_rest" style="margin-top:6px;font-weight:700"></div></div>
       <div class="full"><label class="f">ملاحظة</label><input class="inp" id="pv_note"></div></div>`,
     foot: `<button class="btn p" id="pv_ok">${I("save")} حفظ واستلام البضاعة</button>` });
   let pvImg = ""; $("#pv_img", m).onchange = async e => { const f = e.target.files[0]; pvImg = f ? await resizeImg(f, 900) : ""; };
-  const upd = () => { const t = ed.total(); $("#pv_tot", m).textContent = fmt(t) + " " + cur(); if (!paidTouched) $("#pv_paid", m).value = t || ""; const pd = num($("#pv_paid", m).value), rest = r2(t - pd); $("#pv_rest", m).innerHTML = rest > 0.001 ? `<span style="color:var(--orange)">الباقي ${fmt(rest)} هيتسجل آجل على المورد</span>` : pd > t + 0.001 ? `<span style="color:var(--red)">المدفوع أكبر من الإجمالي</span>` : `<span style="color:var(--green)">مدفوعة بالكامل</span>`; };
+  /* 1.10.16: خصم المورد — بيتوزّع على أسعار الأصناف بالنسبة عشان تكلفة المخزن وحساب المورد يبقوا على الصافي */
+  const pvDisc = t => { const v = Math.max(0, num($("#pv_dsc", m).value)); return r2($("#pv_dt", m).value === "p" ? t * Math.min(v, 100) / 100 : Math.min(v, t)); };
+  const upd = () => { const t0 = ed.total(), t = r2(t0 - pvDisc(t0)); $("#pv_tot", m).textContent = fmt(t0) + " " + cur(); $("#pv_net", m).textContent = fmt(t) + " " + cur(); if (!paidTouched) $("#pv_paid", m).value = t || ""; const pd = num($("#pv_paid", m).value), rest = r2(t - pd); $("#pv_rest", m).innerHTML = rest > 0.001 ? `<span style="color:var(--orange)">الباقي ${fmt(rest)} هيتسجل آجل على المورد</span>` : pd > t + 0.001 ? `<span style="color:var(--red)">المدفوع أكبر من الإجمالي</span>` : `<span style="color:var(--green)">مدفوعة بالكامل</span>`; };
   const ed = lineEditor($("#pv_lines", m), L, { qtyLabel: po ? "هيتستلم" : "الكمية", ordered: !!po, onChange: upd });
-  $("#pv_paid", m).oninput = () => { paidTouched = true; upd(); }; upd();
+  $("#pv_paid", m).oninput = () => { paidTouched = true; upd(); }; $("#pv_dsc", m).oninput = upd; $("#pv_dt", m).onchange = upd; upd();
   $("#pv_ok", m).onclick = () => {
     const sn = $("#pv_s", m).value.trim(); if (!sn) return toast("اكتب اسم المورد", "e");
     const lines = L.filter(l => num(l.qty) > 0); if (!lines.length) return toast("اكتب كمية لصنف واحد على الأقل", "e");
     if (lines.some(l => !prodById(l.pid))) return toast("في صنف مش متسجل — دوس «➕ صنف جديد» جنبه", "e");
     if (lines.some(l => num(l.cost) < 0)) return toast("سعر الشراء مينفعش سالب", "e");
-    const total = r2(lines.reduce((a, l) => a + num(l.qty) * num(l.cost), 0)), paid = r2(num($("#pv_paid", m).value));
+    const sub = r2(lines.reduce((a, l) => a + num(l.qty) * num(l.cost), 0)), disc = pvDisc(sub), total = r2(sub - disc), paid = r2(num($("#pv_paid", m).value)), dF = sub > 0 ? total / sub : 1;
+    if (num($("#pv_dsc", m).value) < 0) return toast("الخصم مينفعش سالب", "e");
     if (paid > total + 0.001) return toast("المدفوع أكبر من إجمالي الفاتورة", "e"); if (paid < 0) return toast("المدفوع مينفعش سالب", "e");
     const invNo = $("#pv_n", m).value.trim(), sp = supplierByName(sn);
     if (invNo && S.purInvoices.some(x => x.sid === sp.id && x.invNo === invNo)) return toast(`فاتورة المورد رقم ${esc(invNo)} اتسجلت قبل كده — مش هنضيف البضاعة مرتين`, "e");
@@ -2619,11 +2622,11 @@ function purInvoiceModal(po) {
     $("#pv_ok", m).disabled = true;
     const rest = r2(total - paid), fd = $("#pv_dr", m).checked && paid > 0, credit = rest > 0.001 || fd, to = ($("#pv_to", m) || {}).value === "wh" ? "wh" : "shop";
     const id = uid(), date = (() => { const dv = $("#pv_d", m).value, d = dv ? new Date(dv + "T12:00:00") : new Date(); return (isNaN(d) ? new Date() : d).toISOString(); })();
-    lines.forEach(l => receiveLine(l, to, { date, supplier: sp.name, sid: sp.id, pay: credit ? "آجل" : "كاش", inv: id, invNo }));
+    lines.forEach(l => receiveLine(disc > 0 ? { ...l, cost: Math.round(num(l.cost) * dF * 1e4) / 1e4 } : l, to, { date, supplier: sp.name, sid: sp.id, pay: credit ? "آجل" : "كاش", inv: id, invNo }));
     if (credit && paid > 0) S.supPayments.push({ id: uid(), sid: sp.id, date, amount: paid, note: `دفعة على فاتورة ${invNo || "شراء"}`, fromDrawer: fd, shiftId: fd ? ensureShift().id : "", user: currentUser.name, inv: id });
-    S.purInvoices.push({ id, invNo, date, sid: sp.id, supplier: sp.name, ...(pvImg ? { img: pvImg } : {}), lines: lines.map(l => ({ pid: l.pid, name: l.name, qty: num(l.qty), cost: num(l.cost) })), total, paid, to, poId: po ? po.id : "", note: $("#pv_note", m).value.trim(), user: currentUser.name, dev: S.meta.deviceId });
+    S.purInvoices.push({ id, invNo, date, sid: sp.id, supplier: sp.name, ...(pvImg ? { img: pvImg } : {}), lines: lines.map(l => ({ pid: l.pid, name: l.name, qty: num(l.qty), cost: num(l.cost) })), ...(disc > 0 ? { sub, disc } : {}), total, paid, to, poId: po ? po.id : "", note: $("#pv_note", m).value.trim(), user: currentUser.name, dev: S.meta.deviceId });
     if (po) lines.forEach(l => { const pl = po.lines.find(x => x.pid === l.pid); pl.recv = r2(num(pl.recv) + num(l.qty)); });
-    audit("فاتورة شراء", `${sp.name}${invNo ? " #" + invNo : ""} — ${fmt(total)} (مدفوع ${fmt(paid)})`, { k: "purchase", id });
+    audit("فاتورة شراء", `${sp.name}${invNo ? " #" + invNo : ""} — ${fmt(total)}${disc > 0 ? " بعد خصم " + fmt(disc) : ""} (مدفوع ${fmt(paid)})`, { k: "purchase", id });
     save(); m.close(); toast(`اتسجلت فاتورة الشراء وزادت الأرصدة ✓${rest > 0.001 ? " — الباقي " + fmt(rest) + " على المورد" : ""}`, "s"); go(current);
   };
 }
@@ -2646,9 +2649,9 @@ function poListModal() {
 }
 function purListModal() {
   S.purInvoices = S.purInvoices || []; const rows = [...S.purInvoices].reverse().slice(0, 300);
-  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b></td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td style="white-space:nowrap"><button class="icon-btn" data-pw="${x.id}" title="ابعتها واتساب" style="color:#16A34A">${I("wa")}</button><button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
+  const m = modal({ title: "فواتير الشراء", wide: true, body: rows.length ? `<table class="t"><tr><th>التاريخ</th><th>المورد</th><th>رقم الفاتورة</th><th>الأصناف</th><th>الإجمالي</th><th>المدفوع</th><th>المتبقي</th><th></th></tr>${rows.map(x => `<tr><td>${dshow(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.invNo || "—")}</td><td style="max-width:260px">${x.lines.map(l => `${esc(l.name)} × ${fmt(l.qty)}`).join("، ")}</td><td class="money"><b>${fmt(x.total)}</b>${x.disc ? `<div style="font-size:12px;color:var(--muted)">قبل الخصم ${fmt(x.sub)} • خصم ${fmt(x.disc)}</div>` : ""}</td><td class="money">${fmt(x.paid)}</td><td class="money" style="color:${x.total - x.paid > 0 ? "var(--red)" : "var(--green)"}">${fmt(x.total - x.paid)}</td><td style="white-space:nowrap"><button class="icon-btn" data-pw="${x.id}" title="ابعتها واتساب" style="color:#16A34A">${I("wa")}</button><button class="icon-btn" data-dp="${x.id}" title="مسح الفاتورة">${I("trash")}</button></td></tr>`).join("")}</table>` : `<div class="empty">لسه مفيش فواتير شراء</div>` });
   $$("[data-pw]", m).forEach(b => b.onclick = () => { if (!has("whatsapp")) return upsell("whatsapp"); const x = S.purInvoices.find(y => y.id === b.dataset.pw); if (!x) return; const sp = S.suppliers.find(s => s.id === x.sid) || {};
-    shareInvoice({ no: x.invNo || "—", date: x.date, customer: x.supplier, who: "المورد: ", ttl: "فاتورة شراء", phone: sp.phone, items: x.lines.map(l => ({ pid: l.pid, name: l.name, qty: l.qty, price: l.cost })), total: x.total, sub: x.total, paid: x.paid, method: x.total - x.paid > 0 ? "آجل" : "" }); });
+    shareInvoice({ no: x.invNo || "—", date: x.date, customer: x.supplier, who: "المورد: ", ttl: "فاتورة شراء", phone: sp.phone, items: x.lines.map(l => ({ pid: l.pid, name: l.name, qty: l.qty, price: l.cost })), total: x.total, sub: x.sub || x.total, ...(x.disc ? { discount: x.disc } : {}), paid: x.paid, method: x.total - x.paid > 0 ? "آجل" : "" }); });
   $$("[data-dp]", m).forEach(b => b.onclick = async () => {
     const x = S.purInvoices.find(y => y.id === b.dataset.dp); if (!x) return;
     if (!(await ask(`مسح فاتورة الشراء من ${esc(x.supplier)} (${fmt(x.total)}) هينقص كميات البضاعة اللي دخلت بيها، ويشيل دينها من حساب المورد. متأكد؟`, "امسح الفاتورة"))) return;
