@@ -264,7 +264,7 @@ Object.assign(L.en, { vShops: "Shops", vDevs: "All devices", shopsN: "{0} shops 
 Object.assign(L.ar.types, { frozen: "مجمدات", butcher: "جزارة", poultry: "دواجن", smoke: "سجائر وفيب", veg: "خضار وفواكه", iron: "حديد وبويات", paints: "دهانات", cafe: "كافيه ومشروبات", sweets: "حلويات ومخبوزات", homeware: "أدوات منزلية", toys: "لعب وهدايا", locks: "مفاتيح وكوالين", medical: "أجهزة ومستلزمات طبية", sugar: "مصنع سكر وتعبئة", food: "تجارة مواد غذائية", parts: "قطع غيار سيارات", partsm: "قطع غيار موتوسيكلات", partst: "قطع غيار نقل تقيل", other: "محل تاني" });
 Object.assign(L.en.types, { frozen: "Frozen food", butcher: "Butcher", poultry: "Poultry", smoke: "Tobacco & vape", veg: "Fruit & veg", iron: "Steel & paint", paints: "Paints", cafe: "Café", sweets: "Sweets & bakery", homeware: "Homeware", toys: "Toys & gifts", locks: "Keys & locks", medical: "Medical devices & supplies", sugar: "Sugar packing factory", food: "Food wholesale", parts: "Car parts", partsm: "Motorcycle parts", partst: "Heavy truck parts" });
 Object.assign(L.ar, { cuSub: "كل محل بيتحسب مرة واحدة، حتى لو عنده كذا جهاز مربوط", cuSearch: "دوّر باسم المحل أو الرقم أو كود الجهاز", allTypes: "كل الأنشطة", inRange: " (في الفترة)",
-  topCust: "أكتر العملاء شغل", tbInv: "فواتير", tbProds: "أصناف", tbPaid: "دفعوا", uInv: "فاتورة", uProds: "صنف", cuLinked: "{0} أجهزة مربوطة", blkBadge: "🚫 بلوك", notActNow: "مش مفعّل دلوقتي",
+  topCust: "أكتر العملاء شغل", tbInv: "فواتير", tbProds: "أصناف", tbPaid: "دفعوا", uInv: "فاتورة", uProds: "صنف", cuLinked: "{0} أجهزة مربوطة", blkBadge: "🚫 بلوك", kUnoff: "⚠ تفعيل مش من عندك", notActNow: "مش مفعّل دلوقتي",
   frH: "مفعّلين من غير فلوس", frP: "هدايا أو تجارب أو إعلانات. مش محسوبين في عدد العملاء ولا الإجمالي ولا المتوسط ولا الترتيب.", colDevs: "الأجهزة", colPaid: "دفع", colLastBuy: "آخر شرا",
   noSale: "مفيش بيعة متسجلة", unblock: "فك البلوك", blkShopTip: "بلوك لكل أجهزة المحل ده", salesLog: "سجل البيعات",
   blkShopQ: "بلوك لمحل {0} ({1} جهاز):\nالبرنامج مش هيفتح خالص على أجهزته لحد ما تفك البلوك. البيانات بتفضل محفوظة.\nاتأكد الأول إنه مش عميل قديم مفعّل بالكود القديم أو مدى الحياة.\n\nالسبب (بيظهر للعميل):",
@@ -280,7 +280,7 @@ Object.assign(L.ar, { cuSub: "كل محل بيتحسب مرة واحدة، حت�
   lnSolo: "🔌 لوحده", lnLinked: "🔗 مربوط", lnWith: " مع: ", lnWait: "أجهزة لسه ما حدّثتش", renderErr: "حصلت مشكلة في عرض الصفحة دي",
   plH: "العملاء حسب الاشتراك", plLife: "دائم", plYear: "سنوي", plM6: "6 شهور", plMonth: "شهري", plUnk: "مش معروف", plUnkTip: "مفيش مدة متسجلة في البيعة، والجهاز لسه ما بعتش مدة التفعيل" });
 Object.assign(L.en, { cuSub: "Each shop counts once, even if it has several linked devices", cuSearch: "Search by shop name, phone or device code", allTypes: "All business types", inRange: " (in range)",
-  topCust: "Most active customers", tbInv: "Invoices", tbProds: "Products", tbPaid: "Paid", uInv: "invoices", uProds: "products", cuLinked: "{0} linked devices", blkBadge: "🚫 Blocked", notActNow: "Not active now",
+  topCust: "Most active customers", tbInv: "Invoices", tbProds: "Products", tbPaid: "Paid", uInv: "invoices", uProds: "products", cuLinked: "{0} linked devices", blkBadge: "🚫 Blocked", kUnoff: "⚠ Not activated by you", notActNow: "Not active now",
   frH: "Activated without payment", frP: "Gifts, trials or promotions. Not counted in customers, revenue, average or ranking.", colDevs: "Devices", colPaid: "Paid", colLastBuy: "Last purchase",
   noSale: "No sale recorded", unblock: "Unblock", blkShopTip: "Block all of this shop's devices", salesLog: "Sales log",
   blkShopQ: "Block {0} ({1} devices):\nThe app won't open at all on its devices until you unblock it. Their data stays saved.\nFirst make sure it isn't an old customer activated with the old code or for life.\n\nReason (shown to the customer):",
@@ -650,7 +650,12 @@ const rngBind = (p, set, redraw) => { const go = () => { set($("#" + p + "F").va
 const tokPl = k => { try { const p = String(k || "").split(".")[1]; return JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - p.length % 4) % 4))))); } catch { return null; } };
 const giftOf = d => { const p = lics[d] && tokPl(lics[d].tkey); return p && p.tr && p.x * 1000 > Date.now() ? p : null; };
 const giftBadge = r => { const g = giftOf(r.dev); return g ? ` <span class="badge" style="background:#F3E8FF;color:#6B21A8">🎁 ${g.g ? t("giftG") : t("giftAdd")} ${t("subTo", new Date(g.x * 1000).toLocaleDateString(dLoc(), { day: "numeric", month: "short" }))}</span>` : ""; };
-const revBadge = r => { const k = revKind(r.dev); return k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">${t("blkBadge")}</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="${t("revSoonTip")}">⏳ ${t("deactB")}</span>` : ""; };
+/* مفعّل على جهازه ومش من عندك: مالوش تفعيل من اللوحة، ولا اعتماد، ولا مربوط بمحل إنت مفعّله */
+let UO = new Set();
+function unoffDevs() { const paidL = new Set(rows.filter(r => r.link && r.dev && entLic(r.dev)).map(r => r.link));
+  return new Set(rows.filter(r => r.activated && r.dev && !entLic(r.dev) && !(isOwner() && ents[r.dev]) && !(r.link && paidL.has(r.link))).map(r => r.dev)); }
+const unoffBadge = r => UO.has(r.dev) ? ` <span class="badge" style="background:#FEF3C7;color:#B45309;border:1px solid #F59E0B" title="${lang === "ar" ? "الجهاز ده بيقول إنه مفعّل، بس مالوش تفعيل من اللوحة ولا اعتماد منك ولا مربوط بمحل إنت مفعّله. ممكن كود قديم أو نسخة متعدّلة." : "Shows as activated, but not activated or approved from this dashboard."}">⚠</span>` : "";
+const revBadge = r => { const k = revKind(r.dev); return unoffBadge(r) + k === "block" ? ` <span class="badge b-ex" title="${esc(revoked[r.dev].reason || "")}">${t("blkBadge")}</span>` : k === "deact" && r.activated ? ` <span class="badge b-soon" title="${t("revSoonTip")}">⏳ ${t("deactB")}</span>` : ""; };
 const revBtns = r => { const k = revKind(r.dev); if (k === "block") return `<button class="btn sm r" data-blk="${esc(r.dev)}">${t("unblock")}</button>`;
   return (k === "deact" && r.activated ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("undoTip")}">${t("undoB")}</button>` : r.activated && !k ? `<button class="btn sm" data-rev="${esc(r.dev)}" title="${t("deactTip")}">${t("deactB")}</button>` : "") + `<button class="btn sm" data-blk="${esc(r.dev)}" title="${t("blkTip")}">🚫</button>`; };
 
@@ -683,16 +688,17 @@ function status(r) {
   return ["sTrial", "b-tr", "trial"];
 }
 function renderTrack() {
+  UO = unoffDevs();
   const real = rows.filter(r => !isTest(r)), live3 = r => r.last && Date.now() - r.last < 3 * 864e5;
   const n = real.length, act = real.filter(r => r.activated).length, cnt = s => real.filter(r => r.st[2] === s).length;
   const inR = x => { if (!trFrom && !trTo) return true; if (!x || !x.first) return false; const d = isoL(x.first); return (!trFrom || d >= trFrom) && (!trTo || d <= trTo); };
   const RG = SHOPS.filter(x => !x.test && x.rows.length && inR(x)), cntS = s => RG.filter(x => x.st === s && (s !== "act" || x.paid > 0)).length, stIs = (r, f) => stOf(r) === f && (f !== "act" || ((shopOf(r.dev) || {}).paid > 0)), stOf = r => (shopOf(r.dev) || {}).st || r.st[2], rOk = r => inR(shopOf(r.dev));
   const K = [["all", RG.length, "kAll", "devs", "#E0E7FF", "#3730A3"], ["trial", cntS("trial"), "kTrial", "clock", "#DBEAFE", "#1E40AF"], ["soon", cntS("soon"), "kSoon", "fire", "#FEF3C7", "#B45309"],
-    ["exp", cntS("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", cntS("act"), "kAct", "check", "#DCFCE7", "#166534"], ["open", RG.filter(x => x.rows.some(isOpen)).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"], ...(cntS("blk") ? [["blk", cntS("blk"), "blkBadge", "x", "#FEE2E2", "#991B1B"]] : [])];
+    ["exp", cntS("exp"), "kExp", "x", "#FEE2E2", "#B91C1C"], ["act", cntS("act"), "kAct", "check", "#DCFCE7", "#166534"], ["open", RG.filter(x => x.rows.some(isOpen)).length, "kOpen", "pulse", "#CCFBF1", "#0F766E"], ...(UO.size ? [["unoff", UO.size, "kUnoff", "x", "#FEF3C7", "#B45309"]] : []), ...(cntS("blk") ? [["blk", cntS("blk"), "blkBadge", "x", "#FEE2E2", "#991B1B"]] : [])];
   const byT = {}; real.forEach(r => { const k = typeName(r.shopType); byT[k] = byT[k] || [0, 0]; byT[k][0]++; if (r.activated) byT[k][1]++; });
   const mx = Math.max(1, ...Object.values(byT).map(v => v[0]));
   const dc = { pc: 0, mobile: 0, unk: 0 }; real.forEach(r => dc[devType(r)]++);
-  let list = rows.filter(r => rOk(r)).filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stIs(r, filter)));
+  let list = rows.filter(r => rOk(r)).filter(r => filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : filter === "unoff" ? UO.has(r.dev) : stIs(r, filter)));
   if (dfilter !== "all") list = list.filter(r => devType(r) === dfilter);
   if (q) list = list.filter(r => [r.dev, r.phone, r.c.name, r.c.phone].join(" ").toLowerCase().includes(q.toLowerCase()));
   /* إخفاء اللي مالهمش واتساب ومش فاتحين من أكتر من 3 أيام، ما عدا أي حد اتفعّل (عرض بس، مفيش حاجة بتتمسح) */
@@ -712,11 +718,11 @@ function renderTrack() {
   const days = [...Array(14)].map((_, i) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - 13 + i); return d; }), perDay = days.map(d => real.filter(r => r.first && r.first >= d && r.first < new Date(+d + 864e5)).length), pmx = Math.max(1, ...perDay);
   const tot3 = dc.pc + dc.mobile + dc.unk || 1, a1 = dc.pc / tot3 * 360, a2 = a1 + dc.mobile / tot3 * 360;
   const RANK = { act: 0, soon: 1, trial: 2, exp: 3 }, COL = ["#0F2744", "#0F9D8A", "#2563EB", "#7C3AED", "#F59E0B", "#DB2777", "#16A34A", "#DC2626"];
-  const match = r => rOk(r) && (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : stIs(r, filter))) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
+  const match = r => rOk(r) && (filter === "all" || (filter === "open" ? isOpen(r) : filter === "live" ? live3(r) : filter === "unoff" ? UO.has(r.dev) : stIs(r, filter))) && (dfilter === "all" || devType(r) === dfilter) && (!q || [r.dev, r.phone, r.c.name, r.c.phone, r.linkName].join(" ").toLowerCase().includes(q.toLowerCase()));
   let groups = Object.values(G).filter(g => g.some(match)).map(g => { const paidD = d => custList.some(c => c.dev === d && (+c.total || 0) > 0) ? 1 : 0; g = g.slice().sort((x, y) => paidD(y.dev) - paidD(x.dev) || (y.activated ? 1 : 0) - (x.activated ? 1 : 0) || (x.first || 0) - (y.first || 0)); const S0 = shopOf(g[0].dev), st = S0 && S0.blk ? ["blkBadge", "b-ex", "blk"] : S0 && S0.buyer ? ["sAct", "b-ok", "act"] : g.map(r => r.st).sort((x, y) => RANK[x[2]] - RANK[y[2]])[0], last = Math.max(...g.map(r => +r.last || 0));
     const nm = (g.find(r => r.c.name) || {}).c?.name || (g.find(r => r.linkName) || {}).linkName || ""; return { g, st, last, nm, test: g.every(isTest), open: g.some(isOpen) }; }).sort((x, y) => (y.open - x.open) || y.last - x.last);
   const groupsAll = groups.length, groupsV = hideIdle ? groups.filter(x => !idleOf(x.g[0])) : groups, hidN = view === "shops" ? groupsAll - groupsV.length : listAll.length - list.length;
-  const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A", blk: "#991B1B" };
+  const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A", blk: "#991B1B", unoff: "#F59E0B" };
   const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `${revBtns(r)}` : ""}${r.link && r.dev ? (lics[r.dev] && +lics[r.dev].bulk > Date.now() ? `<span class="badge b-ok">${t("bulkOn")} ${new Date(+lics[r.dev].bulk).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>` : `<button class="btn sm" data-bulk="${esc(r.dev)}">${t("bulkAllow")}</button>`) : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
   const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
