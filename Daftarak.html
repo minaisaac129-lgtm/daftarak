@@ -595,7 +595,7 @@ html[dir=ltr] .npanel{left:auto;right:24px}
 ;
 "use strict";
 /* ================= دفترك — نظام كاشير وإدارة محل (أوفلاين) ================= */
-const VERSION = "1.10.18";
+const VERSION = "1.10.19";
 const UPDATE_URL = window.DF_UPDATE_URL || "https://minaisaac129-lgtm.github.io/daftarak/version.json";
 const PUBKEY = "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAE5ZOpGfLdGNp3/tPdUFsn/8SdE9P3GfFFPgQcqMF90nksGyWA/m4i/rYRhT84+rrWJb1Xle1qLg2wHwOUyKw70g==";
 const FB = {"apiKey": "AIzaSyCVA2_ct3zF-LT8dhAKQhBrGkcTvmX4__U", "authDomain": "daftarak-b8a67.firebaseapp.com", "projectId": "daftarak-b8a67", "storageBucket": "daftarak-b8a67.firebasestorage.app", "messagingSenderId": "1048337347383", "appId": "1:1048337347383:web:4c8868df76f48037fe60b2"};
@@ -1251,8 +1251,9 @@ function pPos(el) {
         <div class="total"><span>المطلوب</span><b id="tot" class="money">0</b></div>
         <div class="pay" style="grid-template-columns:repeat(6,1fr)">${["كاش", "فودافون كاش", "إنستاباي", "فيزا", "آجل", "مقسّم"].map(m => `<button class="${m === payMethod ? "on" : ""}" data-pay="${m}">${m === "مقسّم" ? "تقسيم" : m}${m === "آجل" && !has("debts") ? " 🔒" : ""}${m === "مقسّم" && !adv() ? " 🔒" : ""}</button>`).join("")}</div>
         <div id="splitBox" class="hide" style="margin-bottom:8px"></div>
-        <div class="row" style="margin-bottom:8px"><input class="inp" id="cust" list="custl" placeholder="اسم العميل${payMethod === "آجل" ? " *" : ""}"><datalist id="custl">${liveCust().map(c => `<option value="${esc(c.name)}">`).join("")}</datalist>
+        <div class="row" style="margin-bottom:8px"><input class="inp" id="cust" autocomplete="off" placeholder="اسم العميل${payMethod === "آجل" ? " *" : ""} — دوس تختار">
         <input class="inp" id="cphone" placeholder="موبايل العميل" style="width:130px"><input class="inp" id="paid" type="number" placeholder="${payMethod === "آجل" ? "دفع مقدم" : "المدفوع"}" style="width:110px"></div>
+        <div class="row${payMethod === "آجل" || payMethod === "مقسّم" ? "" : " hide"}" id="dueRow" style="margin-bottom:8px;gap:6px;align-items:center;flex-wrap:wrap"><b style="font-size:13px;white-space:nowrap">📅 ميعاد السداد</b><input class="inp" id="dueD" type="date" style="flex:1;min-width:120px;padding:6px 8px">${[30, 60].map(d => `<button type="button" class="btn o sm" data-dd="${d}" style="padding:6px 8px">${d} يوم</button>`).join("")}<div id="dueH" style="width:100%;font-size:11.5px;color:var(--muted);line-height:1.5"></div></div>
         <div class="change" id="chg"></div>
         <input class="inp" id="invNote" placeholder="ملحوظة على الفاتورة (ضمان، ضريبة...) — اختياري" style="margin-top:6px">
         <div class="row" style="margin-top:6px"><button class="btn g lg" style="flex:1" id="payPrint">${I("print")} دفع وطباعة <span style="font-size:11px;opacity:.7">F9</span></button>
@@ -1276,13 +1277,17 @@ function pPos(el) {
   $$("[data-pay]", el).forEach(b => b.onclick = () => {
     if (b.dataset.pay === "آجل" && !has("debts")) return upsell("debts");
     if (b.dataset.pay === "مقسّم" && !adv()) return upsellAdv("الدفع المقسّم");
-    payMethod = b.dataset.pay; $$("[data-pay]", el).forEach(x => x.classList.toggle("on", x === b));
+    payMethod = b.dataset.pay; $$("[data-pay]", el).forEach(x => x.classList.toggle("on", x === b)); dueFill();
     $("#cust").placeholder = "اسم العميل" + (payMethod === "آجل" ? " *" : ""); $("#paid").placeholder = payMethod === "آجل" ? "دفع مقدم" : "المدفوع";
     if (payMethod === "مقسّم" && !splitRows.length) splitRows = [{ m: "كاش", a: "" }, { m: "فودافون كاش", a: "" }];
     drawSplit(); drawChange();
   });
   $("#cust").addEventListener("input", () => drawCart());
-  $("#cust").addEventListener("change", () => { const c = liveCust().find(x => x.name === $("#cust").value.trim()); if (c && c.phone) $("#cphone").value = c.phone; });
+  $("#cust").addEventListener("change", () => { const c = liveCust().find(x => x.name === $("#cust").value.trim()); if (c && c.phone) $("#cphone").value = c.phone; dueFill(); });
+  custAC($("#cust")); $("#cust").addEventListener("input", dueFill);
+  $("#dueD").addEventListener("input", () => { $("#dueD").dataset.man = $("#dueD").value ? "1" : ""; dueFill(); });
+  $$("[data-dd]", el).forEach(b => b.onclick = () => { $("#dueD").value = addDaysK(new Date(), +b.dataset.dd); $("#dueD").dataset.man = "1"; dueFill(); });
+  dueFill();
   $("#disc").oninput = e => { cartDisc = num(e.target.value); drawCart(); };
   $("#paid").oninput = drawChange; drawSplit();
   $("#clearCart").onclick = () => { cart = []; cartDisc = 0; $("#disc").value = ""; drawCart(); };
@@ -1471,6 +1476,46 @@ function updateSplitSum() {
   if (sc.remainder > 0.001) { el.style.color = "var(--orange)"; el.textContent = `اتوزّع ${fmt(sc.total - sc.remainder)} من ${fmt(sc.total)} — الباقي ${fmt(sc.remainder)} هيتسجل آجل (لازم اسم عميل)`; return; }
   el.style.color = "var(--green)"; el.textContent = `✓ الإجمالي متوزّع بالكامل${sc.change > 0 ? ` — الباقي للعميل كاش: ${fmt(sc.change)} ${cur()}` : ""}`;
 }
+/* 1.10.19: ميعاد السداد في الكاشير: بيظهر مع «آجل» و«تقسيم»، وبيتملى لوحده من مدة العميل، وتقدر تغيّره للفاتورة دي */
+function dueFill() {
+  const row = $("#dueRow"), d = $("#dueD"), h = $("#dueH"); if (!row || !d) return;
+  const on = has("debts") && (payMethod === "آجل" || payMethod === "مقسّم"); row.classList.toggle("hide", !on); if (!on) return;
+  const c = posCustObj(), tr = c ? Math.max(0, Math.round(num(c.terms))) : 0;
+  if (!d.dataset.man) d.value = tr ? addDaysK(new Date(), tr) : "";
+  h.textContent = d.value ? `الفاتورة هيتكتب عليها: آخر ميعاد للسداد ${dueShow(d.value)}${tr && !d.dataset.man ? ` (مدة العميل ${tr} يوم)` : ""}` : c ? "العميل ده مالوش مدة سداد — اختار ميعاد للفاتورة دي، أو حدد مدته من «تعديل» في صفحة العملاء" : "اختار العميل، أو حدد ميعاد السداد (اختياري)";
+}
+/* 1.10.19: اختيار العميل في الكاشير: قايمة بتاعتنا (كل العملاء المسجلين، بحث بالاسم أو الموبايل) بدل datalist المتصفح اللي كان مش بيظهر عند بعض العملاء */
+function custAC(inp) {
+  if (!inp || inp._cac) return; inp._cac = 1; let items = [], hi = -1, box = null;
+  const hide = () => { if (box) box.remove(); box = null; };
+  const place = () => { if (!box) return; if (!inp.isConnected) return hide(); const r = inp.getBoundingClientRect(), w = Math.max(r.width, 260), below = innerHeight - r.bottom;
+    box.style.width = w + "px"; box.style.left = Math.max(4, Math.min(r.right - w, innerWidth - w - 4)) + "px";
+    if (below < 220 && r.top > below) { box.style.top = ""; box.style.bottom = (innerHeight - r.top + 2) + "px"; box.style.maxHeight = Math.min(300, r.top - 8) + "px"; }
+    else { box.style.bottom = ""; box.style.top = (r.bottom + 2) + "px"; box.style.maxHeight = Math.min(300, below - 8) + "px"; } };
+  const show = () => {
+    const q = normName(inp.value), qd = inp.value.replace(/\D/g, ""), all = liveCust();
+    const last = {}; S.invoices.forEach(i => { if (i.cid && (!last[i.cid] || i.date > last[i.cid])) last[i.cid] = i.date; });
+    items = all.filter(c => !q || normName(c.name).includes(q) || (qd.length >= 3 && String(c.phone || "").includes(qd))).sort((a, b) => (last[b.id] || b.created || "").localeCompare(last[a.id] || a.created || "")).slice(0, 40);
+    hi = items.length && q && normName(items[0].name) === q ? 0 : -1;
+    if (!box) { box = document.createElement("div"); box.id = "custAcBox"; box.dir = "rtl"; box.style.cssText = "position:fixed;z-index:100000;background:var(--card,#fff);color:var(--text,#0F2744);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 30px -10px rgba(0,0,0,.35);overflow:auto;font-size:14px";
+      box.addEventListener("mousedown", e => { e.preventDefault(); const d = e.target.closest("[data-cai]"); if (d) pick(+d.dataset.cai); }); document.body.appendChild(box); }
+    const debt = has("debts");
+    box.innerHTML = items.length ? items.map((c, i) => { const bal = debt ? custBalance(c.id) : 0; return `<div data-cai="${i}" style="padding:7px 10px;cursor:pointer;border-bottom:1px solid var(--line);${i === hi ? "background:var(--soft);" : ""}"><b style="font-weight:700">${esc(c.name)}</b><div style="font-size:12px;color:var(--muted)">${esc(c.phone || "")}${num(c.terms) ? `${c.phone ? " • " : ""}مدة السداد ${num(c.terms)} يوم` : ""}${bal > 0 ? ` • عليه ${fmt(bal)}` : ""}</div></div>`; }).join("")
+      : `<div style="padding:9px 10px;color:var(--muted)">${all.length ? "مفيش عميل بالاسم ده — هيتسجل عميل جديد لو البيع آجل" : "لسه مفيش عملاء مسجلين — اكتب الاسم وهيتسجل لوحده مع أول بيع آجل"}</div>`;
+    place(); const h = box.querySelector(`[data-cai="${hi}"]`); if (h) h.scrollIntoView({ block: "nearest" });
+  };
+  const pick = i => { const c = items[i]; if (!c) return; inp.value = c.name; hide(); inp.dispatchEvent(new Event("input", { bubbles: true })); inp.dispatchEvent(new Event("change", { bubbles: true })); };
+  inp.addEventListener("focus", show); inp.addEventListener("click", () => { if (!box) show(); }); inp.addEventListener("input", e => { if (e.isTrusted) show(); });
+  inp.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== inp) hide(); }, 120));
+  addEventListener("scroll", place, true); addEventListener("resize", place);
+  inp.addEventListener("keydown", e => {
+    if (!box) { if (e.key === "ArrowDown") { show(); e.preventDefault(); } return; }
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!items.length) return; hi = e.key === "ArrowDown" ? (hi + 1) % items.length : (hi <= 0 ? items.length - 1 : hi - 1); [...box.children].forEach((d, k) => d.style.background = k === hi ? "var(--soft)" : ""); const h = box.children[hi]; if (h) h.scrollIntoView({ block: "nearest" }); }
+    else if (e.key === "Enter" && hi >= 0 && items[hi]) { e.preventDefault(); e.stopImmediatePropagation(); pick(hi); }
+    else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); hide(); }
+    else if (e.key === "Tab") hide();
+  }, true);
+}
 function drawChange() {
   if (payMethod === "مقسّم") { const el0 = $("#chg"); if (el0) el0.textContent = ""; return; }
   const tot = Math.max(0, cart.reduce((a, c) => a + c.qty * c.price, 0) - cartDisc), paid = num($("#paid")?.value);
@@ -1513,7 +1558,8 @@ function checkout(print) {
   inv.items.forEach(x => { const p = prodById(x.pid); if (p) { p.stock = r2(p.stock - bq(x)); vAdj(p, x.v, -bq(x)); stockMove(p, -bq(x), 0, "بيع", "#" + inv.no); } });
   inv.items.forEach(x => { if (x.wop) (S.wops = S.wops || []).push({ ...x.wop, date: inv.date, by: currentUser.name, shiftId: "", drawer: false, invId: inv.id, invNo: inv.no }); });
   { const nt = $("#invNote"); if (nt && nt.value.trim()) { inv.note = nt.value.trim(); nt.value = ""; } }
-  setDue(inv); trialAdd(); S.invoices.push(inv); save(); statsSale(); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
+  setDue(inv); { const dd = $("#dueD"); if (dd && dd.value && !$("#dueRow").classList.contains("hide") && creditOf(inv) > 0.001) inv.due = dd.value; }
+  trialAdd(); S.invoices.push(inv); save(); statsSale(); setTimeout(() => afterSale(inv), 300); if (S.invoices.length === 1) setTimeout(() => pushAsk(), 4000);
   cart = []; cartDisc = 0; splitRows = [];
   toast(`تم حفظ الفاتورة #${inv.no} ✓`, "s");
   if (print) printReceipt(inv);
