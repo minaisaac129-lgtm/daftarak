@@ -378,6 +378,7 @@ const esc = v => String(v ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 const ts = v => v && v.toDate ? v.toDate() : (v ? new Date(v) : null);
 const ago = d => { if (!d) return "—"; const m = (Date.now() - d) / 6e4; return m < 1 ? t("now") : m < 60 ? t("agoM", Math.round(m)) : m < 1440 ? t("agoH", Math.round(m / 60)) : t("agoD", Math.round(m / 1440)); };
 const typeName = k => L[lang].types[k] || k || t("notSet");
+const modeOf = m => String(m || "").split(".")[0];
 const isTest = r => /TEST/i.test(r.dev || "") || r.version === "test";
 const waNum = p => { p = String(p || "").replace(/\D/g, ""); return p.startsWith("0") ? "2" + p : p; };
 const vnum = v => String(v || "0").split(".").map(Number).reduce((a, x) => a * 1000 + (x || 0), 0);
@@ -388,7 +389,7 @@ const devType = r => r.plat ? r.plat : (r.version && vnum(r.version) < vnum("1.6
 const isOpen = r => r.open !== false && r.last && Date.now() - r.last < 65 * 6e4;   /* 1.10.14: البرنامج بيبعت «مفتوح» كل ساعة */
 const nowCell = r => isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<span class="badge b-gray">${t("closed")}</span><br><small class="mut">${t("lastAt", ago(r.last))}</small>`;
 const devCell = r => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", lab = d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown");
-  const sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : ""].filter(Boolean).join(" · ");
+  const sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[modeOf(r.mode)] || modeOf(r.mode)) : ""].filter(Boolean).join(" · ");
   return `<span class="dt"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><span>${lab}${sub ? `<br><small>${esc(sub)}</small>` : ""}${linkTxt(r)}</span></span>`; };
 /* الربط: الأجهزة اللي ليها نفس كود الربط (متشفّر) مربوطة ببعض — بيظهر من نسخة 1.9.6 */
 const linkTxt = r => { if (!("link" in r)) return ""; if (!r.link) return `<br><small style="color:#64748B">${t("lnSolo")}</small>`;
@@ -700,6 +701,33 @@ function status(r) {
   if ((r.daysLeft ?? 9) <= 1 || (r.invLeft ?? 99) <= 5) return ["sSoon", "b-soon", "soon"];
   return ["sTrial", "b-tr", "trial"];
 }
+/* ===== 1.10.26: نقل المحلات من الرابط القديم (GitHub) لـ daftarak-eg.com — كل جهاز بيبلّغ بيفتح منين مع الإحصائيات العادية (حقل mode)، فمفيش قراية زيادة ===== */
+let mvF = "old";
+const MV_LIVE = 30 * 864e5;
+const mvCat = r => { const m = String(r.mode || ""), w = m.split(".")[1] || ""; if (modeOf(m) === "file") return "file";
+  return w === "o" || w === "ok" ? "old" : w === "r" || w === "k" ? "via" : w === "n" ? "new" : w === "nb" ? "newb" : "unk"; };
+const mvMsg = (c, nm) => { const hi = "أهلاً" + (nm ? " " + nm : "") + " 👋 معاك فريق دفترك.\n\n";
+  if (c === "via") return hi + "بياناتك اتنقلت للبرنامج الجديد بنجاح ✅\nفاضل خطوة صغيرة: نزّل أيقونة دفترك الجديدة من الشاشة اللي بتظهرلك، وامسح الأيقونة القديمة (أو تطبيق دفترك القديم)، واشتغل من الجديدة بس.\n\nلو محتاج مساعدة ابعتلنا هنا 🙏";
+  return hi + "دفترك اتنقل لرابطه الجديد daftarak-eg.com 🎉\nافتح البرنامج وهتلاقي زرار «🚚 انقل دلوقتي». دوسة واحدة وكل حاجة هتتنقل معاك زي ما هي: الأصناف والفواتير والعملاء والآجل والتفعيل.\nوبعدها نزّل الأيقونة الجديدة وامسح القديمة.\n\nلو محتاج مساعدة ابعتلنا هنا 🙏"; };
+function mvCard() {
+  const ar = lang === "ar", now = Date.now(), L = rows.filter(r => !isTest(r) && r.dev && revKind(r.dev) !== "block" && r.last && now - r.last < MV_LIVE);
+  const by = { old: [], via: [], unk: [], newb: [], new: [], file: [] }; L.forEach(r => by[mvCat(r)].push(r));
+  const left = by.old.length + by.via.length + by.unk.length, done = by.new.length + by.newb.length;
+  if (!left && !done) return "";
+  const K = [["old", ar ? "لسه على الرابط القديم" : "Still on the old link", "#FEE2E2", "#B91C1C"], ["via", ar ? "نقلوا بس بيفتحوا من الأيقونة أو التطبيق القديم" : "Moved, opening from the old icon or app", "#FEF3C7", "#B45309"],
+    ["unk", ar ? "لسه ما اتحدّثوش (مش معروف بيفتحوا منين)" : "Not updated yet (unknown)", "#E2E8F0", "#334155"], ["newb", ar ? "على الجديد من المتصفح (من غير أيقونة)" : "On the new link in a browser tab", "#DBEAFE", "#1E40AF"],
+    ["new", ar ? "على الجديد بالأيقونة الجديدة" : "On the new link with the new icon", "#DCFCE7", "#166534"], ["file", ar ? "ملف الكمبيوتر (مش محتاج نقل)" : "Desktop file (no move needed)", "#F1F5F9", "#475569"]];
+  const list = (by[mvF] || []).slice().sort((a, b) => (+b.last || 0) - (+a.last || 0));
+  setTimeout(() => $$("[data-mvf]").forEach(b => b.onclick = () => { mvF = b.dataset.mvf; renderTrack(); }), 0);
+  const row = r => { const sh = shopOf(r.dev) || {}, ph = r.phone || r.c.phone || sh.phone || "", nm = r.c.name || sh.name || r.linkName || "", m = mvMsg(mvF, nm);
+    return `<tr><td><b>${esc(nm || "—")}</b><br><small class="mut mono">${esc(r.dev)}</small></td><td>${esc([r.os, t({ app: "mApp", browser: "mBrowser", file: "mFile" }[modeOf(r.mode)] || modeOf(r.mode)), String(r.mode || "").endsWith(".k") || String(r.mode || "").endsWith(".ok") ? "APK" : ""].filter(Boolean).join(" · "))}<br><small class="mut">v${esc(r.version || "?")}</small></td>
+      <td>${esc(ph || "—")}</td><td>${ago(r.last)}</td><td>${ph && (mvF === "old" || mvF === "via" || mvF === "unk") ? `<a class="btn g sm" target="_blank" href="${waHref(ph, m)}" data-wad="${esc(r.dev)}" data-wst="move" data-wam="${esc(m)}">${ic("wa")} ${ar ? "واتساب" : "WhatsApp"}</a>` : ""}</td></tr>`; };
+  return `<div class="card" style="margin-bottom:12px;border:1px solid ${left ? "#FCD34D" : "#86EFAC"}"><b>🚚 ${ar ? "النقل للرابط الجديد daftarak-eg.com" : "Move to daftarak-eg.com"}</b>
+    <div style="margin:6px 0;font-weight:700;color:${left ? "#B45309" : "#166534"}">${left ? (ar ? `⏳ لسه ${nf(left)} جهاز معتمد على GitHub. ماتقفلش GitHub غير لما الرقم ده يبقى صفر.` : `⏳ ${nf(left)} devices still depend on GitHub. Don't close GitHub until this is zero.`) : (ar ? "✅ كل الأجهزة اللي فتحت آخر 30 يوم بقت على الرابط الجديد. تقدر تقفل GitHub." : "✅ Every device seen in the last 30 days is on the new link. You can close GitHub.")}</div>
+    <div class="pills">${K.filter(([k]) => by[k].length || k === mvF).map(([k, l, bg, fg]) => `<button class="pill ${mvF === k ? "on" : ""}" data-mvf="${k}" style="${mvF === k ? "" : `background:${bg};color:${fg}`}">${l} <b>${nf(by[k].length)}</b></button>`).join("")}</div>
+    <div class="mut" style="font-size:12.5px;margin:4px 0">${ar ? "بيتحسب لكل جهاز فتح آخر 30 يوم، من آخر مرة فتح. الأجهزة المحظورة مش محسوبة." : "Per device seen in the last 30 days, from its last open. Blocked devices are not counted."}</div>
+    ${list.length ? `<div class="tw" style="max-height:320px"><table><thead><tr><th>${t("cShop")}</th><th>${ar ? "بيفتح من" : "Opens from"}</th><th>${t("cPhone")}</th><th>${t("cLast")}</th><th></th></tr></thead><tbody>${list.map(row).join("")}</tbody></table></div>` : ""}</div>`;
+}
 function renderTrack() {
   UO = unoffDevs();
   const real = rows.filter(r => !isTest(r)), live3 = r => r.last && Date.now() - r.last < 3 * 864e5;
@@ -744,7 +772,7 @@ function renderTrack() {
   const groupsAll = groups.length, groupsV = hideIdle ? groups.filter(x => !idleOf(x.g[0])) : groups, hidN = view === "shops" ? groupsAll - groupsV.length : listAll.filter(wsOk).length - list.length;
   const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A", blk: "#991B1B", unoff: "#F59E0B" };
   const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `${revBtns(r)}` : ""}${r.link && r.dev ? (lics[r.dev] && +lics[r.dev].bulk > Date.now() ? `<span class="badge b-ok">${t("bulkOn")} ${new Date(+lics[r.dev].bulk).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>` : `<button class="btn sm" data-bulk="${esc(r.dev)}">${t("bulkAllow")}</button>`) : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
-  const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[r.mode] || r.mode) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
+  const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[modeOf(r.mode)] || modeOf(r.mode)) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
       ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${revBadge(r)}${giftBadge(r)}<div class="ac">${actBtns(r)}</div></div>`; };
   groups = groupsV;
@@ -769,6 +797,7 @@ function renderTrack() {
       ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
 
     ${uoCard()}
+    ${mvCard()}
     ${(() => { const lg = real.filter(r => r.sv === 1 && live3(r)), by = {}; real.filter(r => r.activated && live3(r) && r.dev).forEach(r => { (by[r.dev] = by[r.dev] || []).push(r); }); const dup = Object.keys(by).filter(d => by[d].length > 1);
       return (lg.length ? `<div class="warn" style="margin-bottom:10px">🔓 ${nf(lg.length)} ${lang === "ar" ? "جهاز لسه على ربط أجهزة قديم مش متأمّن (اتفتحوا آخر 3 أيام). لما الرقم ده يقرّب من الصفر، انشر قواعد 1.10.20 الخطوة التانية." : "devices still on old unsecured device linking (seen in 3 days). When this is near zero, publish rules 1.10.20 step 2."}</div>` : "")
         + (dup.length ? `<div class="warn" style="margin-bottom:10px">👥 ${lang === "ar" ? "رقم جهاز مفعّل شغال على أكتر من جهاز في نفس الوقت (ممكن حد نسخ التفعيل):" : "Activated device number running on more than one device (activation may be copied):"} ${dup.map(d => `<b>${esc(d)}</b> (${by[d].length})`).join("، ")}</div>` : ""); })()}
