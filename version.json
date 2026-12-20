@@ -1,12 +1,12 @@
 {
-  "version": "1.10.24",
+  "version": "1.10.25",
   "notes": [
+    "⚙️ تعديل جماعي للأصناف: حد التنبيه لكل الأصناف مرة واحدة، وزيادة أو تقليل الأسعار بنسبة أو مبلغ",
+    "📊 تصدير كل بياناتك في ملف Excel واحد: أصناف وفواتير وعملاء وآجل ومصروفات وكل حاجة",
     "🔒 حماية أقوى لبرنامجك: النسخة بتتأكد إنها أصلية، والمزامنة ونسخة الأمان الأونلاين بقوا أأمن",
     "🧾 تعديل الفاتورة بقى فيه آجل بحساب العميل وميعاد السداد",
     "🛠️ بعد مرتجع فاتورة الصيانة تقدر تعدّلها وتحاسبها تاني",
-    "🗂️ الربح لكل قسم في التقارير",
-    "📆 فاتورة بتاريخ قديم للمالك: وتختار فلوسها تبان النهارده ولا في يومها",
-    "🛠️ تسليم وحساب (كاش أو آجل) بيظهر في الصيانة الجديدة كمان"
+    "🗂️ الربح لكل قسم في التقارير"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -27,8 +27,9 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.24.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.25.json",
   "sigs": {
-    "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA=="
+    "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
+    "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg=="
   }
 }
