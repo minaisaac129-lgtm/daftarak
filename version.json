@@ -1,12 +1,10 @@
 {
-  "version": "1.10.25",
+  "version": "1.10.26",
   "notes": [
+    "🚚 تجهيز لنقل دفترك على رابطه الجديد daftarak-eg.com بكل بياناتك وتفعيلك",
     "⚙️ تعديل جماعي للأصناف: حد التنبيه لكل الأصناف مرة واحدة، وزيادة أو تقليل الأسعار بنسبة أو مبلغ",
     "📊 تصدير كل بياناتك في ملف Excel واحد: أصناف وفواتير وعملاء وآجل ومصروفات وكل حاجة",
-    "🔒 حماية أقوى لبرنامجك: النسخة بتتأكد إنها أصلية، والمزامنة ونسخة الأمان الأونلاين بقوا أأمن",
-    "🧾 تعديل الفاتورة بقى فيه آجل بحساب العميل وميعاد السداد",
-    "🛠️ بعد مرتجع فاتورة الصيانة تقدر تعدّلها وتحاسبها تاني",
-    "🗂️ الربح لكل قسم في التقارير"
+    "🔒 حماية أقوى لبرنامجك: النسخة بتتأكد إنها أصلية، والمزامنة ونسخة الأمان الأونلاين بقوا أأمن"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -27,9 +25,13 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.25.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.26.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
-    "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg=="
-  }
+    "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
+    "1.10.26": "Xwu2Ep6rYdDGBWeR5HrBogG7ERryqr5asDuMfp4z4Tc2OTd8AB7cE9wktWwFbF5yFPP3RIAEj9q+VSHg37lD4w=="
+  },
+  "move": [
+    "DF-VB3KDJEL"
+  ]
 }
