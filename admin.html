@@ -760,7 +760,7 @@ function renderTrack() {
       <div class="hk"><b>${nf(shopsN)}</b><span>${t("hShops")} • ${nf(n)} ${t("hDevs")}</span></div><div class="hk"><b>${nf(shopsAct)}</b><span>${t("hBuy")}</span></div>
       <div class="hk"><b>${shopsN ? Math.round(shopsAct / shopsN * 100) : 0}%</b><span>${t("hConv")}</span></div><div class="hk y"><b>${nf(real.filter(isOpen).length)}</b><span>${t("hOpen")}</span></div></div>
       ${role !== "owner" ? `<span class="badge b-gray">${ic(role === "editor" ? "check" : "pulse")} ${t("roleBadge")[role]}</span>` : ""}</div>
-    ${entPanel(real)}
+
     ${uoCard()}
     ${(() => { const lg = real.filter(r => r.sv === 1 && live3(r)), by = {}; real.filter(r => r.activated && live3(r) && r.dev).forEach(r => { (by[r.dev] = by[r.dev] || []).push(r); }); const dup = Object.keys(by).filter(d => by[d].length > 1);
       return (lg.length ? `<div class="warn" style="margin-bottom:10px">🔓 ${nf(lg.length)} ${lang === "ar" ? "جهاز لسه على ربط أجهزة قديم مش متأمّن (اتفتحوا آخر 3 أيام). لما الرقم ده يقرّب من الصفر، انشر قواعد 1.10.20 الخطوة التانية." : "devices still on old unsecured device linking (seen in 3 days). When this is near zero, publish rules 1.10.20 step 2."}</div>` : "")
