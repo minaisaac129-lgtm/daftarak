@@ -4,6 +4,7 @@
 // No secrets: Google access comes from GitHub OIDC (Workload Identity Federation).
 import { Firestore } from "@google-cloud/firestore";
 import webpush from "web-push";
+import { GoogleAuth } from "google-auth-library";
 
 import fs from "node:fs";
 const TRIAL_DAYS = 5, DAY = 864e5;
@@ -35,10 +36,29 @@ function validSub(sub) {
     return u.protocol === "https:" && !u.port && PUSH_HOSTS.some(rx => rx.test(u.hostname)) && sub.keys && typeof sub.keys.p256dh === "string" && typeof sub.keys.auth === "string";
   } catch { return false; }
 }
+// FCM (native Android app 1.0.3+): installs.push = {"fcm":"<token>"}. Shown by the app itself, under its own name and icon.
+const FCM_URL = "https://fcm.googleapis.com/v1/projects/daftarak-b8a67/messages:send";
+const fcmAuth = new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/firebase.messaging"] });
+const validFcm = t => typeof t === "string" && /^[A-Za-z0-9_:\-]{20,400}$/.test(t);
+async function sendFcm(r, token, msg) {
+  if (!validFcm(token)) { console.log("skip invalid fcm token", r.dev); return "invalid"; }
+  const client = await fcmAuth.getClient();
+  const data = { title: String(msg.title || ""), body: String(msg.body || ""), tag: String(msg.tag || "df"), url: "https://daftarak-eg.com/app/?src=twa" };
+  try {
+    await client.request({ url: FCM_URL, method: "POST", data: { message: { token, data, android: { priority: "HIGH", ttl: "86400s" } } } });
+    return "ok";
+  } catch (e) {
+    const code = e.response?.status || 0, st = e.response?.data?.error?.details?.find?.(x => x.errorCode)?.errorCode || e.response?.data?.error?.status || "";
+    if (code === 404 || st === "UNREGISTERED") { await db.collection("installs").doc(r.id).update({ push: "" }).catch(() => {}); console.log("gone(fcm)", r.dev, code, st); return "gone"; }
+    console.log("fail(fcm)", r.dev, code, st || e.message);
+    return code === 401 || code === 403 ? "auth" : code >= 500 ? "server" : "error";
+  }
+}
 // returns "ok" or a reason code, so the dashboard can say WHY a send failed
 async function send(r, msg) {
   try {
     const sub = JSON.parse(r.push);
+    if (sub && sub.fcm) return await sendFcm(r, sub.fcm, msg);
     if (!validSub(sub)) { console.log("skip invalid push endpoint", r.dev); return "invalid"; }
     await webpush.sendNotification(sub, JSON.stringify(msg), { TTL: 86400, urgency: "normal" });
     return "ok";
