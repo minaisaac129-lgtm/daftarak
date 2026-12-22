@@ -296,10 +296,12 @@ Object.assign(L.en, { cuSub: "Each shop counts once, even if it has several link
   lnSolo: "🔌 Standalone", lnLinked: "🔗 Linked", lnWith: " with: ", lnWait: "devices not updated yet", renderErr: "Something went wrong showing this page",
   plH: "Customers by plan", plLife: "Lifetime", plYear: "Yearly", plM6: "6 months", plMonth: "Monthly", plUnk: "Unknown", plUnkTip: "No plan saved on the sale, and the device hasn't reported its activation period yet" });
 /* إعادة التجربة: تجربة جديدة للجهاز بعدد أيام (هدية موقّعة بتوصل عن بُعد، زي «تجربة هدية» في التوليد) */
-Object.assign(L.ar, { retryB: "🔁 تجربة تاني", retryTip: "افتح للمحل ده تجربة جديدة", retryQ: "تجربة جديدة للجهاز {0}{1}\nالبرنامج كله هيتفتح عنده (من غير حد فواتير) لحد آخر المدة، وبعدها يرجع لحالته وبياناته محفوظة.\nكام يوم؟",
-  retryCur: "\n(عنده دلوقتي تجربة/هدية لحد {0}، والجديدة هتحل محلها)", retryBad: "اكتب عدد أيام من 1 لـ 60", retryOk: "🔁 التجربة الجديدة اتبعتت لحد {0}، وهتوصل أول ما البرنامج يفتح على النت", needPriv: "محتاج المفتاح الخاص على المتصفح ده" });
-Object.assign(L.en, { retryB: "🔁 New trial", retryTip: "Give this shop a fresh trial", retryQ: "New trial for {0}{1}\nThe whole app opens on that device (no invoice limit) until the end date, then it goes back to how it was. Data stays safe.\nHow many days?",
-  retryCur: "\n(It already has a trial/gift until {0}; the new one replaces it)", retryBad: "Enter a number of days from 1 to 60", retryOk: "🔁 New trial sent, until {0}. It arrives as soon as the app opens online", needPriv: "This browser needs the private key" });
+Object.assign(L.ar, { retryB: "🔁 تجربة تاني", retryTip: "افتح للمحل ده تجربة جديدة زي الأولى بالظبط", retryQ: "تجربة جديدة للجهاز {0}:\n5 أيام أو 25 فاتورة من أول ما البرنامج يفتح على النت، بنفس قيود التجربة العادية. بياناته ومبيعاته زي ما هي.\nنبعتها؟",
+  retryOld: "\n\n⚠️ الجهاز ده على نسخة {0}. التجربة الجديدة هتشتغل أول ما يحدّث لـ 1.10.35 أو أحدث (الأمر هيفضل مستنيه 30 يوم).", retryOk: "🔁 التجربة الجديدة اتبعتت، وهتبدأ أول ما البرنامج يفتح على النت", retryWaQ: "تبعتله رسالة واتساب إن التجربة اتفتحتله؟",
+  retryPend: "🔁 تجربة جديدة مستنية الجهاز", retryPendTip: "اتبعتت، وهتبدأ أول ما الجهاز يفتح على النت (نسخة 1.10.35 أو أحدث)", needPriv: "محتاج المفتاح الخاص على المتصفح ده" });
+Object.assign(L.en, { retryB: "🔁 New trial", retryTip: "Give this shop a fresh trial, same as the first one", retryQ: "New trial for {0}:\n5 days or 25 invoices from when the app next opens online, with the normal trial limits. Data and sales stay as they are.\nSend it?",
+  retryOld: "\n\n⚠️ This device is on version {0}. The new trial starts once it updates to 1.10.35 or later (the order waits 30 days).", retryOk: "🔁 New trial sent. It starts when the app next opens online", retryWaQ: "Send them a WhatsApp message that their trial is open?",
+  retryPend: "🔁 New trial waiting for the device", retryPendTip: "Sent. It starts when the device next opens online (version 1.10.35 or later)", needPriv: "This browser needs the private key" });
 const dLoc = () => lang === "ar" ? "ar-EG" : "en-GB", sepL = () => lang === "ar" ? "، " : ", ";
 /* أسماء الإضافات والأجهزة والاشتراكات محفوظة بالعربي في البيعات، بتتترجم في العرض بس */
 const ADD_EN = { "لوجو المحل على الفاتورة": "Shop logo on invoices", "الآجل ودفتر الديون": "Credit & debt book", "طباعة ملصقات الباركود": "Barcode label printing", "إرسال الفاتورة على واتساب": "Send invoices on WhatsApp", "المخزن": "Warehouse",
@@ -656,20 +658,37 @@ const rngBind = (p, set, redraw) => { const go = () => { set($("#" + p + "F").va
   $$(`[data-${p}q]`).forEach(b => b.onclick = () => { const k = b.dataset[p + "q"], d = new Date(); let fr = ""; if (k === "m") fr = isoL(new Date(d.getFullYear(), d.getMonth(), 1)); else if (k) { const x = new Date(); x.setDate(x.getDate() - (+k - 1)); fr = isoL(x); } set(fr, k ? isoL(d) : ""); redraw(); }); };
 const tokPl = k => { try { const p = String(k || "").split(".")[1]; return JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - p.length % 4) % 4))))); } catch { return null; } };
 const retryBtn = r => isOwner() && LICPRIV() && r.dev && !r.activated && !isTest(r) && !(shopOf(r.dev) || {}).buyer ? `<button class="btn sm" data-retry="${esc(r.dev)}" title="${esc(t("retryTip"))}" style="background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF">${t("retryB")}</button> ` : "";
+/* 1.10.35: تجربة جديدة حقيقية: كود موقّع (rs) في licenses/{dev}.trs — الجهاز بيبدأ 5 أيام أو 25 فاتورة من أول ما يوصله، بنفس قيود التجربة.
+   ومعاه اعتماد على السيرفر 7 أيام (زي أي جهاز في أول تجربة) عشان النسخ الأونلاين والمزامنة يشتغلوا */
+async function tokenReset(dev) {
+  const b = u => btoa(String.fromCharCode(...u)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const raw = x => { x = x.replace(/-/g, "+").replace(/_/g, "/"); return Uint8Array.from(atob(x + "=".repeat((4 - x.length % 4) % 4)), c => c.charCodeAt(0)); };
+  const key = await crypto.subtle.importKey("pkcs8", raw(LICPRIV()), { name: "ECDSA", namedCurve: "P-256" }, false, ["sign"]);
+  const t0 = Math.floor(Date.now() / 1000), pl = b(new TextEncoder().encode(JSON.stringify({ v: 2, d: dev.trim().toUpperCase(), m: 0, t: t0, x: t0 + 30 * 86400, tr: 1, rs: 1 })));
+  const sig = new Uint8Array(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key, new TextEncoder().encode("DF2." + pl)));
+  return "DF2." + pl + "." + b(sig);
+}
+const RESET_V = 1010035, verN = v => { const a = String(v || "0").split(".").map(Number); return (a[0] || 0) * 1e6 + (a[1] || 0) * 1e3 + (a[2] || 0); };
+const trsPend = r => { const l = lics[r.dev]; if (!l || !l.trsAt) return false; const at = Date.parse(l.trsAt); return isFinite(at) && Date.now() - at < 30 * 864e5 && !((+r.first || 0) >= at - 60e3); };
+const trsBadge = r => trsPend(r) ? ` <span class="badge" style="background:#F3E8FF;color:#6B21A8" title="${esc(t("retryPendTip"))}">${t("retryPend")}</span>` : "";
 async function retryTrial(dev, b) {
   if (!LICPRIV()) return toast(t("needPriv"));
-  const g = giftOf(dev), cur = g ? t("retryCur", new Date(g.x * 1000).toLocaleString(dLoc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : "";
-  const v = prompt(t("retryQ", dev, cur), "5"); if (v === null) return;
-  const n = Math.round(+String(v).trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
-  if (!(n >= 1 && n <= 60)) return toast(t("retryBad"));
-  const x = Math.floor(Date.now() / 1000) + n * 86400;
+  const rs = rows.filter(r => r.dev === dev), ver = Math.max(0, ...rs.map(r => verN(r.version))), old = ver && ver < RESET_V;
+  if (!confirm(t("retryQ", dev) + (old ? t("retryOld", rs.map(r => r.version).filter(Boolean).sort().pop()) : ""))) return;
   if (b) b.disabled = true;
-  try { const tkey = await tokenGift(dev, x); await setDoc(doc(db, "licenses", dev), { tkey, tat: new Date().toISOString(), tby: me || "" }, { merge: true });
-    lics[dev] = { ...(lics[dev] || {}), tkey }; toast(t("retryOk", new Date(x * 1000).toLocaleString(dLoc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
-    const sh = shopOf(dev) || {}; actShow({ kind: "gift", retry: 1, dev, name: sh.name || "", phone: sh.phone || "", names: [], end: x, ref: refCodeFor(dev) }).catch(e => console.error(e));
+  try { const trs = await tokenReset(dev), at = new Date().toISOString();
+    await setDoc(doc(db, "licenses", dev), { trs, trsAt: at, trsBy: me || "" }, { merge: true }); lics[dev] = { ...(lics[dev] || {}), trs, trsAt: at };
+    /* اعتماد 7 أيام للأجهزة اللي شغالة بالرقم ده، لو مالوش اعتماد أطول */
+    try { const cur = ents[dev], ex = Date.now() + 7 * 864e5, curX = cur && cur.exp && cur.exp.toMillis ? cur.exp.toMillis() : 0;
+      const uids = [...new Set([...rs.sort((x, y) => (+y.last || 0) - (+x.last || 0)).map(r => r._id), ...Object.entries(dvs || {}).filter(([, x]) => x.dev === dev).map(([u]) => u)])].slice(0, 10);
+      if (uids.length && curX < ex) { const e = { uids: [...new Set([...(cur && cur.uids || []), ...uids])].slice(-10), k: cur && cur.k || "gift", exp: Timestamp.fromMillis(ex), at, by: me || "", from: cur && cur.from || "" }; await setDoc(doc(db, "ent", dev), e); ents[dev] = e; } } catch (e) { console.error("ent", e); }
+    toast(t("retryOk"));
+    const sh = shopOf(dev) || {}, ph = String(sh.phone || rs.map(r => r.phone).find(Boolean) || "").replace(/\D/g, "");
+    if (ph && confirm(t("retryWaQ"))) window.open("https://wa.me/" + (ph.startsWith("0") ? "2" + ph : ph) + "?text=" + encodeURIComponent(retryMsg(sh.name)), "_blank");
     await reload(true, true);
   } catch (e) { console.error(e); toast(t("remoteFail")); if (b) b.disabled = false; }
 }
+const retryMsg = nm => `فتحنالك تجربة مجانية جديدة لدفترك${nm ? " يا " + nm : ""} 🎁\nمعاك 5 أيام أو 25 فاتورة من أول ما تفتح البرنامج والنت شغال. جرّب براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
 const giftOf = d => { const p = lics[d] && tokPl(lics[d].tkey); return p && p.tr && p.x * 1000 > Date.now() ? p : null; };
 const giftBadge = r => { const g = giftOf(r.dev); return g ? ` <span class="badge" style="background:#F3E8FF;color:#6B21A8">🎁 ${g.g ? t("giftG") : t("giftAdd")} ${t("subTo", new Date(g.x * 1000).toLocaleDateString(dLoc(), { day: "numeric", month: "short" }))}</span>` : ""; };
 /* مفعّل على جهازه ومش من عندك: مالوش تفعيل من اللوحة، ولا اعتماد، ولا مربوط بمحل إنت مفعّله */
@@ -806,7 +825,7 @@ function renderTrack() {
   const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${retryBtn(r)}${isOwner() ? `${revBtns(r)}` : ""}${r.link && r.dev ? (lics[r.dev] && +lics[r.dev].bulk > Date.now() ? `<span class="badge b-ok">${t("bulkOn")} ${new Date(+lics[r.dev].bulk).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>` : `<button class="btn sm" data-bulk="${esc(r.dev)}">${t("bulkAllow")}</button>`) : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
   const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[modeOf(r.mode)] || modeOf(r.mode)) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
-      ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${mvBadge(r)}${revBadge(r)}${giftBadge(r)}<div class="ac">${actBtns(r)}</div></div>`; };
+      ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${mvBadge(r)}${revBadge(r)}${giftBadge(r)}${trsBadge(r)}<div class="ac">${actBtns(r)}</div></div>`; };
   groups = groupsV;
   const hwOf = g => hwList.filter(h => g.some(r => r.dev === h.dev));
   const subOf = g => { const a = g.find(r => r.activated); if (!a) return null; const recs = custList.filter(c => g.some(r => r.dev === c.dev)), paid = recs.reduce((s, c) => s + (+c.total || 0), 0);
@@ -857,7 +876,7 @@ function renderTrack() {
     ${view === "shops" ? `${groups.length ? `<div class="shops">${groups.slice(0, showN).map(shopCard).join("")}</div>${groups.length > showN ? `<button class="btn more" id="more">${t("showMore", Math.min(40, groups.length - showN))}</button>` : ""}` : `<p class="mut" style="text-align:center;padding:28px">${t("none")}</p>`}` : `
     <div class="tw"><table><thead><tr><th>${t("cStatus")}</th><th>${t("cNow")}</th><th>${t("cDev")}</th><th>${t("cType")}</th><th>${t("cShop")}</th><th>${t("cAct")}</th><th>${t("cFirst")}</th><th>${t("cLast")}</th><th>${t("cInv")}</th><th>${t("cProd")}</th><th>${t("cLeft")}</th><th>${t("cVer")}</th><th>${t("cContact")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
     ${list.map(r => { const ph = r.phone || r.c.phone, tst = isTest(r); return `<tr style="${tst ? "opacity:.5" : ""}">
-      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revBadge(r)}${giftBadge(r)}</td>
+      <td><span class="badge ${tst ? "b-gray" : r.st[1]}">${tst ? t("sTest") : t(r.st[0])}</span>${revBadge(r)}${giftBadge(r)}${trsBadge(r)}</td>
       <td>${nowCell(r)}</td><td class="mono">${esc(r.dev)}</td>
       <td>${devCell(r)}</td><td>${esc(r.c.name || "—")}</td><td>${esc(typeName(r.shopType))}</td>
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
@@ -1026,7 +1045,6 @@ const SUPPORT_WA = "01557854717";
 const arDate = x => new Date(x * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
 function actCaption(o) {
   const nm = o.name ? " يا " + o.name : "";
-  if (o.retry) return `فتحنالك تجربة جديدة لدفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
   if (o.kind === "gift") return `هدية من دفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
   if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.` + (o.store ? "\n🌐 مهم: المتجر محتاج النت يفضل شغال على جهاز الكاشير، عشان البرنامج يقرا طلبات المتجر ويوصلك تنبيه بيها." : "");
   return `مبروك${nm} 🎉\nاشتراكك في دفترك اتفعّل${o.end ? " وشغال لحد " + arDate(o.end) : ""}.\nبعتلك في الصورة كل اللي محتاجه. نورتنا، وأي وقت تحتاج حاجة إحنا معاك 🤝`;
