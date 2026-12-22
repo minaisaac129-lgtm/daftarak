@@ -33,12 +33,28 @@ jobs:
         env: { KS: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
         run: |
           if [ -n "$KS" ]; then printf '%s' "$KS" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.keystore"; echo "DF_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"; fi
+      - name: check keystore (no secrets printed)
+        if: env.DF_KEYSTORE != ''
+        env:
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          # values copied from a text file often carry a trailing newline or spaces: trim them once, for every later step
+          t() { printf '%s' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          KSP2=$(t "$KSP"); KA2=$(t "$KA")
+          echo "::add-mask::$KSP2"
+          echo "keystore bytes: $(stat -c %s "$DF_KEYSTORE")  magic: $(head -c 4 "$DF_KEYSTORE" | od -An -tx1 | tr -d ' ')"
+          echo "password length raw/trimmed: ${#KSP}/${#KSP2}  alias length raw/trimmed: ${#KA}/${#KA2}"
+          keytool -list -v -keystore "$DF_KEYSTORE" -storepass "$KSP2" 2>&1 | grep -E "Alias name|SHA256:|Keystore type|error|incorrect" || true
       - name: build APK + AAB
         env:
-          DF_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          DF_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          DF_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: gradle -p android --no-daemon assembleRelease bundleRelease
+          RAW_KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          RAW_KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          RAW_KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          t() { printf '%s' "$1" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//'; }
+          export DF_KEYSTORE_PASSWORD="$(t "$RAW_KSP")" DF_KEY_ALIAS="$(t "$RAW_KA")" DF_KEY_PASSWORD="$(t "$RAW_KP")"
+          gradle -p android --no-daemon assembleRelease bundleRelease
       - name: check signature, package, registration file
         run: |
           BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
