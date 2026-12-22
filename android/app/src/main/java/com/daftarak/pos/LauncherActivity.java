@@ -90,6 +90,8 @@ public class LauncherActivity extends com.google.androidbrowserhelper.trusted.La
         if (!BuildConfig.HAS_FIREBASE || FirebaseApp.getApps(this).isEmpty()) { go(); return; }
         handler.postDelayed(this::go, 3000);
         try {
+            // every native install listens on topic "df_app" (lets us test and reach native installs before the web part ships)
+            FirebaseMessaging.getInstance().subscribeToTopic("df_app");
             FirebaseMessaging.getInstance().getToken().addOnCompleteListener(t -> {
                 if (t.isSuccessful() && t.getResult() != null) {
                     token = t.getResult();

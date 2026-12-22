@@ -1,0 +1,33 @@
+name: daftarak-android-push-test
+# Sends ONE test notification to FCM topic "df_app" (only phones with the native app 1.0.3+). Runs when push/fcm-test.json changes on this branch.
+on:
+  push:
+    branches: [claude/project-thread-xh36l7]
+    paths: ["push/fcm-test.json"]
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { sparse-checkout: push }
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1048337347383/locations/global/workloadIdentityPools/github/providers/daftarak-repo
+          service_account: daftarak-push@daftarak-b8a67.iam.gserviceaccount.com
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: cd push && npm install --no-save --no-audit --no-fund google-auth-library@9
+      - run: |
+          cd push && node -e '
+          const { GoogleAuth } = require("google-auth-library");
+          const m = require("./fcm-test.json");
+          (async () => {
+            const c = await new GoogleAuth({ scopes: ["https://www.googleapis.com/auth/firebase.messaging"] }).getClient();
+            const r = await c.request({ url: "https://fcm.googleapis.com/v1/projects/daftarak-b8a67/messages:send", method: "POST",
+              data: { message: { topic: "df_app", data: { title: m.title, body: m.body, tag: "fcm-test", url: "https://daftarak-eg.com/app/?src=twa" }, android: { priority: "HIGH", ttl: "3600s" } } } });
+            console.log("sent", r.data.name);
+          })().catch(e => { console.log("FAIL", e.response?.status, JSON.stringify(e.response?.data || e.message)); process.exit(1); });'
