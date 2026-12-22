@@ -5,7 +5,7 @@ on:
     paths: ["android/**", ".github/workflows/android.yml"]
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -67,5 +67,14 @@ jobs:
           cp android/app/build/outputs/bundle/release/*.aab out/Daftarak-1.0.3.aab
           rm -f "$RUNNER_TEMP/release.keystore"
           sha256sum out/*
+      - name: keep a copy on branch android-builds (signed builds only)
+        run: |
+          if unzip -l out/Daftarak-1.0.3.apk | grep -q "META-INF/" || [ -n "$DF_KEYSTORE" ]; then
+            git config user.name "daftarak-bot"; git config user.email "actions@users.noreply.github.com"
+            git fetch -q origin android-builds 2>/dev/null && git checkout -q -B android-builds FETCH_HEAD || git checkout -q --orphan android-builds
+            git rm -rq --cached . 2>/dev/null || true
+            mkdir -p builds && cp out/* builds/ && (cd builds && sha256sum Daftarak-1.0.3.* > SHA256SUMS.txt)
+            git add builds && git commit -qm "android build ${GITHUB_SHA::7}" && git push -q origin HEAD:android-builds
+          fi
       - uses: actions/upload-artifact@v4
         with: { name: daftarak-android-1.0.3, path: out/, retention-days: 14 }
