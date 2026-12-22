@@ -1,7 +1,7 @@
 {
-  "version": "1.10.32",
+  "version": "1.10.33",
   "notes": [
-    "📲 لو عندك تطبيق الأندرويد القديم: زرار «نزّل التحديث» بقى بياخد نسخة أمان أونلاين من بياناتك الأول قبل ما التحميل يبدأ"
+    "🔒 كلام الخصوصية في الإعدادات بقى أوضح، وفيه زرار «تواصل مع الدعم» في شاشة التفعيل على تطبيق الأندرويد"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -22,7 +22,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.32.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.33.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -32,7 +32,8 @@
     "1.10.29": "A/kT4nR3NbzjDoWfDY/Cw877iDYGzhmoaf2ciFSgJTIT+r5rfj23u2o7x5nYMcd9XzVitL9vydv64Oc61KYK7A==",
     "1.10.30": "YdYFmzNAqTRceWDAEJKsfzkFSbqPWAadtWMrWtPeHyssRY63rFS60HH6M/CE7zM5jBNiFHCobW9Pa5H8erkzUA==",
     "1.10.31": "pZmyOazcvMvpJuNU5IGkUmTZ8PzxNXYk1vrpDIqJYxj0URCymHIMua39zE5sYt3JLoUqhbyGPH3APDkYRvGXcQ==",
-    "1.10.32": "T9PXirCF1BsSIuIxTkWe1WvezLGTf/43fxtaRiQJdOkMy9EGJMeHwoZKWE908KmV4I0swDl3ikxphy1rl4UY1A=="
+    "1.10.32": "T9PXirCF1BsSIuIxTkWe1WvezLGTf/43fxtaRiQJdOkMy9EGJMeHwoZKWE908KmV4I0swDl3ikxphy1rl4UY1A==",
+    "1.10.33": "LtaqW+m0UB/KNuAfI/vu92esrsd5VOI0alKLPlI7UfCizJs31XRHJKzzk+nvqSU1hkhYNdLPHvGRyCBWQYx9tw=="
   },
   "move": "all",
   "apkUpdate": "all"
