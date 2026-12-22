@@ -33,6 +33,5 @@
     "1.10.30": "YdYFmzNAqTRceWDAEJKsfzkFSbqPWAadtWMrWtPeHyssRY63rFS60HH6M/CE7zM5jBNiFHCobW9Pa5H8erkzUA==",
     "1.10.31": "pZmyOazcvMvpJuNU5IGkUmTZ8PzxNXYk1vrpDIqJYxj0URCymHIMua39zE5sYt3JLoUqhbyGPH3APDkYRvGXcQ=="
   },
-  "move": "all",
-  "apkUpdate": "all"
+  "move": "all"
 }
