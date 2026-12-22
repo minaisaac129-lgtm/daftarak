@@ -24,7 +24,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: cd push && npm install --no-save --no-audit --no-fund @google-cloud/firestore@7 web-push@3
+      - run: cd push && npm install --no-save --no-audit --no-fund @google-cloud/firestore@7 web-push@3 google-auth-library@9
       - run: node push/send.mjs
       - name: publish public key and news
         run: |
