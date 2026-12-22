@@ -295,6 +295,11 @@ Object.assign(L.en, { cuSub: "Each shop counts once, even if it has several link
   unblkDevQ: "Unblock {0}? It returns to its previous state.", blkDevQ: "Block device {0}:\nThe app won't open at all on this device until you unblock it. Data stays saved.\n\nReason (shown to the customer):", blkDevOk: "🚫 Blocked. It applies as soon as the device goes online",
   lnSolo: "🔌 Standalone", lnLinked: "🔗 Linked", lnWith: " with: ", lnWait: "devices not updated yet", renderErr: "Something went wrong showing this page",
   plH: "Customers by plan", plLife: "Lifetime", plYear: "Yearly", plM6: "6 months", plMonth: "Monthly", plUnk: "Unknown", plUnkTip: "No plan saved on the sale, and the device hasn't reported its activation period yet" });
+/* إعادة التجربة: تجربة جديدة للجهاز بعدد أيام (هدية موقّعة بتوصل عن بُعد، زي «تجربة هدية» في التوليد) */
+Object.assign(L.ar, { retryB: "🔁 تجربة تاني", retryTip: "افتح للمحل ده تجربة جديدة", retryQ: "تجربة جديدة للجهاز {0}{1}\nالبرنامج كله هيتفتح عنده (من غير حد فواتير) لحد آخر المدة، وبعدها يرجع لحالته وبياناته محفوظة.\nكام يوم؟",
+  retryCur: "\n(عنده دلوقتي تجربة/هدية لحد {0}، والجديدة هتحل محلها)", retryBad: "اكتب عدد أيام من 1 لـ 60", retryOk: "🔁 التجربة الجديدة اتبعتت لحد {0}، وهتوصل أول ما البرنامج يفتح على النت", needPriv: "محتاج المفتاح الخاص على المتصفح ده" });
+Object.assign(L.en, { retryB: "🔁 New trial", retryTip: "Give this shop a fresh trial", retryQ: "New trial for {0}{1}\nThe whole app opens on that device (no invoice limit) until the end date, then it goes back to how it was. Data stays safe.\nHow many days?",
+  retryCur: "\n(It already has a trial/gift until {0}; the new one replaces it)", retryBad: "Enter a number of days from 1 to 60", retryOk: "🔁 New trial sent, until {0}. It arrives as soon as the app opens online", needPriv: "This browser needs the private key" });
 const dLoc = () => lang === "ar" ? "ar-EG" : "en-GB", sepL = () => lang === "ar" ? "، " : ", ";
 /* أسماء الإضافات والأجهزة والاشتراكات محفوظة بالعربي في البيعات، بتتترجم في العرض بس */
 const ADD_EN = { "لوجو المحل على الفاتورة": "Shop logo on invoices", "الآجل ودفتر الديون": "Credit & debt book", "طباعة ملصقات الباركود": "Barcode label printing", "إرسال الفاتورة على واتساب": "Send invoices on WhatsApp", "المخزن": "Warehouse",
@@ -650,6 +655,21 @@ const rngHtml = (p, f, to) => `<div class="rng"><span>📅 ${t("rFrom")}</span><
 const rngBind = (p, set, redraw) => { const go = () => { set($("#" + p + "F").value, $("#" + p + "T").value); redraw(); }; $("#" + p + "F").onchange = go; $("#" + p + "T").onchange = go;
   $$(`[data-${p}q]`).forEach(b => b.onclick = () => { const k = b.dataset[p + "q"], d = new Date(); let fr = ""; if (k === "m") fr = isoL(new Date(d.getFullYear(), d.getMonth(), 1)); else if (k) { const x = new Date(); x.setDate(x.getDate() - (+k - 1)); fr = isoL(x); } set(fr, k ? isoL(d) : ""); redraw(); }); };
 const tokPl = k => { try { const p = String(k || "").split(".")[1]; return JSON.parse(decodeURIComponent(escape(atob(p.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - p.length % 4) % 4))))); } catch { return null; } };
+const retryBtn = r => isOwner() && LICPRIV() && r.dev && !r.activated && !isTest(r) && !(shopOf(r.dev) || {}).buyer ? `<button class="btn sm" data-retry="${esc(r.dev)}" title="${esc(t("retryTip"))}" style="background:#F3E8FF;color:#6B21A8;border-color:#E9D5FF">${t("retryB")}</button> ` : "";
+async function retryTrial(dev, b) {
+  if (!LICPRIV()) return toast(t("needPriv"));
+  const g = giftOf(dev), cur = g ? t("retryCur", new Date(g.x * 1000).toLocaleString(dLoc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : "";
+  const v = prompt(t("retryQ", dev, cur), "5"); if (v === null) return;
+  const n = Math.round(+String(v).trim().replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+  if (!(n >= 1 && n <= 60)) return toast(t("retryBad"));
+  const x = Math.floor(Date.now() / 1000) + n * 86400;
+  if (b) b.disabled = true;
+  try { const tkey = await tokenGift(dev, x); await setDoc(doc(db, "licenses", dev), { tkey, tat: new Date().toISOString(), tby: me || "" }, { merge: true });
+    lics[dev] = { ...(lics[dev] || {}), tkey }; toast(t("retryOk", new Date(x * 1000).toLocaleString(dLoc(), { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })));
+    const sh = shopOf(dev) || {}; actShow({ kind: "gift", retry: 1, dev, name: sh.name || "", phone: sh.phone || "", names: [], end: x, ref: refCodeFor(dev) }).catch(e => console.error(e));
+    await reload(true, true);
+  } catch (e) { console.error(e); toast(t("remoteFail")); if (b) b.disabled = false; }
+}
 const giftOf = d => { const p = lics[d] && tokPl(lics[d].tkey); return p && p.tr && p.x * 1000 > Date.now() ? p : null; };
 const giftBadge = r => { const g = giftOf(r.dev); return g ? ` <span class="badge" style="background:#F3E8FF;color:#6B21A8">🎁 ${g.g ? t("giftG") : t("giftAdd")} ${t("subTo", new Date(g.x * 1000).toLocaleDateString(dLoc(), { day: "numeric", month: "short" }))}</span>` : ""; };
 /* مفعّل على جهازه ومش من عندك: مالوش تفعيل من اللوحة، ولا اعتماد، ولا مربوط بمحل إنت مفعّله */
@@ -783,7 +803,7 @@ function renderTrack() {
   if (wsF === "sent" || wsFrom || wsTo) groups.sort((x, y) => String(sentOf(y.g[0])).localeCompare(String(sentOf(x.g[0])))), list.sort((x, y) => String(sentOf(y)).localeCompare(String(sentOf(x))));
   const groupsAll = groups.length, groupsV = hideIdle ? groups.filter(x => !idleOf(x.g[0])) : groups, hidN = view === "shops" ? groupsAll - groupsV.length : listAll.filter(wsOk).length - list.length;
   const pillC = { all: "#64748B", trial: "#2563EB", soon: "#F59E0B", exp: "#DC2626", act: "#16A34A", open: "#0F9D8A", blk: "#991B1B", unoff: "#F59E0B", oldl: "#DC2626" };
-  const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${isOwner() ? `${revBtns(r)}` : ""}${r.link && r.dev ? (lics[r.dev] && +lics[r.dev].bulk > Date.now() ? `<span class="badge b-ok">${t("bulkOn")} ${new Date(+lics[r.dev].bulk).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>` : `<button class="btn sm" data-bulk="${esc(r.dev)}">${t("bulkAllow")}</button>`) : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
+  const actBtns = r => canEdit() ? `${isOwner() && !r.activated && !isTest(r) ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff">${t("actRemote")}</button>` : ""}${retryBtn(r)}${isOwner() ? `${revBtns(r)}` : ""}${r.link && r.dev ? (lics[r.dev] && +lics[r.dev].bulk > Date.now() ? `<span class="badge b-ok">${t("bulkOn")} ${new Date(+lics[r.dev].bulk).toLocaleTimeString(lang === "ar" ? "ar-EG" : "en-GB", { hour: "2-digit", minute: "2-digit" })}</span>` : `<button class="btn sm" data-bulk="${esc(r.dev)}">${t("bulkAllow")}</button>`) : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button>` : "";
   const dvRow = (r, i, many) => { const d = devType(r), cls = d === "pc" ? "pc" : d === "mobile" ? "mob" : "unk", sub = [r.os, r.mode ? t({ app: "mApp", browser: "mBrowser", file: "mFile" }[modeOf(r.mode)] || modeOf(r.mode)) : "", r.version ? "v" + r.version : ""].filter(Boolean).join(" · ");
     return `<div class="dvr"><span class="dot ${cls}">${ic(d === "pc" ? "pc" : d === "mobile" ? "mobile" : "q")}</span><div class="tx"><b class="mono">${esc(r.dev)}</b>${many && i === 0 ? `<span class="main">${t("mainDev")}</span>` : ""}${r.linkName ? ` <b>«${esc(r.linkName)}»</b>` : ""}<small>${esc(sub || (d === "pc" ? t("pc") : d === "mobile" ? t("mobile") : t("unknown")))}</small></div>
       ${isOpen(r) ? `<span class="badge b-ok"><span class="online"></span> ${t("openNow")}</span>` : `<small class="mut">${ago(r.last)}</small>`}<span class="badge ${isTest(r) ? "b-gray" : r.st[1]}">${isTest(r) ? t("sTest") : t(r.st[0])}</span>${mvBadge(r)}${revBadge(r)}${giftBadge(r)}<div class="ac">${actBtns(r)}</div></div>`; };
@@ -843,7 +863,7 @@ function renderTrack() {
       <td>${r.first ? r.first.toISOString().slice(0, 10) : "—"}</td><td>${ago(r.last)}</td><td><b>${r.invoices ?? 0}</b></td><td>${r.products ?? 0}</td>
       <td>${r.activated ? "—" : t("left", r.daysLeft ?? "?", r.invLeft ?? "?") + `<br><small class="mut">${trLine(r.first)}</small>` + (r.fph ? `<br><small style="color:#B45309">⚠ الجهاز ده شكله اتجرب قبل كده (${esc(String(r.fph).split("|")[0])}، ${esc(String(r.fph).split("|")[1] || 0)} فاتورة)</small>` : "")}</td><td>${esc(r.version || "")}</td>
       <td>${ph ? `<a class="btn g sm" target="_blank" href="${waHref(ph, waMsg(tst ? "" : r.st[2], r.c.name))}" data-wad="${esc(r.dev)}" data-wst="${esc(r.st[2])}" data-wam="${esc(waMsg(tst ? "" : r.st[2], r.c.name))}">${t("wa")}</a><br><small class="mut">${waLine([r.dev])}</small>` : '<span class="mut">—</span>'}</td>
-      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
+      ${canEdit() ? `<td style="white-space:nowrap">${isOwner() && !r.activated && !tst ? `<button class="btn sm" data-act="${esc(r.dev)}" style="background:var(--teal);color:#fff;border-color:var(--teal)">${t("actRemote")}</button> ` : ""}${retryBtn(r)}${isOwner() ? `${revBtns(r)} ` : ""}<button class="btn sm" data-del="${r._id}" title="${t("del")}">${ic("trash")}</button></td>` : ""}</tr>`; }).join("") || `<tr><td colspan="14" class="mut" style="text-align:center;padding:28px">${t("none")}</td></tr>`}</tbody></table></div>`}
     <p class="mut" style="margin:10px 0 0">${t("openNote")}<br>${t("privacy")}</p></div>`;
   $$("[data-f]").forEach(c => c.onclick = () => { filter = c.dataset.f; renderTrack(); });
   rngBind("tr", (a, b) => { trFrom = a; trTo = b; showN = 40; }, renderTrack);
@@ -869,6 +889,7 @@ function renderTrack() {
       else if (await revSet(dev, "block", t("blkDevQ", dev), t("revokeDefault"))) toast(t("blkDevOk"));
       await reload(true, true); } catch { toast(t("rulesFail")); } });
   $$("[data-act]").forEach(b => b.onclick = () => { prefillDev = b.dataset.act; show("gen"); });
+  $$("[data-retry]").forEach(b => b.onclick = () => retryTrial(b.dataset.retry, b));
   $$("[data-hw]").forEach(b => b.onclick = () => hwModal(b.dataset.hw));
   $$("[data-bulk]").forEach(b => b.onclick = async () => { b.disabled = true; try { await setDoc(doc(db, "licenses", b.dataset.bulk), { bulk: Date.now() + 864e5 }, { merge: true }); toast(t("bulkOk")); await reload(true, true); } catch { b.disabled = false; toast(t("rulesFail")); } });
   $$("[data-del]").forEach(b => b.onclick = async () => { if (confirm(t("delDev"))) { try { await deleteDoc(doc(db, "installs", b.dataset.del)); instForget(b.dataset.del); await reload(true, true); } catch { toast(t("rulesFail")); } } });
@@ -1005,6 +1026,7 @@ const SUPPORT_WA = "01557854717";
 const arDate = x => new Date(x * 1000).toLocaleDateString("ar-EG", { day: "numeric", month: "long", year: "numeric" });
 function actCaption(o) {
   const nm = o.name ? " يا " + o.name : "";
+  if (o.retry) return `فتحنالك تجربة جديدة لدفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
   if (o.kind === "gift") return `هدية من دفترك${nm} 🎁\nالبرنامج كله مفتوح عندك لحد ${arDate(o.end)}. جرّب كل حاجة براحتك، ولو احتجت أي مساعدة إحنا معاك.`;
   if (o.kind === "add") return `تم${nm} ✅\nاتضافتلك ${o.names.join("، ")}، وهتشتغل عندك لوحدها خلال دقايق والنت شغال.` + (o.store ? "\n🌐 مهم: المتجر محتاج النت يفضل شغال على جهاز الكاشير، عشان البرنامج يقرا طلبات المتجر ويوصلك تنبيه بيها." : "");
   return `مبروك${nm} 🎉\nاشتراكك في دفترك اتفعّل${o.end ? " وشغال لحد " + arDate(o.end) : ""}.\nبعتلك في الصورة كل اللي محتاجه. نورتنا، وأي وقت تحتاج حاجة إحنا معاك 🤝`;
@@ -1208,7 +1230,7 @@ function renderCust() {
     <div class="g3"><div class="card"><h3>${t("bySrc")}</h3>${barsHtml(src, "var(--blue)")}</div><div class="card"><h3>🤝 ${t("topRef")}</h3>${barsHtml(rf, "var(--orange)")}</div><div class="card"><h3>${t("topAdd")}</h3>${barsHtml(ad, "var(--purple)")}</div></div>
     ${FR.length ? `<div class="card"><h3>🎁 ${t("frH")} <span class="mut" style="font-weight:600">(${FR.length})</span></h3><p class="mut" style="margin:-6px 0 10px">${t("frP")}</p><div class="tw"><table><thead><tr><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("colDevs")}</th><th>${t("tbInv")}</th><th>${t("tbProds")}</th><th>${t("cStatus")}</th></tr></thead><tbody>
       ${FR.map(x => `<tr><td><b>${esc(x.name || "—")}</b>${x.rows.map(giftBadge).join("")}</td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td class="mono" style="font-size:11.5px">${x.devs.map(esc).join("<br>")}</td><td>${nf(x.inv)}</td><td>${nf(x.prods)}</td><td>${stB(x)}</td></tr>`).join("")}</tbody></table></div></div>` : ""}
-    <div class="card"><h3>👥 ${t("tCust")} <span class="mut" style="font-weight:600">(${B.length})</span></h3><div class="tw"><table><thead><tr><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("colDevs")}</th><th>${t("cAdds")}</th><th>${t("colPaid")}</th><th>${t("tbInv")}</th><th>${t("tbProds")}</th><th>${t("colLastBuy")}</th><th>${t("cStatus")}</th><th></th></tr></thead><tbody>
+    <div class="card"><h3>👥 ${t("tCust")} <span class="mut" style="font-weight:600">(${B.length})</span><span class="sp"></span><button class="btn sm" id="expCu">${ic("dl")} ${t("export")}</button></h3><div class="tw"><table><thead><tr><th>${t("cShop")}</th><th>${t("cPhone")}</th><th>${t("cAct")}</th><th>${t("colDevs")}</th><th>${t("cAdds")}</th><th>${t("colPaid")}</th><th>${t("tbInv")}</th><th>${t("tbProds")}</th><th>${t("colLastBuy")}</th><th>${t("cStatus")}</th><th></th></tr></thead><tbody>
       ${B.slice().sort((a, b) => b.lastBuy.localeCompare(a.lastBuy) || b.paid - a.paid).map(x => `<tr><td><b>${esc(x.name || "—")}</b></td><td>${esc(x.phone || "—")}</td><td>${esc(trT(x.type) || "—")}</td><td class="mono" style="font-size:11.5px">${x.devs.map(esc).join("<br>")}</td><td style="white-space:normal;min-width:160px">${x.sales.length ? esc(x.adds.map(addTr).join(sepL()) || (x.paid ? t("basic") : t("noSale"))) : `<span class="badge b-ex">${t("noSale")}</span>`}</td><td><b>${nf(x.paid)}</b></td><td>${nf(x.inv)}</td><td>${nf(x.prods)}</td><td>${esc(x.lastBuy || "—")}</td><td>${stB(x)}</td><td style="white-space:nowrap">${x.phone ? `<a class="btn g sm" target="_blank" href="https://wa.me/${waNum(x.phone)}">${ic("wa")}</a>` : ""}${!x.sales.length && canEdit() ? (x.blk ? ` <button class="btn sm r" data-cub="${x.i}">${t("unblock")}</button>` : ` <button class="btn sm" data-cblk="${x.i}" title="${t("blkShopTip")}">${t("blkBadge")}</button>`) : ""}</td></tr>`).join("") || `<tr><td colspan="11" class="mut" style="text-align:center;padding:28px">${t("noCust")}</td></tr>`}</tbody></table></div></div>
     <div class="card"><h3>🖨️ ${t("hwH")}</h3><p class="mut" style="margin:-6px 0 12px">${t("hwP")}</p><div class="tools">${canEdit() ? `<button class="btn y" id="hwNew">+ ${t("hwAdd")}</button>` : ""}<button class="btn" id="expHw">${ic("dl")} ${t("export")}</button></div>
     <div class="tw"><table><thead><tr><th>${t("hwDate")}</th><th>${t("cShop")}</th><th>${t("cDev")}</th><th>${t("hwItem")}</th><th>${t("cAmt")}</th><th>${t("hwNote")}</th>${canEdit() ? "<th></th>" : ""}</tr></thead><tbody>
@@ -1221,6 +1243,12 @@ function renderCust() {
   rngBind("cu", (a, b) => { cuFrom = a; cuTo = b; }, renderCust);
   $("#ctp").onchange = e => { cuType = e.target.value; renderCust(); };
   $$("[data-tb]").forEach(b => b.onclick = () => { topBy = b.dataset.tb; renderCust(); });
+  /* إكسبورت جدول العملاء زي ما هو ظاهر (نفس العواميد والترتيب)، والموبايل نص عشان إكسل مايشيلش الصفر */
+  $("#expCu").onclick = () => { const tx = v => v ? `="${String(v).replace(/"/g, "")}"` : "";
+    csv("daftarak-customers-table.csv", [t("cShop"), t("cPhone"), t("cAct"), t("colDevs"), t("cAdds"), t("colPaid"), t("tbInv"), t("tbProds"), t("colLastBuy"), t("cStatus")],
+      B.slice().sort((a, b) => b.lastBuy.localeCompare(a.lastBuy) || b.paid - a.paid).map(x => [x.name || "", tx(x.phone), trT(x.type) || "", x.devs.join(" / "),
+        x.sales.length ? (x.adds.map(addTr).join(sepL()) || (x.paid ? t("basic") : t("noSale"))) : t("noSale"), +x.paid || 0, +x.inv || 0, +x.prods || 0, x.lastBuy || "",
+        x.blk ? t("blkBadge").replace(/^\W+/u, "").trim() : x.rows.some(r => r.activated) ? t("sAct") : t("notActNow")])); };
   $("#expC").onclick = () => csv("daftarak-customers.csv", [t("cDate"), t("cShop"), t("cPhone"), t("cAct"), t("cSrc"), t("cDev"), t("cAdds"), t("cAmt"), t("cRefBy")], custList.map(x => [String(x.at).slice(0, 10), x.name, x.phone, trT(x.type), trS(x.src), x.dev, x.addons, x.total, x.ref]));
   const hn = $("#hwNew"); if (hn) hn.onclick = () => hwModal("");
   $("#expHw").onclick = () => csv(t("hwExp"), [t("hwDate"), t("cShop"), t("cDev"), t("hwItem"), t("cAmt"), t("hwNote")], hwList.map(h => [String(h.at).slice(0, 10), h.name, h.dev, h.addons, h.total, h.note]));
