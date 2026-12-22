@@ -1,0 +1,55 @@
+name: daftarak-android
+on:
+  push:
+    branches: [claude/project-thread-xh36l7]
+    paths: ["android/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "17" }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.11.1" }
+      - name: secrets present?
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+          KSP: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KA: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KP: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GS: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          for v in KS KSP KA KP GS; do if [ -n "${!v}" ]; then echo "$v: set"; else echo "$v: MISSING"; fi; done
+      - name: firebase config
+        env: { GS: "${{ secrets.GOOGLE_SERVICES_JSON }}" }
+        run: |
+          if [ -n "$GS" ]; then printf '%s' "$GS" > android/app/google-services.json; python3 -c "import json;d=json.load(open('android/app/google-services.json'));print('firebase app ok:', [c['client_info']['android_client_info']['package_name'] for c in d['client']])"; fi
+      - name: keystore
+        env: { KS: "${{ secrets.ANDROID_KEYSTORE_B64 }}" }
+        run: |
+          if [ -n "$KS" ]; then printf '%s' "$KS" | tr -d '\r\n ' | base64 -d > "$RUNNER_TEMP/release.keystore"; echo "DF_KEYSTORE=$RUNNER_TEMP/release.keystore" >> "$GITHUB_ENV"; fi
+      - name: build APK + AAB
+        env:
+          DF_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DF_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DF_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: gradle -p android --no-daemon assembleRelease bundleRelease
+      - name: check signature, package, registration file
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          A=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+          $BT/aapt2 dump badging "$A" | head -1
+          unzip -p "$A" assets/adi-registration.properties; echo
+          $BT/apksigner verify --print-certs "$A" | grep -i "SHA-256" || echo "APK NOT SIGNED"
+          mkdir -p out
+          cp "$A" out/Daftarak-1.0.3.apk
+          cp android/app/build/outputs/bundle/release/*.aab out/Daftarak-1.0.3.aab
+          rm -f "$RUNNER_TEMP/release.keystore"
+          sha256sum out/*
+      - uses: actions/upload-artifact@v4
+        with: { name: daftarak-android-1.0.3, path: out/, retention-days: 14 }

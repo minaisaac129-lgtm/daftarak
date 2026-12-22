@@ -1,0 +1,43 @@
+plugins { id 'com.android.application' }
+// FCM needs the Firebase config; the build still works without it (registration-only APK)
+def hasFirebase = file('google-services.json').exists()
+if (hasFirebase) apply plugin: 'com.google.gms.google-services'
+
+def ks = System.getenv('DF_KEYSTORE')
+android {
+    namespace 'com.daftarak.pos'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.daftarak.pos'
+        minSdk 24
+        targetSdk 36
+        versionCode 4
+        versionName '1.0.3'
+        buildConfigField 'boolean', 'HAS_FIREBASE', hasFirebase ? 'true' : 'false'
+        manifestPlaceholders = [hostName: 'daftarak-eg.com', launchUrl: 'https://daftarak-eg.com/app/?src=twa']
+    }
+    buildFeatures { buildConfig true }
+    signingConfigs {
+        release {
+            if (ks) {
+                storeFile file(ks)
+                storePassword System.getenv('DF_KEYSTORE_PASSWORD')
+                keyAlias System.getenv('DF_KEY_ALIAS')
+                keyPassword System.getenv('DF_KEY_PASSWORD')
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (ks) signingConfig signingConfigs.release
+        }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+    implementation 'androidx.core:core:1.13.1'
+    implementation platform('com.google.firebase:firebase-bom:33.7.0')
+    implementation 'com.google.firebase:firebase-messaging'
+}
