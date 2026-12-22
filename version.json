@@ -1,10 +1,10 @@
 {
-  "version": "1.10.28",
+  "version": "1.10.29",
   "notes": [
-    "🚚 تجهيز لنقل دفترك على رابطه الجديد daftarak-eg.com بكل بياناتك وتفعيلك",
-    "⚙️ تعديل جماعي للأصناف: حد التنبيه لكل الأصناف مرة واحدة، وزيادة أو تقليل الأسعار بنسبة أو مبلغ",
-    "📊 تصدير كل بياناتك في ملف Excel واحد: أصناف وفواتير وعملاء وآجل ومصروفات وكل حاجة",
-    "🔒 حماية أقوى لبرنامجك: النسخة بتتأكد إنها أصلية، والمزامنة ونسخة الأمان الأونلاين بقوا أأمن"
+    "💰 تقفيل الوردية بيوضحلك معاك كام كاش وكام فودافون كاش وإنستاباي وفيزا وكام آجل",
+    "📒 وانت بتحصّل دين من زبون تقدر تختار اتدفع إزاي، والدرج بيتحسب صح",
+    "📊 التقارير بتوضح كل طريقة دفع دخلك منها كام، ومعاها تحصيل الديون",
+    "🖥️ شاشة الكاشير بقت مظبوطة على الشاشات الصغيرة وحتى لو كبّرت الزوم"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -25,13 +25,14 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.28.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.29.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
     "1.10.26": "Xwu2Ep6rYdDGBWeR5HrBogG7ERryqr5asDuMfp4z4Tc2OTd8AB7cE9wktWwFbF5yFPP3RIAEj9q+VSHg37lD4w==",
     "1.10.27": "KF7fvKGTlnxi9egtB9+ceMSdQecAzlOppVuFSH41qyAUCTpnLJuu/vb1fXRUUnNEzUFsVx79wLADBPf91DXwUQ==",
-    "1.10.28": "y6jS7kt9HLXGzIgeMIsOyE8y5b1TuIBS7WkipBmjdF/XUaphI0XvTnUFCOgdz7N+useW7q6B6h+T9sS5Hq5rUA=="
+    "1.10.28": "y6jS7kt9HLXGzIgeMIsOyE8y5b1TuIBS7WkipBmjdF/XUaphI0XvTnUFCOgdz7N+useW7q6B6h+T9sS5Hq5rUA==",
+    "1.10.29": "A/kT4nR3NbzjDoWfDY/Cw877iDYGzhmoaf2ciFSgJTIT+r5rfj23u2o7x5nYMcd9XzVitL9vydv64Oc61KYK7A=="
   },
   "move": "all"
 }
