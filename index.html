@@ -322,7 +322,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
   <symbol id="wa" viewBox="0 0 32 32"><path d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.7c-2 0-4-.6-5.7-1.6l-.4-.2-3.9 1 1-3.8-.3-.4A10.7 10.7 0 1 1 16 26.7zm5.9-8c-.3-.2-1.9-1-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.8 8.8 0 0 1-4.4-3.8c-.3-.6.3-.5 1-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.7 3.7 0 0 0-1.1 2.7 6.4 6.4 0 0 0 1.3 3.4 14.7 14.7 0 0 0 5.6 5c2.1.9 2.9 1 4 .8a3.4 3.4 0 0 0 2.2-1.6 2.8 2.8 0 0 0 .2-1.6c-.1-.2-.3-.3-.7-.5z"/></symbol>
 </svg>
 
-<a class="yeo-bar" href="#pricing">🎉 عروض آخر السنة: البرنامج <b>الدائم بـ 2999 ج.م بدل 3500</b>، والسنة بـ 1800 بس. العرض لحد آخر السنة 👈</a>
+<a class="yeo-bar" href="#pricing">🎉 عروض آخر السنة: البرنامج <b>الدائم بـ 2999 ج.م</b> لحد 31 ديسمبر (من 1 يناير 6000)، والسنة بـ 1800 بس 👈</a>
 <nav>
   <div class="wrap">
     <a class="brand" href="#"><img src="img/logo.svg" alt="">دفترك</a>
@@ -518,7 +518,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
 <section class="price" id="pricing">
   <div class="wrap">
     <div class="sh reveal"><span class="k">الأسعار</span><h2>باقة واحدة.. فيها كل حاجة</h2><p>الكاشير والآجل والمخزن وحسابات المحافظ ومكن الدفع وأكتر من مستخدم والملصقات والفاتورة على واتساب، كلها في كل اشتراك.</p></div>
-    <div class="yeo reveal"><h3>🎉 عروض آخر السنة</h3><p>اشتري دفترك <b>الدائم</b> بدفعة واحدة بـ <b>2999 ج.م</b> بدل <s>3500 ج.م</s>، ومن غير تجديد تاني.<br>واشتراك السنة بـ <b>1800 ج.م</b> يعني 150 ج.م في الشهر بس.</p><span class="end">⏳ العرض لحد آخر السنة بس</span></div>
+    <div class="yeo reveal"><h3>🎉 عروض آخر السنة</h3><p>اشتري دفترك <b>الدائم</b> بدفعة واحدة بـ <b>2999 ج.م</b> لحد 31 ديسمبر، ومن غير تجديد تاني. ومن 1 يناير هيبقى 6000 ج.م.<br>واشتراك السنة بـ <b>1800 ج.م</b> يعني 150 ج.م في الشهر بس.</p><span class="end">⏳ العرض لحد آخر السنة بس</span></div>
     <div class="pgrid">
       <div class="pc reveal">
         <h3>شهر</h3><div class="sub">تجرّب على راحتك</div>
@@ -555,7 +555,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
       <div class="pc life reveal" id="lifeCard">
         <span class="ribbon v" id="lifeRib">🎁 عرض آخر السنة</span>
         <h3>الدائم</h3><div class="sub">تدفع مرة واحدة بس</div>
-        <s class="was" id="lifeWas">3500 ج.م</s><div class="amt" id="lifeAmt">2999 <small>ج.م</small></div><div class="once">مدى الحياة، من غير تجديد</div><span class="save" id="lifeSave">وفّر 501 ج.م</span>
+        <span class="was" id="lifeWas" style="visibility:hidden">&nbsp;</span><div class="amt" id="lifeAmt">2999 <small>ج.م</small></div><div class="once" id="lifeOnce">مدى الحياة، من غير تجديد<br>من 1 يناير 6000 ج.م</div>
         <ul>
           <li><svg class="i"><use href="#check"/></svg> كل المميزات والإضافات</li>
           <li><svg class="i"><use href="#check"/></svg> التحديثات بتوصلك مجانًا</li>
@@ -563,7 +563,7 @@ footer a{color:#CBD5E1;text-decoration:none;margin-inline-start:16px}
         </ul>
         <a class="btn btn-y buy" id="lifeBuy" data-plan="الدائم بعرض آخر السنة (2999 ج.م)" href="#"><svg viewBox="0 0 32 32" style="fill:#0F2744"><use href="#wa"/></svg> اشتري الدائم</a>
       </div>
-      <script>/* عرض آخر السنة بيخلص لوحده آخر 31 ديسمبر 2026 بتوقيت القاهرة */if(Date.now()>=Date.parse("2026-12-31T22:00:00Z")){document.querySelectorAll(".yeo,.yeo-bar").forEach(e=>e.remove());var g=id=>document.getElementById(id);g("lifeRib").textContent="♾️ مدى الحياة";g("lifeWas").style.visibility="hidden";g("lifeSave").style.visibility="hidden";g("lifeAmt").innerHTML="6000 <small>ج.م</small>";g("lifeBuy").dataset.plan="الدائم (6000 ج.م)";}</script>
+      <script>/* عرض آخر السنة بيخلص لوحده آخر 31 ديسمبر 2026 بتوقيت القاهرة */if(Date.now()>=Date.parse("2026-12-31T22:00:00Z")){document.querySelectorAll(".yeo,.yeo-bar").forEach(e=>e.remove());var g=id=>document.getElementById(id);g("lifeRib").textContent="♾️ مدى الحياة";g("lifeOnce").textContent="مدى الحياة، من غير تجديد";g("lifeAmt").innerHTML="6000 <small>ج.م</small>";g("lifeBuy").dataset.plan="الدائم (6000 ج.م)";}</script>
     </div>
     <div class="extra">
     </div>
