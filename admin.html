@@ -918,7 +918,7 @@ function renderTrack() {
 function renderGen() {
   const el = $("#p-gen");
   if (!isOwner()) { el.innerHTML = head(t("genH"), "") + `<div class="warn">${t("genOwner")}</div>`; return; }
-  if (!SECRET() && !LICPRIV()) { el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen"><div class="warn">${t("noSecret")}</div></div>`; return; }
+  if (!SECRET() && !LICPRIV()) { el.innerHTML = head(t("genH"), t("genP")) + `<div class="card gen"><div class="warn">${t("noSecret")}</div><label class="btn" style="margin-top:12px;display:inline-flex;gap:6px;cursor:pointer">📂 حمّل ملف المفاتيح من جهازك<input type="file" id="keyFile" accept=".json,.html,.txt" style="display:none"></label></div>`; $("#keyFile").onchange = async e => { const f = e.target.files[0]; if (!f || f.size > 200000) return; const tx = await f.text(); const l = (tx.match(/[A-Za-z0-9_-]{100,400}/g) || []).find(x => /^MIG/.test(x)), k = (tx.match(/\b[0-9a-f]{32}\b/gi) || [])[0]; if (l) localStorage.setItem(LSLIC, l); if (k) localStorage.setItem(LSK, k); e.target.value = ""; toast(l || k ? "المفاتيح اتحفظت في المتصفح ده ✓" : "الملف ده مفيهوش المفاتيح"); if (l || k) setTimeout(() => location.reload(), 800); }; return; }
   el.innerHTML = head(t("genH"), t("genP"), LICPRIV() && innerWidth > 700 ? `<button class="btn" id="toPhone" style="background:#fff;border:1.5px solid #E2E8F0;font-weight:800">📱 افتح التوليد على موبايلك</button>` : "") + `<div class="card gen">
     <input class="inp devin" id="dev" placeholder="DF-XXXXXXXX" autofocus>
     <div id="curinfo" style="display:none;margin-top:10px;background:#ECFDF5;border:1.5px solid #10B981;border-radius:12px;padding:10px 12px;font-weight:700;line-height:1.8;text-align:center"></div>
@@ -1015,7 +1015,7 @@ function renderGen() {
       <div id="qrbox" style="display:grid;place-items:center;min-height:260px">جاري التحميل...</div>
       <p style="color:#B91C1C;font-size:12px;font-weight:700;margin:10px 0">⚠️ الكود ده فيه مفتاح التفعيل بتاعك — ماتصوّرهوش سكرين شوت وماتبعتهوش لحد.</p><button class="btn" id="qrx">قفل</button></div>`;
     document.body.appendChild(ov); ov.querySelector("#qrx").onclick = () => ov.remove(); ov.onclick = e => { if (e.target === ov) ov.remove(); };
-    try { const Q = (await import("https://cdn.jsdelivr.net/npm/qrcode@1.5.3/+esm")).default; ov.querySelector("#qrbox").innerHTML = `<img alt="" src="${await Q.toDataURL(link, { width: 260, margin: 1, errorCorrectionLevel: "L" })}">`; }
+    try { if (!window.qrcode) await new Promise((ok, no) => { const sc = document.createElement("script"); sc.src = "vendor/qrcode-generator-1.4.4.js"; sc.onload = ok; sc.onerror = no; document.head.append(sc); }); const q = qrcode(0, "L"); q.addData(link); q.make(); const cell = Math.max(2, Math.floor(260 / (q.getModuleCount() + 2))); ov.querySelector("#qrbox").innerHTML = `<img alt="" src="${q.createDataURL(cell, cell)}">`; }
     catch { ov.querySelector("#qrbox").textContent = "مقدرتش أحمّل الكود — جرّب تاني"; }
   };
   $("#remote").onclick = async () => { const c = calc(); if (!/^DF-[A-Z0-9]{8}$/.test(c.d)) { $("#dev").focus(); return; }
