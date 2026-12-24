@@ -1,11 +1,7 @@
 {
-  "version": "1.10.36",
+  "version": "1.10.37",
   "notes": [
-    "🧾 صاحب المحل يقدر يعدّل الفاتورة: يزوّد صنف أو يشيله أو يغيّر الكمية",
-    "🚚 اختيار المورد في فواتير الشراء بقى أسهل",
-    "⚡ أسرع مع المحلات اللي فيها آلاف الأصناف",
-    "🔒 حماية أقوى لباسورد المالك",
-    "📱 ربط الأجهزة: لحد 3 أجهزة للمحل"
+    "⚡ البحث في الكاشير والأصناف بقى أسرع، خصوصاً مع قارئ الباركود والأصناف اللي عليها صور"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -26,7 +22,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.36.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.37.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -40,7 +36,8 @@
     "1.10.33": "LtaqW+m0UB/KNuAfI/vu92esrsd5VOI0alKLPlI7UfCizJs31XRHJKzzk+nvqSU1hkhYNdLPHvGRyCBWQYx9tw==",
     "1.10.34": "TkuJUN3GdjpEEs8mtx0qMOp6XX1haA+K4LUJzT6FBaVvgPtFSGDxNDV6o3gcX83yOZdSnvovF+dbQk0/9ehYPQ==",
     "1.10.35": "f8UmpIQQvqBdf4wzC0RzsnDx+ApvE7yBGdVIPEJGm4AKoGslfO8RP3Rdq+p+4sBrgYdHU9M22HkiSyPK64os+A==",
-    "1.10.36": "7fdJxmSbeBQoSAVUMpfvkrumovu0mDbpF5EJgAsMB0Wxq/CTNC+tAo516zqXwqnpbT26rUSinEjM32ztWYcGEA=="
+    "1.10.36": "7fdJxmSbeBQoSAVUMpfvkrumovu0mDbpF5EJgAsMB0Wxq/CTNC+tAo516zqXwqnpbT26rUSinEjM32ztWYcGEA==",
+    "1.10.37": "mvVzhuzMQ66YzOd2+FIRSL/tQ9AJZTtvquBnohaecb5MqsaFCYR58RLQz/DvH6Lxj1/frZqOKrxsCs9v54qynA=="
   },
   "move": "all",
   "apkUpdate": "all"
