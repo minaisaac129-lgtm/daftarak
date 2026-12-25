@@ -1,7 +1,8 @@
 {
-  "version": "1.10.38",
+  "version": "1.10.39",
   "notes": [
-    "🔑 تجديد الاشتراك أو تغييره من الدعم بيوصل لجهازك لوحده وانت على النت"
+    "📌 العربون في الحجوزات بيتسجل بطريقة دفعه، ولما الزبون يستلم بتعمل فاتورة بالباقي",
+    "↩️ إلغاء الفاتورة المقسّمة بيرجّع كل جزء بنفس طريقة دفعه"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -22,7 +23,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.38.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.39.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -38,7 +39,8 @@
     "1.10.35": "f8UmpIQQvqBdf4wzC0RzsnDx+ApvE7yBGdVIPEJGm4AKoGslfO8RP3Rdq+p+4sBrgYdHU9M22HkiSyPK64os+A==",
     "1.10.36": "7fdJxmSbeBQoSAVUMpfvkrumovu0mDbpF5EJgAsMB0Wxq/CTNC+tAo516zqXwqnpbT26rUSinEjM32ztWYcGEA==",
     "1.10.37": "mvVzhuzMQ66YzOd2+FIRSL/tQ9AJZTtvquBnohaecb5MqsaFCYR58RLQz/DvH6Lxj1/frZqOKrxsCs9v54qynA==",
-    "1.10.38": "3/FfOAPXXlxS6thgBP+8FIaie4WtZ4ApLP3Nh5vJc7t+zL37ku13UXhPQNT58zEGRbHX5idWVnAm8J6k9dpAWw=="
+    "1.10.38": "3/FfOAPXXlxS6thgBP+8FIaie4WtZ4ApLP3Nh5vJc7t+zL37ku13UXhPQNT58zEGRbHX5idWVnAm8J6k9dpAWw==",
+    "1.10.39": "YYq1puIIeHIKHPAj2qHqj0Ery2J5UGSEBr/IA1e94mV/KysmmlEKtjzJE1vDnIstZrNn7zwkMWcTsqfL2p+BtA=="
   },
   "move": "all",
   "apkUpdate": "all"
