@@ -1,8 +1,8 @@
 {
-  "version": "1.10.42",
+  "version": "1.10.43",
   "notes": [
-    "📅 تاريخ الإنتاج والصلاحية لكل دفعة في فاتورة الشراء، والبيع بيخصم من الأقرب انتهاءً",
-    "🔔 تنبيه قبل ما الصنف ينتهي، وقايمة باللي قرب ينتهي واللي انتهى"
+    "🔗 الجهاز المربوط بيعرض تاريخ انتهاء الاشتراك بتاع الجهاز الأساسي، وأول ما الأساسي يجدد التاريخ الجديد بيوصله",
+    "📶 لو مفيش نت يوم ما الاشتراك يخلص، البرنامج بيفضل شغال يومين لحد ما يتأكد من التجديد"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -23,7 +23,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.42.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.43.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -43,7 +43,8 @@
     "1.10.39": "YYq1puIIeHIKHPAj2qHqj0Ery2J5UGSEBr/IA1e94mV/KysmmlEKtjzJE1vDnIstZrNn7zwkMWcTsqfL2p+BtA==",
     "1.10.40": "nr09+9gCajrjx72cO5t0ruciKHvs5p//CCf+LtJoMWkp0CCrad9QencfAc4NpMjmLzu3wB2yEoPBx3UXfRN/LQ==",
     "1.10.41": "dkGC6NddvlG5r3CW3n3mDxBXAOHf9zFbWA2US2CrMbQRVeBLD89vV6kSwxUc7j/D0eiT68ebMX8d7BNY8Eqvhg==",
-    "1.10.42": "aPRHkeXIIL/GKBzRIkC5Z5gBOlLoNMstRD681d/NDmPa8GPyVxdN9GpBLaGNu1CVkMXSKDtx3C0JHmxFEzE4FQ=="
+    "1.10.42": "aPRHkeXIIL/GKBzRIkC5Z5gBOlLoNMstRD681d/NDmPa8GPyVxdN9GpBLaGNu1CVkMXSKDtx3C0JHmxFEzE4FQ==",
+    "1.10.43": "HM7R0SMQ4cDTGp35IegwQxfUoIwJheX+NXELBdZYZ/yI9cXcc9GpuU8x75GCARNKe81PNZjZJa6adj79c4CkDQ=="
   },
   "move": "all",
   "apkUpdate": "all"
