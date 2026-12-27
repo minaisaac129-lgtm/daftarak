@@ -1,9 +1,9 @@
 {
-  "version": "1.10.45",
+  "version": "1.10.46",
   "notes": [
-    "💵 صاحب المحل بيشوف درج المحل كله من كل الأجهزة المربوطة، وتفاصيل كل جهاز",
-    "⏸ علّق الفاتورة وارجعلها بعدين زي ما هي",
-    "🛵 خانة «توصيل» تفتحها من الإعدادات، وبتطلع سطر لوحدها في الفاتورة والتقارير"
+    "🔄 استبدال صنف بصنف من الفاتورة، والفرق بس هو اللي بيتدفع أو بيرجع",
+    "📋 شريط للفواتير المعلّقة فوق الأصناف على الموبايل",
+    "💵 «اتدفع من الدرج» في البضاعة الداخلة، وإلغاء آخر تقفيل، ونسبة هامش الربح"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -24,7 +24,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.45.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.46.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -47,7 +47,8 @@
     "1.10.42": "aPRHkeXIIL/GKBzRIkC5Z5gBOlLoNMstRD681d/NDmPa8GPyVxdN9GpBLaGNu1CVkMXSKDtx3C0JHmxFEzE4FQ==",
     "1.10.43": "HM7R0SMQ4cDTGp35IegwQxfUoIwJheX+NXELBdZYZ/yI9cXcc9GpuU8x75GCARNKe81PNZjZJa6adj79c4CkDQ==",
     "1.10.44": "ZhftBcnRnKt0MgMbwn/Wa9ClcUG9x0cG2HJa0yNkZAWPr6M26DQ7jq2dm6r4x8neuphCOPGGoU3F2sZkwmZq3Q==",
-    "1.10.45": "EJ8Ekm7fi0F9rG/iOgRSRad+yIsupRG/u3ON47PvNfm73faUKJlgcyrBGWjtiKelrcNf8BaoJIuw+fCzJYCH5w=="
+    "1.10.45": "EJ8Ekm7fi0F9rG/iOgRSRad+yIsupRG/u3ON47PvNfm73faUKJlgcyrBGWjtiKelrcNf8BaoJIuw+fCzJYCH5w==",
+    "1.10.46": "hgX3IG1FfTYi1IZ2yFMgqrf/W8ktzc+DaWq354BlTO41RPENUeWClbJS5JZJOXTpGHBGqXR/HgOsQIKcyhKt9w=="
   },
   "move": "all",
   "apkUpdate": "all"
