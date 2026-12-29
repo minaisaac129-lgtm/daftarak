@@ -1,7 +1,9 @@
 {
-  "version": "1.10.47",
+  "version": "1.10.48",
   "notes": [
-    "👆 أول شاشة على الموبايل: زرار «يلا نبدأ» بقى بيشتغل كله، وشريط «ثبّت دفترك» بيظهر بعد التسجيل بس"
+    "☁️ «رجّع بياناتي» من أول شاشة، ونسخ الأمان بتتأكد إنها اترفعت كاملة",
+    "🔄 زرار «زامن دلوقتي»، و«ارجع لنفس الربط» لو الجهاز اتفصل",
+    "🔧 خصم تلقائي لزبون الميكانيكي والجملة، وأنواع مصروفات جديدة، وكروت التقارير بتفتح تفاصيلها"
   ],
   "download": "https://daftarak-eg.com/#dl",
   "videos": {
@@ -22,7 +24,7 @@
     "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
     "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
   },
-  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.47.json",
+  "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.48.json",
   "sigs": {
     "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
     "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -47,7 +49,8 @@
     "1.10.44": "ZhftBcnRnKt0MgMbwn/Wa9ClcUG9x0cG2HJa0yNkZAWPr6M26DQ7jq2dm6r4x8neuphCOPGGoU3F2sZkwmZq3Q==",
     "1.10.45": "EJ8Ekm7fi0F9rG/iOgRSRad+yIsupRG/u3ON47PvNfm73faUKJlgcyrBGWjtiKelrcNf8BaoJIuw+fCzJYCH5w==",
     "1.10.46": "hgX3IG1FfTYi1IZ2yFMgqrf/W8ktzc+DaWq354BlTO41RPENUeWClbJS5JZJOXTpGHBGqXR/HgOsQIKcyhKt9w==",
-    "1.10.47": "sehs4HmgHlggpmDHjDir6YXffLb+hTxVOwFeIGhjEltY5YrzbHQ3QU5w7nXeB89QpTsD8+D38jgl3FQtsEodQA=="
+    "1.10.47": "sehs4HmgHlggpmDHjDir6YXffLb+hTxVOwFeIGhjEltY5YrzbHQ3QU5w7nXeB89QpTsD8+D38jgl3FQtsEodQA==",
+    "1.10.48": "9jRTr995/b28iM4EXphH5cbexIpmj9+9iX6LGMcNjd4Bg9i/zCBzD5LdBMKca/fovRCjnFWUO+Zt0GmVFC/b0w=="
   },
   "move": "all",
   "apkUpdate": "all"
