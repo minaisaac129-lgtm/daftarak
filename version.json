@@ -1,5 +1,5 @@
 {
- "version": "1.10.49",
+ "version": "1.10.51",
  "notes": [
   "🎨 شكل جديد أوضح للكمبيوتر والموبايل: الكاشير والأصناف والتقارير",
   "💳 زرار الدفع والإجمالي ظاهرين دايمًا في الكاشير",
@@ -24,7 +24,7 @@
   "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
   "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.49.json",
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.51.json",
  "sigs": {
   "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
   "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -51,7 +51,8 @@
   "1.10.46": "hgX3IG1FfTYi1IZ2yFMgqrf/W8ktzc+DaWq354BlTO41RPENUeWClbJS5JZJOXTpGHBGqXR/HgOsQIKcyhKt9w==",
   "1.10.47": "sehs4HmgHlggpmDHjDir6YXffLb+hTxVOwFeIGhjEltY5YrzbHQ3QU5w7nXeB89QpTsD8+D38jgl3FQtsEodQA==",
   "1.10.48": "9jRTr995/b28iM4EXphH5cbexIpmj9+9iX6LGMcNjd4Bg9i/zCBzD5LdBMKca/fovRCjnFWUO+Zt0GmVFC/b0w==",
-  "1.10.49": "GlJEdYrkylqSS7j/tybIiKbqIBBSlo/55cJWpg55QvU6VxpSU203tH1WqY1K8suG5J3NkDUoffu3Ly866/Z2iw=="
+  "1.10.49": "GlJEdYrkylqSS7j/tybIiKbqIBBSlo/55cJWpg55QvU6VxpSU203tH1WqY1K8suG5J3NkDUoffu3Ly866/Z2iw==",
+  "1.10.51": "9dPiwyZlPFlUfJpkzBRkMXpMsuFEk+RzunnkG1A71Hvzldczagnbtq/maXy6CPy3f2fWlE8QME6W/mRdFBJIgw=="
  },
  "move": "all",
  "apkUpdate": "all"
