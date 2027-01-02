@@ -1,8 +1,8 @@
 {
- "version": "1.10.54",
+ "version": "1.10.55",
  "soft": true,
  "notes": [
-  "جديد: الأقساط، وضمان البطاريات، وقفل تعديل السعر على الكاشير من صلاحيات المستخدمين"
+  "جديد: ترتيب وفلاتر وبحث في المصروفات"
  ],
  "download": "https://daftarak-eg.com/#dl",
  "videos": {
@@ -23,7 +23,7 @@
   "users": "https://daftarak-eg.com/daftarak/12-users.mp4",
   "updates": "https://daftarak-eg.com/daftarak/13-updates.mp4"
  },
- "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.54.json",
+ "bundle": "https://minaisaac129-lgtm.github.io/daftarak/bundle-1.10.55.json",
  "sigs": {
   "1.10.24": "l9PtvWc87jrwU0Tk5sWAL01FFCkHXxQyBTKT+1WMsPr54QQiu7/ZrXOMygvU2UuVjf4IFXTILt4J/uCKlXZXYA==",
   "1.10.25": "qOilmRSprdqHO3zua56a0hYkP1dNxVUQeSh7obWbGBIC2p5o7GgjF2K2CGjbs4fiWOe6543Gv+aV/cOdQIDREg==",
@@ -54,7 +54,8 @@
   "1.10.51": "9dPiwyZlPFlUfJpkzBRkMXpMsuFEk+RzunnkG1A71Hvzldczagnbtq/maXy6CPy3f2fWlE8QME6W/mRdFBJIgw==",
   "1.10.52": "PMszZxKbELvqlCdmDlNwPuBk72HtmQeiZ8DUXDhfXJOXYBIsqvxb7PaCHd9hB/nGr7AxY+ZYCU7A4GZeyVKdZg==",
   "1.10.53": "qG+6dJJTP+BXxOIInxrJFQxCPC3og4CH8ViDHx6VOOs9OjRaNoifhElE1hJ37MFXkn1bhbPvOnwx662jJFJszw==",
-  "1.10.54": "jrZcvS68XpZeVp6y9rxccoOAz1UXYaKj8zaPidubGiCSpoTud0Kk2u4JtKwOqYEPa6+ki1xuWuruCLJPuvIDTw=="
+  "1.10.54": "jrZcvS68XpZeVp6y9rxccoOAz1UXYaKj8zaPidubGiCSpoTud0Kk2u4JtKwOqYEPa6+ki1xuWuruCLJPuvIDTw==",
+  "1.10.55": "Uvjxs4Za6QT3l7Edv/Shvcft+zU+PORJWEBQ2oDkkUxqacN+PPTx6khXiYnzaoRh6mpDzz0ARxmy3ksIdXLE6A=="
  },
  "move": "all",
  "apkUpdate": "all"
